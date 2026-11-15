@@ -1,5 +1,5 @@
 {% extends 'courses/space/base.html' %}
-{% load i18n %}
+{% load i18n clean_tags %}
 {% block title %}{% translate "Mon profil" %}{% endblock %}
 {% block page_title %}{% translate "Mon profil" %}{% endblock %}
 {% block content %}
@@ -38,16 +38,22 @@
 
 {% if member_form %}
 <section class="sp-card sp-narrow" aria-labelledby="member-public-profile">
-  <h2 id="member-public-profile">{% translate "Profil public" %}</h2>
+  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+    <h2 id="member-public-profile" class="mb-0">{% translate "Profil public" %}</h2>
+    {% if not editing_public_profile %}
+    <a href="?modifier=profil#member-public-profile" class="btn-zb-outline"><i class="fas fa-pen" aria-hidden="true"></i>{% translate "Modifier" %}</a>
+    {% endif %}
+  </div>
   <p class="field-help">{% translate "Ces informations s'affichent sur votre page dans la liste des membres du site." %}</p>
+
+  {% if editing_public_profile %}
   <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     <input type="hidden" name="public_profile" value="1">
     <div class="mb-3">
       <label class="form-label" for="{{ member_form.profile_picture.id_for_label }}">{{ member_form.profile_picture.label }} <small class="text-muted fw-normal">{% translate "(5 Mo max)" %}</small></label>
+      <img src="{{ user.get_profile_picture }}" alt="" id="memberPhotoPreview" style="display:block; width:96px; height:96px; object-fit:cover; border-radius:50%; margin-bottom:.75rem; border:2px solid #e3e7dc;">
       {{ member_form.profile_picture }}
-      {% if user.profile_picture %}<img src="{{ user.profile_picture.url }}" alt="" id="memberPhotoPreview" style="display:block; width:96px; height:96px; object-fit:cover; border-radius:50%; margin-top:.75rem; border:2px solid #e3e7dc;">
-      {% else %}<img alt="" id="memberPhotoPreview" style="display:none; width:96px; height:96px; object-fit:cover; border-radius:50%; margin-top:.75rem; border:2px solid #e3e7dc;">{% endif %}
       {% for error in member_form.profile_picture.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
     </div>
     {% include 'courses/public/_field.html' with field=member_form.bio %}
@@ -63,22 +69,42 @@
       <div class="col-sm">{% include 'courses/public/_field.html' with field=member_form.social_twitter %}</div>
       <div class="col-sm">{% include 'courses/public/_field.html' with field=member_form.social_instagram %}</div>
     </div>
-    <button type="submit" class="btn-zb">{% translate "Enregistrer" %}</button>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn-zb">{% translate "Enregistrer" %}</button>
+      <a href="{% url 'participant_profile' %}" class="btn-zb-outline">{% translate "Annuler" %}</a>
+    </div>
   </form>
+  {% else %}
+  <div class="d-flex gap-3 align-items-start flex-wrap">
+    <img src="{{ user.get_profile_picture }}" alt="" style="width:88px; height:88px; object-fit:cover; border-radius:50%; border:2px solid #e3e7dc; flex-shrink:0;">
+    <div style="min-width:0; flex:1;">
+      {% if user.bio %}<div class="mb-2">{{ user.bio|clean_html|linebreaks }}</div>{% else %}<p class="sp-empty mb-2">{% translate "Vous n'avez pas encore rédigé de biographie." %}</p>{% endif %}
+      <div class="d-flex flex-wrap gap-2">
+        {% if user.social_linkedin %}<a class="btn-zb-outline" href="{{ user.social_linkedin }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin-in" aria-hidden="true"></i>LinkedIn</a>{% endif %}
+        {% if user.scholar_link %}<a class="btn-zb-outline" href="{{ user.scholar_link }}" target="_blank" rel="noopener noreferrer"><i class="fas fa-graduation-cap" aria-hidden="true"></i>Google Scholar</a>{% endif %}
+        {% if user.personal_website %}<a class="btn-zb-outline" href="{{ user.personal_website }}" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe" aria-hidden="true"></i>{% translate "Site web" %}</a>{% endif %}
+        {% if user.social_facebook %}<a class="btn-zb-outline" href="{{ user.social_facebook }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-f" aria-hidden="true"></i>Facebook</a>{% endif %}
+        {% if user.social_twitter %}<a class="btn-zb-outline" href="{{ user.social_twitter }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-x-twitter" aria-hidden="true"></i>Twitter / X</a>{% endif %}
+        {% if user.social_instagram %}<a class="btn-zb-outline" href="{{ user.social_instagram }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram" aria-hidden="true"></i>Instagram</a>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
 </section>
 {% endif %}
 {% endblock %}
 
 {% block extra_js %}
-{% if member_form %}
+{% if editing_public_profile %}
 <script>
 (function () {
-  // Aperçu immédiat de la photo choisie
+  // Aperçu immédiat de la photo choisie (remplace la photo actuelle affichée au-dessus du champ)
   var input = document.getElementById('{{ member_form.profile_picture.id_for_label }}'), preview = document.getElementById('memberPhotoPreview');
   if (!input || !preview) { return; }
+  var current = preview.src;
   input.addEventListener('change', function () {
     var file = input.files[0];
-    if (file) { preview.src = URL.createObjectURL(file); preview.style.display = 'block'; } else { preview.style.display = 'none'; }
+    preview.src = file ? URL.createObjectURL(file) : current;
   });
 })();
 </script>

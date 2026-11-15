@@ -378,7 +378,9 @@ def profile(request):
             return redirect('participant_profile')
 
     return _space(request, 'courses/space/profile.html', {
-        'form': form, 'member_form': member_form, 'membership_state': membership_state}, active='profile')
+        'form': form, 'member_form': member_form, 'membership_state': membership_state,
+        'editing_public_profile': member_form is not None and (member_form.is_bound or request.GET.get('modifier') == 'profil'),
+    }, active='profile')
 
 
 @space_required

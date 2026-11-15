@@ -459,16 +459,38 @@ class MemberPublicProfileEditTests(TestCase):
         self.user.save(update_fields=['role'])
         self.client.force_login(self.user, backend='courses.backends.ParticipantBackend')
 
-    def test_member_sees_the_public_profile_form(self):
+    def test_member_sees_the_current_public_profile_read_only_with_an_edit_button(self):
+        self.user.bio = 'Économiste rurale.'
+        self.user.save(update_fields=['bio'])
         response = self.client.get(reverse('participant_profile'))
         self.assertContains(response, 'Profil public')
+        self.assertContains(response, 'Économiste rurale.')
+        self.assertNotContains(response, 'enctype="multipart/form-data"')       # pas de formulaire par défaut
+        self.assertContains(response, '?modifier=profil')                      # bouton « Modifier »
+
+    def test_the_edit_button_reveals_the_form(self):
+        response = self.client.get(reverse('participant_profile'), {'modifier': 'profil'})
         self.assertContains(response, 'enctype="multipart/form-data"')
 
-    def test_non_member_does_not_see_the_public_profile_form(self):
+    def test_non_member_does_not_see_the_public_profile_section(self):
         other = participant('b@example.org')
         self.client.force_login(other, backend='courses.backends.ParticipantBackend')
         response = self.client.get(reverse('participant_profile'))
         self.assertNotContains(response, 'Profil public')
+
+    def test_bio_html_is_rendered_not_shown_as_raw_tags(self):
+        self.user.bio = '<p>Texte en <strong>gras</strong>.</p>'
+        self.user.save(update_fields=['bio'])
+        response = self.client.get(reverse('participant_profile'))
+        self.assertContains(response, '<strong>gras</strong>')
+        self.assertNotContains(response, '&lt;strong&gt;')
+
+    def test_current_photo_is_shown_without_edition(self):
+        from site_web.tests import _png
+        self.user.profile_picture = _png('awa.png')
+        self.user.save()
+        response = self.client.get(reverse('participant_profile'))
+        self.assertContains(response, self.user.profile_picture.url)
 
     def test_member_updates_their_public_profile(self):
         from site_web.tests import _png
