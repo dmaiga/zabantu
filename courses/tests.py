@@ -270,7 +270,7 @@ class DecisionsAndAccessTests(TestCase):
         self.assertContains(self.client.get(reverse('participant_space')), 'Économétrie appliquée')
         r = self.client.get(reverse('participant_course_file', args=[self.file.pk]))
         self.assertEqual(r.status_code, 200)
-        self.assertIn('attachment; filename="econometrie.pdf"', r['Content-Disposition'])
+        self.assertIn('inline; filename="econometrie.pdf"', r['Content-Disposition'])
         self.assertEqual(b''.join(r.streaming_content), b'%PDF-1.4 test')
 
     def test_accepted_participant_waits_until_cohort_access_start(self):

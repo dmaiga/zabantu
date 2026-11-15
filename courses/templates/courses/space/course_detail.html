@@ -24,7 +24,7 @@
     {% for item in course.files.all %}
     <li>
       <div class="name"><i class="far {% if item.extension == 'pdf' %}fa-file-pdf{% elif item.extension in 'doc docx odt' %}fa-file-word{% elif item.extension in 'ppt pptx odp' %}fa-file-powerpoint{% elif item.extension in 'xls xlsx ods csv' %}fa-file-excel{% elif item.extension == 'zip' %}fa-file-zipper{% else %}fa-file-lines{% endif %}" aria-hidden="true"></i><span>{{ item.display_name }}</span></div>
-      <a class="btn-zb-outline" href="{% url 'participant_course_file' item.pk %}"><i class="fas fa-download" aria-hidden="true"></i>{% translate "Télécharger" %}</a>
+      <a class="btn-zb-outline" href="{% url 'participant_course_file' item.pk %}" target="_blank" rel="noopener"><i class="fas fa-book-open" aria-hidden="true"></i>{% translate "Lire" %}</a>
     </li>
     {% empty %}
     <li class="sp-empty">{% translate "Aucun document pour le moment." %}</li>

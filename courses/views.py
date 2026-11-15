@@ -254,7 +254,7 @@ def course_detail(request, pk):
 
 @course_access_required
 def course_file(request, pk):
-    """Téléchargement d'un fichier de cours, après contrôle de l'accès (le fichier n'est jamais public)."""
+    """Lecture sécurisée d'un fichier dans le navigateur, après contrôle de l'accès."""
     item = get_object_or_404(CourseFile.objects.select_related('course'), pk=pk)
     if not item.course.is_accessible_by(request.user):
         raise Http404
@@ -265,7 +265,9 @@ def course_file(request, pk):
     if has_space(request.user):   # assiduité, visible dans la fiche du participant (l'équipe n'est pas comptée)
         CourseFileDownload.objects.create(user=request.user, course_file=item)
     content_type = mimetypes.guess_type(item.filename)[0] or 'application/octet-stream'
-    response = FileResponse(handle, as_attachment=True, filename=item.filename, content_type=content_type)
+    # La lecture est le comportement par défaut ; le lecteur du navigateur laisse ensuite
+    # l'utilisateur télécharger le document s'il le souhaite.
+    response = FileResponse(handle, as_attachment=request.GET.get('download') == '1', filename=item.filename, content_type=content_type)
     response['X-Robots-Tag'] = 'noindex'
     response['Cache-Control'] = 'private, no-store'
     return response

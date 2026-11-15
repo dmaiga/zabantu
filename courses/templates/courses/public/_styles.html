@@ -1,6 +1,13 @@
 <style>
   /* Pages des formations et du compte participant */
   .tr-wrap { max-width: 1040px; margin: 0 auto; }
+  .tr-page-intro { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: #f6f7f1; border: 1px solid #e3e7dc; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+  .tr-page-intro strong { display: block; color: var(--zabantu-dark); font-size: 1.05rem; }
+  .tr-page-intro p { color: #5b6559; margin: .2rem 0 0; }
+  .tr-count { flex: 0 0 auto; text-align: center; min-width: 5rem; color: var(--zabantu-dark); }
+  .tr-count strong { font-size: 1.7rem; line-height: 1; }
+  .tr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .tr-grid .tr-card + .tr-card { margin-top: 0; }
   .tr-narrow { max-width: 560px; margin: 0 auto; }
   .tr-card { background: #fff; border: 1px solid #e3e7dc; border-radius: 12px; padding: 1.75rem; box-shadow: 0 4px 18px rgba(0,0,0,.05); }
   .tr-card + .tr-card { margin-top: 1.25rem; }
@@ -28,5 +35,6 @@
   .tr-meta i { color: var(--zabantu-primary); margin-right: .35rem; }
   .tr-empty { text-align: center; padding: 3rem 1rem; color: #5b6559; }
   .tr-empty i { font-size: 2.2rem; color: var(--zabantu-primary); margin-bottom: .75rem; }
+  @media (max-width: 767.98px) { .tr-grid { grid-template-columns: 1fr; } }
   @media (max-width: 575.98px) { .tr-card { padding: 1.15rem; } .btn-zb { width: 100%; } }
 </style>

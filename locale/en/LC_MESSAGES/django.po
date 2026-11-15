@@ -884,6 +884,9 @@ msgstr ""
 msgid "Votre identité et votre profil sont déjà enregistrés. Complétez les informations nécessaires à votre demande d’adhésion."
 msgstr "Your identity and profile are already registered. Complete the information needed for your membership application."
 
+msgid "Votre profil figure parmi les membres sur le site."
+msgstr "Your profile appears among the members on the website."
+
 #: courses/templates/courses/space/membership.html
 msgid "Demande en cours d'examen"
 msgstr "Application under review"
@@ -2129,6 +2132,15 @@ msgstr "Training currently open"
 
 msgid "Une formation est actuellement ouverte aux inscriptions"
 msgstr "A training course is currently open for enrolment"
+
+msgid "Formations actuellement ouvertes"
+msgstr "Training courses currently open"
+
+msgid "Choisissez un parcours et envoyez votre demande d'inscription."
+msgstr "Choose a course and submit your enrolment request."
+
+msgid "ouverte(s)"
+msgstr "open"
 
 msgid "Découvrez les formations disponibles et envoyez votre candidature."
 msgstr "Discover the available training courses and submit your application."
