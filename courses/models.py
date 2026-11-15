@@ -105,7 +105,7 @@ class Course(TranslatableMixin, models.Model):
         enrollments = Enrollment.objects.filter(
             user=user, status=Enrollment.Status.ACCEPTED, cohort__courses=self, cohort__deleted_at=None,
         ).select_related('cohort')
-        return any(not enrollment.cohort.access_expired for enrollment in enrollments)
+        return any(enrollment.cohort.access_available for enrollment in enrollments)
 
 
 class CourseFile(models.Model):
@@ -165,9 +165,11 @@ class Cohort(TranslatableMixin, models.Model):
     courses = models.ManyToManyField(Course, blank=True, related_name='cohorts', verbose_name="Cours")
     announced_at = models.DateTimeField("Annoncée le", null=True, blank=True, editable=False)
     # Durée d'accès aux cours (indépendante des dates de candidature ci-dessus) : un participant accepté
-    # garde l'accès jusqu'à access_ends_on en accès limité, ou sans limite de temps sinon.
+    # accède aux cours à partir de access_starts_on, jusqu'à access_ends_on en accès limité,
+    # ou sans limite de temps sinon.
     access_type = models.CharField("Accès aux cours", max_length=10, choices=AccessType.choices,
                                    default=AccessType.UNLIMITED)
+    access_starts_on = models.DateField("Début de l'accès aux cours")
     access_ends_on = models.DateField("Fin de l'accès aux cours", null=True, blank=True)
     # Désactivée : la cohorte disparaît du site et n'accepte plus d'inscription ; les participants déjà acceptés
     # gardent l'accès à leurs cours (ils les ont suivis), sauf révocation.
@@ -197,10 +199,16 @@ class Cohort(TranslatableMixin, models.Model):
     def clean(self):
         if self.opens_on and self.closes_on and self.closes_on < self.opens_on:
             raise ValidationError({'closes_on': "La fermeture doit suivre l'ouverture des inscriptions."})
+        if not self.access_starts_on:
+            raise ValidationError({'access_starts_on': "Indiquez la date de début d'accès aux cours."})
+        if self.closes_on and self.access_starts_on < self.closes_on:
+            raise ValidationError({'access_starts_on': "Le début de l'accès doit suivre la fermeture des candidatures."})
         if self.access_type == self.AccessType.LIMITED and not self.access_ends_on:
             raise ValidationError({'access_ends_on': "Indiquez la date de fin d'accès, ou choisissez l'accès illimité."})
         if self.access_type == self.AccessType.UNLIMITED and self.access_ends_on:
             raise ValidationError({'access_ends_on': "Ce champ ne s'applique qu'à l'accès limité."})
+        if self.access_ends_on and self.access_ends_on < self.access_starts_on:
+            raise ValidationError({'access_ends_on': "La fin de l'accès doit suivre son début."})
 
     @property
     def is_open(self):
@@ -208,7 +216,15 @@ class Cohort(TranslatableMixin, models.Model):
 
     @property
     def access_expired(self):
-        return self.access_type == self.AccessType.LIMITED and self.access_ends_on < timezone.localdate()
+        return self.access_type == self.AccessType.LIMITED and self.access_ends_on and self.access_ends_on < timezone.localdate()
+
+    @property
+    def access_not_started(self):
+        return bool(self.access_starts_on and self.access_starts_on > timezone.localdate())
+
+    @property
+    def access_available(self):
+        return not self.deleted_at and not self.access_not_started and not self.access_expired
 
     @property
     def state(self):

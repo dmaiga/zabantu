@@ -46,7 +46,8 @@ def participant(email='awa@example.org', language='fr', active=True, notify=True
 def cohort(name='Méthodes quantitatives', days_open=(-1, 10), **kw):
     today = timezone.localdate()
     return Cohort.objects.create(name=name, opens_on=today + timedelta(days=days_open[0]),
-                                 closes_on=today + timedelta(days=days_open[1]), **kw)
+                                 closes_on=today + timedelta(days=days_open[1]),
+                                 access_starts_on=kw.pop('access_starts_on', today), **kw)
 
 
 def pdf(name='cours.pdf'):
@@ -271,6 +272,16 @@ class DecisionsAndAccessTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn('attachment; filename="econometrie.pdf"', r['Content-Disposition'])
         self.assertEqual(b''.join(r.streaming_content), b'%PDF-1.4 test')
+
+    def test_accepted_participant_waits_until_cohort_access_start(self):
+        self.cohort.access_starts_on = timezone.localdate() + timedelta(days=3)
+        self.cohort.save(update_fields=['access_starts_on'])
+        self.enrollment.decide('accept', self.moderator)
+        self._as_participant()
+        self.assertEqual(self.client.get(reverse('participant_course', args=[self.course.pk])).status_code, 404)
+        response = self.client.get(reverse('participant_trainings'))
+        self.assertContains(response, 'Accès à venir')
+        self.assertContains(response, 'Accès aux cours à partir du')
 
     def test_revoke_removes_access(self):
         self.enrollment.decide('accept', self.moderator)
@@ -575,7 +586,7 @@ class CohortActivationTests(TestCase):
         self.client.force_login(user, backend='courses.backends.ParticipantBackend')
         response = self.client.get(reverse('participant_trainings'))
         self.assertContains(response, self.cohort.name)
-        self.assertContains(response, 'Annulée')
+        self.assertContains(response, 'Retirée')
         self.assertNotContains(response, reverse('participant_course', args=[course.pk]))
         self.assertEqual(self.client.get(reverse('participant_course_file', args=[item.pk])).status_code, 404)
 
@@ -634,6 +645,7 @@ class AccessDurationTests(TestCase):
         training = cohort(access_type=Cohort.AccessType.LIMITED, access_ends_on=timezone.localdate() + timedelta(days=5))
         self.client.force_login(self.moderator)
         data = {'name': training.name, 'description': '', 'opens_on': training.opens_on, 'closes_on': training.closes_on,
+                'access_starts_on': training.closes_on,
                 'access_type': Cohort.AccessType.UNLIMITED, 'access_ends_on': '', 'name_en': '', 'description_en': ''}
         self.client.post(reverse('cohort_admin_update', args=[training.pk]), data)
         training.refresh_from_db()
@@ -813,7 +825,8 @@ class CohortAnnouncementCampaignTests(TestCase):
         today = timezone.localdate()
         r = self.client.post(reverse('cohort_admin_create'), {
             'name': 'Session 2026', 'description': 'Méthodes mixtes', 'opens_on': today + timedelta(days=7),
-            'closes_on': today + timedelta(days=30), 'access_type': Cohort.AccessType.UNLIMITED})
+            'closes_on': today + timedelta(days=30), 'access_starts_on': today + timedelta(days=30),
+            'access_type': Cohort.AccessType.UNLIMITED})
         new = Cohort.objects.get(name='Session 2026')
         self.assertRedirects(r, reverse('cohort_admin_announce', args=[new.pk]), fetch_redirect_response=False)
         r = self.client.get(reverse('cohort_admin_announce', args=[new.pk]))

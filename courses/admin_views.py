@@ -139,6 +139,19 @@ def cohort_list(request):
 
 
 @moderator_required
+def cohort_archive_list(request):
+    cohorts = Cohort.objects.filter(deleted_at__isnull=False).annotate(
+        n_pending=Count('enrollments', filter=Q(enrollments__status=Enrollment.Status.PENDING)),
+        n_accepted=Count('enrollments', filter=Q(enrollments__status=Enrollment.Status.ACCEPTED)),
+        n_courses=Count('courses', distinct=True),
+    ).order_by('-deleted_at')
+    page_obj, querystring = paginate(request, cohorts)
+    return render(request, 'courses/admin/cohort_list.html', {
+        'page_obj': page_obj, 'querystring': querystring, 'archived': True,
+    })
+
+
+@moderator_required
 def cohort_create(request):
     form = CohortForm(request.POST or None)
     if form.is_valid():
@@ -173,8 +186,20 @@ def cohort_delete(request, pk):
     cohort.deleted_by = request.user
     cohort.is_active = False
     cohort.save(update_fields=['deleted_at', 'deleted_by', 'is_active'])
-    messages.success(request, f"Cohorte « {name} » annulée et retirée des listes. Son historique est conservé.")
+    messages.success(request, f"Cohorte « {name} » retirée et archivée. Son historique est conservé.")
     return redirect('cohort_admin_list')
+
+
+@require_POST
+@moderator_required
+def cohort_restore(request, pk):
+    cohort = get_object_or_404(Cohort.objects.filter(deleted_at__isnull=False), pk=pk)
+    cohort.deleted_at = None
+    cohort.deleted_by = None
+    cohort.is_active = True
+    cohort.save(update_fields=['deleted_at', 'deleted_by', 'is_active'])
+    messages.success(request, f"Cohorte « {cohort.name} » restaurée.")
+    return redirect('cohort_admin_archives')
 
 
 @moderator_required

@@ -1,9 +1,9 @@
 {% extends 'list_base.html' %}
 {% block title %}Cohortes{% endblock %}
-{% block list_title %}Formations{% endblock %}
+{% block list_title %}{% if archived %}Archives des cohortes{% else %}Formations{% endif %}{% endblock %}
 {% block list_noun %}cohorte(s){% endblock %}
 {% block list_actions %}
-<a href="{% url 'cohort_admin_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Nouvelle cohorte</a>
+{% if archived %}<a href="{% url 'cohort_admin_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Cohortes actives</a>{% else %}<a href="{% url 'cohort_admin_archives' %}" class="btn btn-outline-secondary me-2"><i class="fas fa-box-archive me-1"></i> Archives</a><a href="{% url 'cohort_admin_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Nouvelle cohorte</a>{% endif %}
 {% endblock %}
 {% block list_filters %}{% endblock %}
 {% block list_table %}
@@ -12,14 +12,16 @@
     <tbody>
     {% for cohort in page_obj %}
         <tr class="{% if cohort.n_pending %}table-warning{% endif %}">
-            <td><a href="{% url 'cohort_admin_detail' cohort.pk %}" class="fw-semibold">{{ cohort.name }}</a></td>
+            <td>{% if archived %}<span class="fw-semibold">{{ cohort.name }}</span>{% else %}<a href="{% url 'cohort_admin_detail' cohort.pk %}" class="fw-semibold">{{ cohort.name }}</a>{% endif %}</td>
             <td>{% if cohort.state == 'open' %}<span class="badge bg-success">Ouverte</span>{% elif cohort.state == 'upcoming' %}<span class="badge bg-info text-dark">À venir</span>{% elif cohort.state == 'disabled' %}<span class="badge bg-dark">Désactivée</span>{% else %}<span class="badge bg-secondary">Fermée</span>{% endif %}</td>
-            <td class="small">{% if cohort.access_type == 'limited' %}jusqu'au {{ cohort.access_ends_on|date:"d/m/Y" }}{% if cohort.access_expired %} <span class="badge bg-secondary">Expiré</span>{% endif %}{% else %}illimité{% endif %}</td>
+            <td class="small">dès le {{ cohort.access_starts_on|date:"d/m/Y" }}{% if cohort.access_type == 'limited' %}<br>jusqu'au {{ cohort.access_ends_on|date:"d/m/Y" }}{% if cohort.access_expired %} <span class="badge bg-secondary">Expiré</span>{% endif %}{% else %}<br>illimité{% endif %}</td>
             <td>{{ cohort.n_courses }}</td>
             <td>{% if cohort.n_pending %}<span class="badge bg-danger">{{ cohort.n_pending }}</span>{% else %}0{% endif %}</td>
             <td>{{ cohort.n_accepted }}</td>
             <td class="text-end">
+                {% if archived %}{% url 'cohort_admin_restore' cohort.pk as url %}{% include 'includes/post_action.html' with url=url label='Restaurer' btn_class='btn btn-sm btn-outline-success' icon='fa-rotate-left' confirm='Restaurer cette cohorte ?' %}{% else %}
                 <a href="{% url 'cohort_admin_detail' cohort.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-circle-info me-1"></i>Détail</a>
+                {% endif %}
             </td>
         </tr>
     {% empty %}

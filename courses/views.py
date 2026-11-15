@@ -193,11 +193,12 @@ class PasswordResetCompleteView(auth_views.PasswordResetCompleteView):
 # ----- Espace participant -----
 
 def _accepted(user):
-    """Inscriptions acceptées dont l'accès aux cours n'est pas expiré (voir Cohort.access_expired)."""
+    """Inscriptions acceptées dont l'accès aux cours est ouvert."""
     today = timezone.localdate()
+    not_started = Q(cohort__access_starts_on__gt=today)
     expired = Q(cohort__access_type=Cohort.AccessType.LIMITED, cohort__access_ends_on__lt=today)
     return (Enrollment.objects.filter(user=user, status=Enrollment.Status.ACCEPTED, cohort__deleted_at=None)
-            .exclude(expired)
+            .exclude(not_started | expired)
             .select_related('cohort')
             .prefetch_related(Prefetch('cohort__courses', queryset=Course.objects.prefetch_related('files'))))
 

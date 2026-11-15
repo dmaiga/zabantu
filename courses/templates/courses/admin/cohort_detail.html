@@ -19,7 +19,7 @@
                     <li><a class="dropdown-item" href="{% url 'cohort_admin_update' cohort.pk %}"><i class="fas fa-pen fa-fw me-2"></i>Modifier</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li class="px-2">
-                        {% url 'cohort_admin_delete' cohort.pk as url %}{% include 'includes/post_action.html' with url=url label='Annuler la cohorte' btn_class='dropdown-item text-danger text-start' icon='fa-trash' confirm='Annuler cette cohorte ? Elle sera retirée des listes, les accès aux cours seront coupés et son historique sera conservé.' %}
+                        {% url 'cohort_admin_delete' cohort.pk as url %}{% include 'includes/post_action.html' with url=url label='Retirer la cohorte' btn_class='dropdown-item text-danger text-start' icon='fa-box-archive' confirm='Retirer cette cohorte ? Elle sera archivée, les accès aux cours seront coupés et son historique sera conservé.' %}
                     </li>
                 </ul>
             </div>
@@ -43,7 +43,7 @@
                 <div class="card-body">
                     <dl class="row mb-0">
                         <dt class="col-sm-6">Candidatures</dt><dd class="col-sm-6">{{ cohort.opens_on|date:"d/m/Y" }} → {{ cohort.closes_on|date:"d/m/Y" }}</dd>
-                        <dt class="col-sm-6">Accès aux cours</dt><dd class="col-sm-6">{% if cohort.access_type == 'limited' %}Jusqu'au {{ cohort.access_ends_on|date:"d/m/Y" }}{% if cohort.access_expired %} <span class="badge bg-secondary">Expiré</span>{% endif %}{% else %}Illimité{% endif %}</dd>
+                        <dt class="col-sm-6">Accès aux cours</dt><dd class="col-sm-6">Dès le {{ cohort.access_starts_on|date:"d/m/Y" }}<br>{% if cohort.access_type == 'limited' %}Jusqu'au {{ cohort.access_ends_on|date:"d/m/Y" }}{% if cohort.access_expired %} <span class="badge bg-secondary">Expiré</span>{% endif %}{% else %}Illimité{% endif %}</dd>
                         <dt class="col-sm-6">Inscriptions</dt><dd class="col-sm-6"><a href="{% url 'cohort_admin_enrollments' cohort.pk %}">{{ total }} au total</a></dd>
                     </dl>
                 </div>
