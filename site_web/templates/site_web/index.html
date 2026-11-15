@@ -94,6 +94,9 @@
     .training-open a { display: block; background: #fff; border: 1px solid #e3e7dc; border-radius: 8px; padding: .75rem 1rem; text-decoration: none; color: var(--zabantu-dark); font-weight: 600; }
     .training-open a:hover { border-color: var(--zabantu-primary); }
     .training-open small { display: block; font-weight: 400; color: #6c757d; }
+    .home-training-alert { background: #f6f7f1; border-top: 1px solid #e3e7dc; border-bottom: 1px solid #e3e7dc; padding: 1rem 0; }
+    .home-training-alert a { color: var(--zabantu-dark); }
+    .home-training-alert a:hover { color: var(--zabantu-dark); }
     /* 5. Adhésion */
     .join-band { background: linear-gradient(135deg, var(--zabantu-primary), var(--zabantu-dark)); color: #fff; padding: 3.5rem 0; }
     .join-band h2 { font-weight: 700; font-size: 1.9rem; text-wrap: balance; }
@@ -158,6 +161,19 @@
         </div>
     </div>
 </section>
+
+{% endcache %}
+{% if open_cohorts %}
+<section class="home-training-alert" aria-label="{% translate 'Formation actuellement ouverte' %}">
+    <div class="container">
+        <a href="{% url 'training_list' %}" class="d-flex align-items-center justify-content-between gap-3 flex-wrap text-decoration-none">
+            <span><i class="fas fa-graduation-cap me-2" aria-hidden="true"></i><strong>{% translate "Une formation est actuellement ouverte aux inscriptions" %}</strong><span class="d-block small ms-4">{% translate "Découvrez les formations disponibles et envoyez votre candidature." %}</span></span>
+            <span class="btn btn-sm btn-primary">{% translate "Voir les formations" %} <i class="fas fa-arrow-right ms-1"></i></span>
+        </a>
+    </div>
+</section>
+{% endif %}
+{% cache PAGE_CACHE_TIMEOUT home_content_after_training content_version LANGUAGE_CODE %}
 
 <!-- Gɛlɛkan : programme phare -->
 {% if gelekan_next or latest_guelekans %}
@@ -300,44 +316,7 @@
 
 {% endcache %}
 
-<!-- Formations : porte d'entrée (hors cache : dépend des dates d'inscription) -->
-<section id="formations" class="home-section home-training">
-    <div class="container">
-        <div class="row g-4 align-items-center">
-            <div class="col-lg-7">
-                <span class="training-eyebrow"><i class="fas fa-graduation-cap" aria-hidden="true"></i>{% translate "Formations" %}</span>
-                <h2 class="home-title">{% translate "Se former avec Zabantu" %}</h2>
-                <p class="home-lead mb-0">{% translate "Des formations animées par les chercheurs du groupe, ouvertes aux étudiants, aux chercheurs et aux professionnels." %}</p>
-                <ol class="training-steps">
-                    <li><span class="n">1</span><div><strong>{% translate "Créez votre compte" %}</strong><span class="t">{% translate "Gratuit, en quelques secondes." %}</span></div></li>
-                    <li><span class="n">2</span><div><strong>{% translate "Inscrivez-vous à une formation" %}</strong><span class="t">{% translate "Pendant ses dates d'inscription ; l'équipe vous répond par e-mail." %}</span></div></li>
-                    <li><span class="n">3</span><div><strong>{% translate "Suivez vos cours" %}</strong><span class="t">{% translate "Documents et supports dans « Mon espace »." %}</span></div></li>
-                </ol>
-            </div>
-            <div class="col-lg-5">
-                <div class="training-card">
-                    {% if open_cohorts %}
-                    <h3>{% translate "Inscriptions ouvertes" %}</h3>
-                    <ul class="training-open">
-                        {% for cohort in open_cohorts|slice:":3" %}
-                        <li><a href="{% url 'training_list' %}">{{ cohort.t.name }}<small>{% blocktranslate with date=cohort.closes_on|date:"j F Y" %}Inscriptions jusqu'au {{ date }}{% endblocktranslate %}</small></a></li>
-                        {% endfor %}
-                    </ul>
-                    <a class="btn btn-primary btn-lg w-100" href="{% url 'training_list' %}">{% translate "Voir les formations et s'inscrire" %}</a>
-                    {% else %}
-                    <h3>{% translate "Prochaines formations" %}</h3>
-                    <p class="mb-3">{% translate "Aucune formation n'est ouverte en ce moment. Créez votre compte : vous serez prévenu(e) par e-mail dès l'ouverture des inscriptions." %}</p>
-                    {% if user_has_space %}
-                    <a class="btn btn-primary btn-lg w-100" href="{% url 'participant_space' %}">{% translate "Mon espace" %}</a>
-                    {% else %}
-                    <a class="btn btn-primary btn-lg w-100" href="{% url 'participant_signup' %}">{% translate "Créer un compte gratuit" %}</a>
-                    {% endif %}
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+{% include 'site_web/includes/home_training.html' %}
 
 <!-- 7. Équipe : carrousel de tous les membres, dans un ordre aléatoire -->
 {% if team_members %}

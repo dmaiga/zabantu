@@ -1,0 +1,39 @@
+{% load i18n %}
+<!-- Formations : porte d'entrée, affichée avant le Gɛlɛkan -->
+<section id="formations" class="home-section home-training">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <span class="training-eyebrow"><i class="fas fa-graduation-cap" aria-hidden="true"></i>{% translate "Formations" %}</span>
+                <h2 class="home-title">{% translate "Se former avec Zabantu" %}</h2>
+                <p class="home-lead mb-0">{% translate "Des formations animées par les chercheurs du groupe, ouvertes aux étudiants, aux chercheurs et aux professionnels." %}</p>
+                <ol class="training-steps">
+                    <li><span class="n">1</span><div><strong>{% translate "Créez votre compte" %}</strong><span class="t">{% translate "Gratuit, en quelques secondes." %}</span></div></li>
+                    <li><span class="n">2</span><div><strong>{% translate "Inscrivez-vous à une formation" %}</strong><span class="t">{% translate "Pendant ses dates d'inscription ; l'équipe vous répond par e-mail." %}</span></div></li>
+                    <li><span class="n">3</span><div><strong>{% translate "Suivez vos cours" %}</strong><span class="t">{% translate "Documents et supports dans « Mon espace »." %}</span></div></li>
+                </ol>
+            </div>
+            <div class="col-lg-5">
+                <div class="training-card">
+                    {% if open_cohorts %}
+                    <h3>{% translate "Inscriptions ouvertes" %}</h3>
+                    <ul class="training-open">
+                        {% for cohort in open_cohorts|slice:":3" %}
+                        <li><a href="{% url 'training_list' %}">{{ cohort.t.name }}<small>{% blocktranslate with date=cohort.closes_on|date:"j F Y" %}Inscriptions jusqu'au {{ date }}{% endblocktranslate %}</small></a></li>
+                        {% endfor %}
+                    </ul>
+                    <a class="btn btn-primary btn-lg w-100" href="{% url 'training_list' %}">{% translate "Voir les formations et s'inscrire" %}</a>
+                    {% else %}
+                    <h3>{% translate "Prochaines formations" %}</h3>
+                    <p class="mb-3">{% translate "Aucune formation n'est ouverte en ce moment. Créez votre compte : vous serez prévenu(e) par e-mail dès l'ouverture des inscriptions." %}</p>
+                    {% if user_has_space %}
+                    <a class="btn btn-primary btn-lg w-100" href="{% url 'participant_space' %}">{% translate "Mon espace" %}</a>
+                    {% else %}
+                    <a class="btn btn-primary btn-lg w-100" href="{% url 'participant_signup' %}">{% translate "Créer un compte gratuit" %}</a>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
