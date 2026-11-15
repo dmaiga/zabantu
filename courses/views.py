@@ -30,7 +30,8 @@ from users.listing import paginate
 
 from . import mailing
 from .backends import PARTICIPANT_ROLE, has_space
-from .forms import EnrollmentForm, MembershipLightForm, ParticipantProfileForm, SignupForm, SiteLoginForm
+from .forms import (EnrollmentForm, MemberPublicProfileForm, MembershipLightForm, ParticipantProfileForm,
+                    SignupForm, SiteLoginForm)
 from .models import Cohort, Course, CourseFile, CourseFileDownload, Enrollment, ParticipantProfile
 
 User = get_user_model()
@@ -354,13 +355,30 @@ def enroll(request, pk):
 
 @space_required
 def profile(request):
-    form = ParticipantProfileForm(request.POST or None, instance=request.user.participant_profile)
-    if request.method == 'POST' and form.is_valid():
+    """Deux formulaires distincts sur la même page : le profil participant (toujours modifiable) et, une fois
+    l'adhésion validée, le profil public affiché sur la page des membres. Chacun se soumet séparément."""
+    membership_state = _membership(request.user)
+    posting_member_form = request.method == 'POST' and 'public_profile' in request.POST
+
+    form = ParticipantProfileForm(request.POST if request.method == 'POST' and not posting_member_form else None,
+                                  instance=request.user.participant_profile)
+    if form.is_bound and form.is_valid():
         form.save()
         messages.success(request, _("Votre profil est enregistré."))
         return redirect('participant_profile')
+
+    member_form = None
+    if membership_state == 'member':
+        member_form = MemberPublicProfileForm(request.POST if posting_member_form else None,
+                                              request.FILES if posting_member_form else None,
+                                              instance=request.user)
+        if member_form.is_bound and member_form.is_valid():
+            member_form.save()
+            messages.success(request, _("Votre profil public est enregistré."))
+            return redirect('participant_profile')
+
     return _space(request, 'courses/space/profile.html', {
-        'form': form, 'membership_state': _membership(request.user)}, active='profile')
+        'form': form, 'member_form': member_form, 'membership_state': membership_state}, active='profile')
 
 
 @space_required

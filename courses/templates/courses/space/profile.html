@@ -35,4 +35,52 @@
     <button type="submit" class="btn-zb">{% translate "Enregistrer" %}</button>
   </form>
 </section>
+
+{% if member_form %}
+<section class="sp-card sp-narrow" aria-labelledby="member-public-profile">
+  <h2 id="member-public-profile">{% translate "Profil public" %}</h2>
+  <p class="field-help">{% translate "Ces informations s'affichent sur votre page dans la liste des membres du site." %}</p>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="public_profile" value="1">
+    <div class="mb-3">
+      <label class="form-label" for="{{ member_form.profile_picture.id_for_label }}">{{ member_form.profile_picture.label }} <small class="text-muted fw-normal">{% translate "(5 Mo max)" %}</small></label>
+      {{ member_form.profile_picture }}
+      {% if user.profile_picture %}<img src="{{ user.profile_picture.url }}" alt="" id="memberPhotoPreview" style="display:block; width:96px; height:96px; object-fit:cover; border-radius:50%; margin-top:.75rem; border:2px solid #e3e7dc;">
+      {% else %}<img alt="" id="memberPhotoPreview" style="display:none; width:96px; height:96px; object-fit:cover; border-radius:50%; margin-top:.75rem; border:2px solid #e3e7dc;">{% endif %}
+      {% for error in member_form.profile_picture.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+    {% include 'courses/public/_field.html' with field=member_form.bio %}
+    <div class="row g-0 gap-sm-3 flex-sm-nowrap">
+      <div class="col-sm">{% include 'courses/public/_field.html' with field=member_form.social_linkedin %}</div>
+      <div class="col-sm">{% include 'courses/public/_field.html' with field=member_form.scholar_link %}</div>
+    </div>
+    <div class="row g-0 gap-sm-3 flex-sm-nowrap">
+      <div class="col-sm">{% include 'courses/public/_field.html' with field=member_form.personal_website %}</div>
+      <div class="col-sm">{% include 'courses/public/_field.html' with field=member_form.social_facebook %}</div>
+    </div>
+    <div class="row g-0 gap-sm-3 flex-sm-nowrap">
+      <div class="col-sm">{% include 'courses/public/_field.html' with field=member_form.social_twitter %}</div>
+      <div class="col-sm">{% include 'courses/public/_field.html' with field=member_form.social_instagram %}</div>
+    </div>
+    <button type="submit" class="btn-zb">{% translate "Enregistrer" %}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if member_form %}
+<script>
+(function () {
+  // Aperçu immédiat de la photo choisie
+  var input = document.getElementById('{{ member_form.profile_picture.id_for_label }}'), preview = document.getElementById('memberPhotoPreview');
+  if (!input || !preview) { return; }
+  input.addEventListener('change', function () {
+    var file = input.files[0];
+    if (file) { preview.src = URL.createObjectURL(file); preview.style.display = 'block'; } else { preview.style.display = 'none'; }
+  });
+})();
+</script>
+{% endif %}
 {% endblock %}

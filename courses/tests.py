@@ -448,6 +448,46 @@ class ProfileMembershipSectionTests(TestCase):
         self.assertContains(response, "pas été retenue")
 
 
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class MemberPublicProfileEditTests(TestCase):
+    """Lot F (suite) : une fois membre, un participant peut modifier le profil public affiché sur la page
+    des membres, directement depuis « Mon profil »."""
+
+    def setUp(self):
+        self.user = participant()
+        self.user.role = 'membre'
+        self.user.save(update_fields=['role'])
+        self.client.force_login(self.user, backend='courses.backends.ParticipantBackend')
+
+    def test_member_sees_the_public_profile_form(self):
+        response = self.client.get(reverse('participant_profile'))
+        self.assertContains(response, 'Profil public')
+        self.assertContains(response, 'enctype="multipart/form-data"')
+
+    def test_non_member_does_not_see_the_public_profile_form(self):
+        other = participant('b@example.org')
+        self.client.force_login(other, backend='courses.backends.ParticipantBackend')
+        response = self.client.get(reverse('participant_profile'))
+        self.assertNotContains(response, 'Profil public')
+
+    def test_member_updates_their_public_profile(self):
+        from site_web.tests import _png
+        r = self.client.post(reverse('participant_profile'), {
+            'public_profile': '1', 'bio': 'Économiste rurale.',
+            'social_linkedin': 'https://www.linkedin.com/in/awa', 'profile_picture': _png('awa.png')})
+        self.assertRedirects(r, reverse('participant_profile'))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.bio, 'Économiste rurale.')
+        self.assertEqual(self.user.social_linkedin, 'https://www.linkedin.com/in/awa')
+        self.assertTrue(self.user.profile_picture)
+        self.assertContains(self.client.get(reverse('public_member_detail', args=[self.user.pk])), 'Économiste rurale.')
+
+    def test_updating_the_public_profile_does_not_touch_the_participant_profile(self):
+        self.client.post(reverse('participant_profile'), {'public_profile': '1', 'bio': 'x'})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.participant_profile.organization, 'ONG Sahel')   # inchangé (factory participant())
+
+
 class EnrollmentActionSafetyTests(TestCase):
     def setUp(self):
         self.enrollment = Enrollment.objects.create(cohort=cohort(), user=participant(), motivation='x')

@@ -157,6 +157,43 @@ class ParticipantProfileForm(forms.ModelForm):
         return profile
 
 
+class MemberPublicProfileForm(forms.ModelForm):
+    """Profil public d'un membre, modifiable une fois l'adhésion validée (même contenu que la demande
+    d'adhésion : voir MembershipLightForm.PUBLIC_FIELDS), affiché sur la page des membres du site."""
+
+    class Meta:
+        model = User
+        fields = ['profile_picture', 'bio', 'social_linkedin', 'social_facebook', 'social_twitter',
+                  'social_instagram', 'scholar_link', 'personal_website']
+        widgets = {
+            'profile_picture': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
+            'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'social_linkedin': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://www.linkedin.com/in/…'}),
+            'social_facebook': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://www.facebook.com/…'}),
+            'social_twitter': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://x.com/…'}),
+            'social_instagram': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://www.instagram.com/…'}),
+            'scholar_link': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://scholar.google.com/…'}),
+            'personal_website': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://…'}),
+        }
+        labels = {
+            'profile_picture': _("Photo de profil"),
+            'bio': _("Courte biographie"),
+            'social_linkedin': _("LinkedIn"),
+            'social_facebook': _("Facebook"),
+            'social_twitter': _("Twitter / X"),
+            'social_instagram': _("Instagram"),
+            'scholar_link': _("Google Scholar"),
+            'personal_website': _("Site web personnel"),
+        }
+
+    def clean_profile_picture(self):
+        from site_web.forms import MAX_PHOTO_MB
+        photo = self.cleaned_data.get('profile_picture')
+        if photo and getattr(photo, 'size', None) and photo.size > MAX_PHOTO_MB * 1024 * 1024:
+            raise forms.ValidationError(_("La photo ne doit pas dépasser %(n)s Mo.") % {'n': MAX_PHOTO_MB})
+        return photo
+
+
 class MembershipLightForm(forms.Form):
     """Demande d'adhésion depuis l'espace participant : nom, e-mail et profil sont déjà connus."""
     city_country = forms.CharField(label=_("Ville et pays de résidence"), max_length=255,

@@ -133,11 +133,14 @@ Objectif : simplifier la navigation du compte participant.
 - [fait] Ne jamais afficher les commentaires internes de modération.
 - [fait] Retirer l’entrée séparée « Mon adhésion » lorsque la section du profil est prête
   (la page de demande reste joignable par son adresse, liée depuis le profil si aucune demande n’existe).
+- [fait] Une fois membre, permettre de modifier depuis « Mon profil » le profil public affiché sur la page
+  des membres (photo, biographie, liens), séparément du profil participant (deux niveaux : participant et membre).
 
 Critères de fin :
 - profil et état d’adhésion accessibles depuis une seule page ;
 - changement de mot de passe toujours isolé ;
-- aucune information interne exposée au participant.
+- aucune information interne exposée au participant ;
+- un membre peut tenir à jour son profil public sans repasser par une demande d’adhésion.
 
 ══════════════════════════════════════════════════════════════════════
 LOT G — NAVIGATION ET ACTIONS DU BACKOFFICE FORMATIONS
