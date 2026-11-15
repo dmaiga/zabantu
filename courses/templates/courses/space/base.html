@@ -110,7 +110,8 @@
       <li class="group">{% translate "Compte" %}</li>
       <li><a href="{% url 'participant_profile' %}" class="{% if active == 'profile' %}active{% endif %}"{% if active == 'profile' %} aria-current="page"{% endif %}><i class="fas fa-user" aria-hidden="true"></i>{% translate "Mon profil" %}</a></li>
       <li><a href="{% url 'participant_password' %}" class="{% if active == 'password' %}active{% endif %}"{% if active == 'password' %} aria-current="page"{% endif %}><i class="fas fa-key" aria-hidden="true"></i>{% translate "Mot de passe" %}</a></li>
-      <li><a href="{% url 'participant_membership' %}" class="{% if active == 'membership' %}active{% endif %}"{% if active == 'membership' %} aria-current="page"{% endif %}><i class="fas fa-users" aria-hidden="true"></i>{% if user.role == 'membre' %}{% translate "Mon adhésion" %}{% else %}{% translate "Devenir membre" %}{% endif %}</a></li>
+      {% comment %}Entrée retirée (LOT F) : l'état de l'adhésion est désormais intégré à « Mon profil ». La page
+      de demande (participant_membership) reste accessible, liée depuis le profil quand aucune demande n'existe.{% endcomment %}
     </ul>
     <div class="sp-foot">
       <a href="{% url 'home' %}"><i class="fas fa-globe" aria-hidden="true"></i>{% translate "Retour au site" %}</a>

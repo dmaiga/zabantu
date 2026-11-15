@@ -3,6 +3,20 @@
 {% block title %}{% translate "Mon profil" %}{% endblock %}
 {% block page_title %}{% translate "Mon profil" %}{% endblock %}
 {% block content %}
+<section class="sp-card sp-narrow" aria-labelledby="membership-state">
+  <h2 id="membership-state">{% translate "Adhésion" %}</h2>
+  {% if membership_state == 'member' %}
+  <p class="mb-0">{% translate "Vous êtes membre du groupe de recherche. Votre profil figure parmi les membres sur le site." %}</p>
+  {% elif membership_state == 'pending' %}
+  <p class="mb-0">{% translate "Votre demande d'adhésion est en cours d'examen. L'équipe vous répondra par e-mail." %}</p>
+  {% elif membership_state == 'rejected' %}
+  <p class="mb-0">{% translate "Votre précédente demande n'a pas été retenue. Pour en reparler, écrivez-nous depuis le formulaire de contact." %}</p>
+  {% else %}
+  <p>{% translate "Vous n'avez pas encore demandé à devenir membre du groupe de recherche." %}</p>
+  <a href="{% url 'participant_membership' %}" class="btn-zb-outline"><i class="fas fa-users" aria-hidden="true"></i>{% translate "Devenir membre" %}</a>
+  {% endif %}
+</section>
+
 <section class="sp-card sp-narrow">
   <form method="post" novalidate>
     {% csrf_token %}

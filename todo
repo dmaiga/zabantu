@@ -122,16 +122,17 @@ Critères de fin :
 
 ══════════════════════════════════════════════════════════════════════
 LOT F — PROFIL ET ÉTAT DE L’ADHÉSION
-STATUT : VALIDÉ, À FAIRE APRÈS LE LOT E
+STATUT : FAIT
 ══════════════════════════════════════════════════════════════════════
 
 Objectif : simplifier la navigation du compte participant.
 
-- [validé] Conserver « Mon profil » comme entrée principale.
-- [validé] Conserver « Mot de passe » sur une page séparée.
-- [validé] Intégrer dans « Mon profil » une section avec l’état actuel de l’adhésion.
-- [validé] Ne jamais afficher les commentaires internes de modération.
-- [validé] Retirer l’entrée séparée « Mon adhésion » lorsque la section du profil est prête.
+- [fait] Conserver « Mon profil » comme entrée principale.
+- [fait] Conserver « Mot de passe » sur une page séparée.
+- [fait] Intégrer dans « Mon profil » une section avec l’état actuel de l’adhésion.
+- [fait] Ne jamais afficher les commentaires internes de modération.
+- [fait] Retirer l’entrée séparée « Mon adhésion » lorsque la section du profil est prête
+  (la page de demande reste joignable par son adresse, liée depuis le profil si aucune demande n’existe).
 
 Critères de fin :
 - profil et état d’adhésion accessibles depuis une seule page ;

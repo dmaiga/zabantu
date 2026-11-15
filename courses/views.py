@@ -359,7 +359,8 @@ def profile(request):
         form.save()
         messages.success(request, _("Votre profil est enregistré."))
         return redirect('participant_profile')
-    return _space(request, 'courses/space/profile.html', {'form': form}, active='profile')
+    return _space(request, 'courses/space/profile.html', {
+        'form': form, 'membership_state': _membership(request.user)}, active='profile')
 
 
 @space_required

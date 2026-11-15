@@ -405,6 +405,49 @@ class MembershipFromTheSpaceTests(TestCase):
         self.assertEqual((self.user.role, self.user.is_active), ('participant', True))
 
 
+class ProfileMembershipSectionTests(TestCase):
+    """Lot F : l'état de l'adhésion est intégré à « Mon profil » ; l'entrée séparée est retirée de la barre latérale."""
+
+    def setUp(self):
+        self.user = participant()
+        self.client.force_login(self.user, backend='courses.backends.ParticipantBackend')
+
+    def test_membership_entry_is_hidden_from_the_sidebar_but_the_page_stays_reachable(self):
+        # « Mes cours » n'a pas de bloc adhésion dans le contenu : seule la barre latérale, commune à tout
+        # l'espace, pourrait y faire référence.
+        response = self.client.get(reverse('participant_courses'))
+        self.assertNotContains(response, 'Mon adhésion')
+        self.assertNotContains(response, reverse('participant_membership'))
+        self.assertEqual(self.client.get(reverse('participant_membership')).status_code, 200)
+
+    def test_profile_shows_no_application_state_with_a_link_to_apply(self):
+        response = self.client.get(reverse('participant_profile'))
+        self.assertContains(response, "Vous n'avez pas encore demandé")
+        self.assertContains(response, reverse('participant_membership'))
+
+    def test_profile_shows_pending_state(self):
+        from site_web.models import MembershipApplication
+        MembershipApplication.objects.create(full_name='Awa Traoré', email=self.user.email,
+                                             academic_status='professionnel')
+        response = self.client.get(reverse('participant_profile'))
+        self.assertContains(response, "en cours d'examen")
+
+    def test_profile_shows_member_state(self):
+        self.user.role = 'membre'
+        self.user.save(update_fields=['role'])
+        response = self.client.get(reverse('participant_profile'))
+        self.assertContains(response, 'Vous êtes membre du groupe de recherche')
+
+    def test_profile_never_shows_internal_moderation_comments(self):
+        from site_web.models import MembershipApplication
+        application = MembershipApplication.objects.create(full_name='Awa Traoré', email=self.user.email,
+                                                            academic_status='professionnel')
+        application.reject(make_user('moderateur'), comment='Motivation insuffisante : commentaire interne')
+        response = self.client.get(reverse('participant_profile'))
+        self.assertNotContains(response, 'Motivation insuffisante')
+        self.assertContains(response, "pas été retenue")
+
+
 class EnrollmentActionSafetyTests(TestCase):
     def setUp(self):
         self.enrollment = Enrollment.objects.create(cohort=cohort(), user=participant(), motivation='x')
