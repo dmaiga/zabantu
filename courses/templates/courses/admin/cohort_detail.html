@@ -10,6 +10,9 @@
             {% if not cohort.is_active %}<div class="alert alert-warning py-2 my-2">Cohorte désactivée : invisible sur le site, aucune nouvelle inscription. Les participants acceptés gardent l'accès à leurs cours.</div>{% endif %}
             <p class="text-muted mb-0">Inscriptions du {{ cohort.opens_on|date:"d/m/Y" }} au {{ cohort.closes_on|date:"d/m/Y" }}
                 {% if cohort.announced_at %}· annoncée aux participants le {{ cohort.announced_at|date:"d/m/Y" }}{% endif %}</p>
+            <p class="small mb-0">Accès aux cours :
+                {% if cohort.access_type == 'limited' %}jusqu'au {{ cohort.access_ends_on|date:"d/m/Y" }}{% if cohort.access_expired %} <span class="badge bg-secondary">Expiré</span>{% endif %}
+                {% else %}illimité{% endif %}</p>
             <p class="small mb-0">Cours : {% for course in cohort.courses.all %}<a href="{% url 'course_admin_detail' course.pk %}">{{ course.title }}</a>{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-danger">aucun</span>{% endfor %}</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">

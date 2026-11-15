@@ -34,6 +34,7 @@
                             <div>
                                 <a href="{% url 'cohort_admin_detail' e.cohort_id %}" class="fw-semibold">{{ e.cohort.name }}</a>
                                 <div class="small text-muted">Reçue le {{ e.created_at|date:"d/m/Y H:i" }}{% if e.decided_by %} · décision de {{ e.decided_by.get_full_name }} le {{ e.decided_at|date:"d/m/Y" }}{% endif %}</div>
+                                {% if e.status == 'accepted' %}<div class="small text-muted">Accès aux cours : {% if e.cohort.access_type == 'limited' %}jusqu'au {{ e.cohort.access_ends_on|date:"d/m/Y" }}{% if e.cohort.access_expired %} <span class="text-danger">(expiré)</span>{% endif %}{% else %}illimité{% endif %}</div>{% endif %}
                             </div>
                             <div class="d-flex align-items-center gap-1">
                                 {% if e.status == 'pending' %}<span class="badge bg-warning text-dark">En attente</span>{% elif e.status == 'accepted' %}<span class="badge bg-success">Acceptée</span>{% elif e.status == 'rejected' %}<span class="badge bg-secondary">Refusée</span>{% else %}<span class="badge bg-danger">Révoquée</span>{% endif %}

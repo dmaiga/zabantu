@@ -2,3 +2,19 @@
 {% block title %}{{ title }}{% endblock %}
 {% block form_title %}{{ title }}{% endblock %}
 {% block form_intro %}{{ intro }}{% endblock %}
+{% block form_extra %}
+<script>
+(function () {
+    var radios = document.querySelectorAll('input[name="access_type"]');
+    var endsOn = document.getElementById('id_access_ends_on');
+    if (!radios.length || !endsOn) { return; }
+    var wrapper = endsOn.closest('.mb-3') || endsOn.closest('.form-group') || endsOn.parentElement;
+    function sync() {
+        var chosen = document.querySelector('input[name="access_type"]:checked');
+        wrapper.hidden = !(chosen && chosen.value === 'limited');
+    }
+    radios.forEach(function (r) { r.addEventListener('change', sync); });
+    sync();
+})();
+</script>
+{% endblock %}

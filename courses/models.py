@@ -96,14 +96,16 @@ class Course(TranslatableMixin, models.Model):
         return self.title
 
     def is_accessible_by(self, user):
-        """L'équipe voit tous les cours ; un participant, ceux des cohortes où il est accepté."""
+        """L'équipe voit tous les cours ; un participant, ceux des cohortes où il est accepté et dont l'accès
+        n'est pas expiré (indépendant de la désactivation : voir Cohort.access_expired)."""
         if not user.is_authenticated:
             return False
         if getattr(user, 'can_moderate', False):
             return True
-        return Enrollment.objects.filter(
+        enrollments = Enrollment.objects.filter(
             user=user, status=Enrollment.Status.ACCEPTED, cohort__courses=self, cohort__deleted_at=None,
-        ).exists()
+        ).select_related('cohort')
+        return any(not enrollment.cohort.access_expired for enrollment in enrollments)
 
 
 class CourseFile(models.Model):
@@ -150,6 +152,10 @@ class Cohort(TranslatableMixin, models.Model):
     TRANSLATED_FIELDS = ('name', 'description')
     MAIN_FIELDS = ('name', 'description')
 
+    class AccessType(models.TextChoices):
+        UNLIMITED = 'unlimited', _('Accès illimité')
+        LIMITED = 'limited', _('Accès limité')
+
     name = models.CharField("Nom", max_length=255)
     description = models.TextField("Présentation", blank=True)
     name_en = models.CharField("Nom (anglais)", max_length=255, blank=True)
@@ -158,6 +164,11 @@ class Cohort(TranslatableMixin, models.Model):
     closes_on = models.DateField("Fermeture des inscriptions")
     courses = models.ManyToManyField(Course, blank=True, related_name='cohorts', verbose_name="Cours")
     announced_at = models.DateTimeField("Annoncée le", null=True, blank=True, editable=False)
+    # Durée d'accès aux cours (indépendante des dates de candidature ci-dessus) : un participant accepté
+    # garde l'accès jusqu'à access_ends_on en accès limité, ou sans limite de temps sinon.
+    access_type = models.CharField("Accès aux cours", max_length=10, choices=AccessType.choices,
+                                   default=AccessType.UNLIMITED)
+    access_ends_on = models.DateField("Fin de l'accès aux cours", null=True, blank=True)
     # Désactivée : la cohorte disparaît du site et n'accepte plus d'inscription ; les participants déjà acceptés
     # gardent l'accès à leurs cours (ils les ont suivis), sauf révocation.
     is_active = models.BooleanField("Active", default=True)
@@ -186,10 +197,18 @@ class Cohort(TranslatableMixin, models.Model):
     def clean(self):
         if self.opens_on and self.closes_on and self.closes_on < self.opens_on:
             raise ValidationError({'closes_on': "La fermeture doit suivre l'ouverture des inscriptions."})
+        if self.access_type == self.AccessType.LIMITED and not self.access_ends_on:
+            raise ValidationError({'access_ends_on': "Indiquez la date de fin d'accès, ou choisissez l'accès illimité."})
+        if self.access_type == self.AccessType.UNLIMITED and self.access_ends_on:
+            raise ValidationError({'access_ends_on': "Ce champ ne s'applique qu'à l'accès limité."})
 
     @property
     def is_open(self):
         return not self.deleted_at and self.is_active and self.opens_on <= timezone.localdate() <= self.closes_on
+
+    @property
+    def access_expired(self):
+        return self.access_type == self.AccessType.LIMITED and self.access_ends_on < timezone.localdate()
 
     @property
     def state(self):

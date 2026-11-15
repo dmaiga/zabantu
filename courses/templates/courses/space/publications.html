@@ -1,0 +1,90 @@
+{% extends 'courses/space/base.html' %}
+{% load i18n photo_tags clean_tags %}
+{% block title %}{% translate "Publications" %}{% endblock %}
+{% block page_title %}{% translate "Publications" %}{% endblock %}
+{% block extra_css %}
+<style>
+  .pub-filters { display: flex; overflow-x: auto; gap: .5rem; padding-bottom: .25rem; -webkit-overflow-scrolling: touch; }
+  .pub-filters::-webkit-scrollbar { display: none; }
+  .pub-filter { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .4rem; min-height: 38px; padding: 0 .9rem; border: 1px solid #d5dacb; border-radius: 999px; text-decoration: none; color: var(--zb-dark); background: #fff; font-size: .88rem; white-space: nowrap; }
+  .pub-filter:hover, .pub-filter:focus-visible { border-color: var(--zb-primary); background: #f3f5ef; }
+  .pub-filter.active { background: var(--zb-primary); color: #fff; border-color: var(--zb-primary); }
+  .pub-filter .n { font-size: .75rem; opacity: .85; }
+  .pub-search { display: flex; gap: .5rem; margin: 1rem 0 0; }
+  .pub-item { display: flex; gap: 1rem; padding: 1rem 0; border-top: 1px solid #eef0e8; }
+  .pub-item:first-of-type { border-top: 0; padding-top: 0; }
+  .pub-item .cover { flex: 0 0 72px; width: 72px; height: 96px; border-radius: 8px; background: #eef0e8; display: flex; align-items: center; justify-content: center; color: var(--zb-primary); font-size: 1.6rem; overflow: hidden; }
+  .pub-item .cover img { width: 100%; height: 100%; object-fit: cover; }
+  .pub-item .body { min-width: 0; flex: 1; }
+  .pub-item h3 { font-size: 1.02rem; margin: 0 0 .25rem; }
+  .pub-item h3 a { color: var(--zb-dark); text-decoration: none; }
+  .pub-item h3 a:hover { color: var(--zb-primary); }
+  .pub-item .meta { font-size: .82rem; color: #6c757d; margin-bottom: .35rem; }
+  .pub-item p { color: #4a564a; font-size: .92rem; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (max-width: 576px) {
+    .pub-item h3 { font-size: .96rem; -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+    .pub-item p { -webkit-line-clamp: 2; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<section class="sp-card">
+  <div class="pub-filters">
+    <a href="{% url 'participant_publications' %}" class="pub-filter{% if not current_filter %} active{% endif %}">{% translate "Toutes" %} <span class="n">{{ total_count }}</span></a>
+    <a href="?type=guelekan" class="pub-filter{% if is_guelekan %} active{% endif %}">{% translate "Séminaires Gɛlɛkan" %} <span class="n">{{ guelekan_count }}</span></a>
+    {% for key, label, count in category_data %}
+    <a href="?type={{ key }}" class="pub-filter{% if current_filter == key %} active{% endif %}">{{ label }} <span class="n">{{ count }}</span></a>
+    {% endfor %}
+  </div>
+  <form method="get" class="pub-search" role="search">
+    {% if current_filter %}<input type="hidden" name="type" value="{{ current_filter }}">{% endif %}
+    <label for="pub-search-input" class="visually-hidden">{% translate "Rechercher une publication" %}</label>
+    <input id="pub-search-input" type="search" name="q" value="{{ search_query }}" class="form-control"
+           placeholder="{% translate 'Rechercher une publication (titre, résumé, mot-clé)…' %}">
+    <button type="submit" class="btn-zb-outline"><i class="fas fa-search" aria-hidden="true"></i><span class="visually-hidden">{% translate "Rechercher" %}</span></button>
+  </form>
+</section>
+
+<section class="sp-card">
+  {% if is_guelekan %}
+    {% for g in page_obj %}
+    <article class="pub-item">
+      <a class="cover" href="{% url 'participant_guelekan_detail' g.slug %}" tabindex="-1" aria-hidden="true">
+        {% if g.cover_image %}<img src="{{ g.cover_image|thumb_url:160 }}" alt="" loading="lazy" decoding="async">{% else %}<i class="fas fa-microphone-lines" aria-hidden="true"></i>{% endif %}
+      </a>
+      <div class="body">
+        <div class="meta">{% translate "Séminaire Gɛlɛkan" %} · {{ g.publish_at|default:g.created_at|date:"j F Y" }}</div>
+        <h3><a href="{% url 'participant_guelekan_detail' g.slug %}">{{ g.t.title|plain_text }}</a></h3>
+        <p>{% if g.subtitle %}{{ g.t.subtitle|truncatewords:30 }}{% else %}{{ g.t.content|default_if_none:""|plain_text|truncatewords:30 }}{% endif %}</p>
+      </div>
+    </article>
+    {% empty %}
+    <p class="sp-empty">{% translate "Aucun compte-rendu de séminaire Gɛlɛkan pour le moment." %}</p>
+    {% endfor %}
+  {% else %}
+    {% for article in page_obj %}
+    <article class="pub-item">
+      <a class="cover" href="{% url 'participant_publication_detail' article.slug %}" tabindex="-1" aria-hidden="true">
+        {% if article.article_type == 'independent' and article.independent_cover %}
+        <img src="{{ article.independent_cover|thumb_url:160 }}" alt="" loading="lazy" decoding="async">
+        {% elif article.cover_image %}
+        <img src="{{ article.cover_image|thumb_url:160 }}" alt="" loading="lazy" decoding="async">
+        {% else %}<i class="fas fa-file-lines" aria-hidden="true"></i>{% endif %}
+      </a>
+      <div class="body">
+        <div class="meta">{{ article.type_label }} · {{ article.publish_at|default:article.created_at|date:"j F Y" }}</div>
+        <h3><a href="{% url 'participant_publication_detail' article.slug %}">{{ article.t.title|plain_text }}</a></h3>
+        <p>
+          {% if article.article_type == 'academic' and article.abstract %}{{ article.t.abstract|plain_text|truncatewords:30 }}
+          {% elif article.resume %}{{ article.t.resume|plain_text|truncatewords:30 }}
+          {% else %}{{ article.t.content|default_if_none:""|plain_text|truncatewords:30 }}{% endif %}
+        </p>
+      </div>
+    </article>
+    {% empty %}
+    <p class="sp-empty">{% translate "Aucune publication ne correspond à votre recherche." %}</p>
+    {% endfor %}
+  {% endif %}
+  {% include 'includes/pagination.html' %}
+</section>
+{% endblock %}

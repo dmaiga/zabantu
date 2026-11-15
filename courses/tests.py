@@ -8,6 +8,7 @@ from pathlib import Path
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
@@ -18,6 +19,8 @@ from django.utils import timezone, translation
 
 from site_web.tests_helpers import human
 from users.testing import make_user
+
+from articles.models import Article, Guelekan
 
 from . import mailing
 from .models import Cohort, CohortAnnouncement, Course, CourseFile, Enrollment, ParticipantProfile
@@ -473,6 +476,171 @@ class CohortActivationTests(TestCase):
 
 
 @override_settings(PRIVATE_MEDIA_ROOT=_PRIVATE)
+class AccessDurationTests(TestCase):
+    """Lot C : durée d'accès aux ressources, indépendante des dates de candidature."""
+
+    def setUp(self):
+        self.course = Course.objects.create(title='Cours')
+        self.file = CourseFile.objects.create(course=self.course, file=pdf())
+        self.moderator = make_user('moderateur')
+
+    def _accept(self, access_type=Cohort.AccessType.UNLIMITED, access_ends_on=None):
+        training = cohort(access_type=access_type, access_ends_on=access_ends_on)
+        training.courses.add(self.course)
+        user = participant()
+        Enrollment.objects.create(cohort=training, user=user, motivation='x').decide('accept', self.moderator)
+        return training, user
+
+    def test_unlimited_access_has_no_end_date(self):
+        training, user = self._accept()
+        self.client.force_login(user, backend='courses.backends.ParticipantBackend')
+        self.assertEqual(self.client.get(reverse('participant_course_file', args=[self.file.pk])).status_code, 200)
+        response = self.client.get(reverse('participant_trainings'))
+        self.assertContains(response, 'illimité')
+
+    def test_limited_access_is_available_before_the_end_date(self):
+        tomorrow = timezone.localdate() + timedelta(days=1)
+        training, user = self._accept(access_type=Cohort.AccessType.LIMITED, access_ends_on=tomorrow)
+        self.client.force_login(user, backend='courses.backends.ParticipantBackend')
+        self.assertEqual(self.client.get(reverse('participant_course_file', args=[self.file.pk])).status_code, 200)
+
+    def test_limited_access_is_cut_after_the_end_date(self):
+        yesterday = timezone.localdate() - timedelta(days=1)
+        training, user = self._accept(access_type=Cohort.AccessType.LIMITED, access_ends_on=yesterday)
+        self.client.force_login(user, backend='courses.backends.ParticipantBackend')
+        self.assertEqual(self.client.get(reverse('participant_course', args=[self.course.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse('participant_course_file', args=[self.file.pk])).status_code, 404)
+        response = self.client.get(reverse('participant_trainings'))
+        self.assertContains(response, training.name)
+        self.assertContains(response, 'Accès expiré')
+        self.assertNotContains(response, reverse('participant_course', args=[self.course.pk]))
+
+    def test_cohort_requires_an_end_date_when_access_is_limited(self):
+        training = cohort(access_type=Cohort.AccessType.LIMITED)
+        with self.assertRaises(ValidationError):
+            training.full_clean()
+
+    def test_unlimited_cohort_rejects_an_end_date(self):
+        training = cohort(access_type=Cohort.AccessType.UNLIMITED, access_ends_on=timezone.localdate())
+        with self.assertRaises(ValidationError):
+            training.full_clean()
+
+    def test_cohort_form_clears_the_end_date_when_access_becomes_unlimited(self):
+        training = cohort(access_type=Cohort.AccessType.LIMITED, access_ends_on=timezone.localdate() + timedelta(days=5))
+        self.client.force_login(self.moderator)
+        data = {'name': training.name, 'description': '', 'opens_on': training.opens_on, 'closes_on': training.closes_on,
+                'access_type': Cohort.AccessType.UNLIMITED, 'access_ends_on': '', 'name_en': '', 'description_en': ''}
+        self.client.post(reverse('cohort_admin_update', args=[training.pk]), data)
+        training.refresh_from_db()
+        self.assertEqual(training.access_type, Cohort.AccessType.UNLIMITED)
+        self.assertIsNone(training.access_ends_on)
+
+
+class SpacePublicationsTests(TestCase):
+    """Lot D : les publications publiques, consultables depuis l'espace participant."""
+
+    def setUp(self):
+        self.user = participant()
+
+    def _as_participant(self):
+        self.client.force_login(self.user, backend='courses.backends.ParticipantBackend')
+
+    def test_only_published_content_is_listed(self):
+        Article.objects.create(title='Publiée', status='published', content='x', article_type='analyse')
+        Article.objects.create(title='Brouillon', status='draft', content='x', article_type='analyse')
+        Article.objects.create(title='Programmée', status='scheduled', content='x', article_type='analyse',
+                               publish_at=timezone.now() + timedelta(days=1))
+        self._as_participant()
+        response = self.client.get(reverse('participant_publications'))
+        self.assertContains(response, 'Publiée')
+        self.assertNotContains(response, 'Brouillon')
+        self.assertNotContains(response, 'Programmée')
+
+    def test_search_and_type_filter(self):
+        Article.objects.create(title='Étude Sahel', status='published', content='x', article_type='analyse')
+        Article.objects.create(title='Rapport annuel', status='published', content='x', article_type='rapport')
+        self._as_participant()
+        response = self.client.get(reverse('participant_publications'), {'q': 'Sahel'})
+        self.assertContains(response, 'Étude Sahel')
+        self.assertNotContains(response, 'Rapport annuel')
+        response = self.client.get(reverse('participant_publications'), {'type': 'rapport'})
+        self.assertContains(response, 'Rapport annuel')
+        self.assertNotContains(response, 'Étude Sahel')
+
+    def test_guelekan_seminars_are_reachable_through_their_own_filter(self):
+        Guelekan.objects.create(title='Séminaire test', content='x', status='published')
+        self._as_participant()
+        response = self.client.get(reverse('participant_publications'))
+        self.assertNotContains(response, 'Séminaire test')
+        response = self.client.get(reverse('participant_publications'), {'type': 'guelekan'})
+        self.assertContains(response, 'Séminaire test')
+
+    def test_pagination(self):
+        for n in range(13):
+            Article.objects.create(title=f'Article {n}', status='published', content='x', article_type='analyse')
+        self._as_participant()
+        response = self.client.get(reverse('participant_publications'))
+        self.assertEqual(len(response.context['page_obj']), 12)
+        self.assertContains(self.client.get(reverse('participant_publications'), {'page': 2}), 'Article')
+
+    def test_the_page_is_still_reachable_by_address_though_hidden_from_the_sidebar(self):
+        # Entrée masquée en attendant une décision (voir todo, LOT D) : la page reste joignable par son adresse.
+        self._as_participant()
+        self.assertNotContains(self.client.get(reverse('participant_space')), reverse('participant_publications'))
+        self.assertEqual(self.client.get(reverse('participant_publications')).status_code, 200)
+
+    def test_the_list_links_to_the_space_detail_pages_not_the_public_site(self):
+        article = Article.objects.create(title='Étude Sahel', slug='etude-sahel', status='published', content='x',
+                                         article_type='analyse')
+        guelekan = Guelekan.objects.create(title='Séminaire test', content='x', status='published')
+        self._as_participant()
+        response = self.client.get(reverse('participant_publications'))
+        self.assertContains(response, reverse('participant_publication_detail', args=[article.slug]))
+        self.assertNotContains(response, reverse('public_article_detail', args=[article.slug]))
+        response = self.client.get(reverse('participant_publications'), {'type': 'guelekan'})
+        self.assertContains(response, reverse('participant_guelekan_detail', args=[guelekan.slug]))
+        self.assertNotContains(response, reverse('public_guelekan_detail', args=[guelekan.slug]))
+
+
+class SpacePublicationDetailTests(TestCase):
+    """Lot D : détail d'une publication, sans quitter l'espace participant."""
+
+    def setUp(self):
+        self.user = participant()
+
+    def _as_participant(self):
+        self.client.force_login(self.user, backend='courses.backends.ParticipantBackend')
+
+    def test_published_article_is_reachable(self):
+        article = Article.objects.create(title='Étude Sahel', status='published', content='<p>Contenu</p>',
+                                         article_type='analyse')
+        self._as_participant()
+        response = self.client.get(reverse('participant_publication_detail', args=[article.slug]))
+        self.assertContains(response, 'Étude Sahel')
+        self.assertContains(response, 'Contenu')
+
+    def test_draft_or_scheduled_article_is_not_reachable(self):
+        draft = Article.objects.create(title='Brouillon', status='draft', content='x', article_type='analyse')
+        scheduled = Article.objects.create(title='Programmée', status='scheduled', content='x',
+                                           article_type='analyse', publish_at=timezone.now() + timedelta(days=1))
+        self._as_participant()
+        self.assertEqual(self.client.get(reverse('participant_publication_detail', args=[draft.slug])).status_code, 404)
+        self.assertEqual(self.client.get(reverse('participant_publication_detail', args=[scheduled.slug])).status_code, 404)
+
+    def test_published_guelekan_is_reachable(self):
+        guelekan = Guelekan.objects.create(title='Séminaire test', content='<p>Compte-rendu</p>', status='published')
+        self._as_participant()
+        response = self.client.get(reverse('participant_guelekan_detail', args=[guelekan.slug]))
+        self.assertContains(response, 'Séminaire test')
+        self.assertContains(response, 'Compte-rendu')
+
+    def test_detail_pages_require_the_participant_space(self):
+        article = Article.objects.create(title='Étude Sahel', status='published', content='x', article_type='analyse')
+        r = self.client.get(reverse('participant_publication_detail', args=[article.slug]))
+        self.assertEqual(r.status_code, 302)
+
+
+@override_settings(PRIVATE_MEDIA_ROOT=_PRIVATE)
 class ParticipantDetailTests(TestCase):
     def setUp(self):
         self.course = Course.objects.create(title='Économétrie')
@@ -531,7 +699,7 @@ class CohortAnnouncementCampaignTests(TestCase):
         today = timezone.localdate()
         r = self.client.post(reverse('cohort_admin_create'), {
             'name': 'Session 2026', 'description': 'Méthodes mixtes', 'opens_on': today + timedelta(days=7),
-            'closes_on': today + timedelta(days=30)})
+            'closes_on': today + timedelta(days=30), 'access_type': Cohort.AccessType.UNLIMITED})
         new = Cohort.objects.get(name='Session 2026')
         self.assertRedirects(r, reverse('cohort_admin_announce', args=[new.pk]), fetch_redirect_response=False)
         r = self.client.get(reverse('cohort_admin_announce', args=[new.pk]))

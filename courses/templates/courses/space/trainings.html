@@ -27,7 +27,10 @@
     <div>
       <h3>{{ enrollment.cohort.t.name }}</h3>
       <small>{% blocktranslate with date=enrollment.created_at|date:"j F Y" %}Demande du {{ date }}{% endblocktranslate %}</small>
-      {% if not enrollment.cohort.deleted_at and enrollment.status == 'accepted' and enrollment.cohort.courses.all %}
+      {% if enrollment.status == 'accepted' %}
+      <br><small>{% if enrollment.cohort.access_type == 'limited' %}{% if enrollment.cohort.access_expired %}{% translate "Accès aux cours expiré" %}{% else %}{% blocktranslate with date=enrollment.cohort.access_ends_on|date:"j F Y" %}Accès aux cours jusqu'au {{ date }}{% endblocktranslate %}{% endif %}{% else %}{% translate "Accès aux cours illimité" %}{% endif %}</small>
+      {% endif %}
+      {% if not enrollment.cohort.deleted_at and enrollment.status == 'accepted' and not enrollment.cohort.access_expired and enrollment.cohort.courses.all %}
       <div class="d-flex flex-wrap gap-2 mt-2">
         {% for course in enrollment.cohort.courses.all %}
         <a class="btn-zb-outline" href="{% url 'participant_course' course.pk %}"><i class="fas fa-book-open" aria-hidden="true"></i>{{ course.t.title }}</a>
@@ -36,6 +39,7 @@
       {% endif %}
     </div>
     {% if enrollment.cohort.deleted_at %}<span class="tr-status cancelled">{% translate "Annulée" %}</span>
+    {% elif enrollment.status == 'accepted' and enrollment.cohort.access_expired %}<span class="tr-status expired">{% translate "Accès expiré" %}</span>
     {% else %}<span class="tr-status {{ enrollment.status }}">{{ enrollment.get_status_display }}</span>{% endif %}
   </div>
   {% empty %}

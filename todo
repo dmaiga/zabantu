@@ -1,110 +1,181 @@
-TODO — mis à jour le 2026-11-10
-Ordre de réalisation : 1 → 5. Efforts en jours de développement.
+TODO — feuille de route mise à jour le 2026-11-15
 
-────────────────────────────────────────
-1. DON  (0,5 j) — FAIT le 2026-11-10
-────────────────────────────────────────
-- [fait] Page /soutenir/ : intention, numéros de la page contact, étapes (envoyer, confirmer par message, réponse).
-- [fait] Bouton « Faire un don » dans la navbar (visible sur mobile sans ouvrir le menu).
-- [fait] Bandeau de don avant le pied de page sur toutes les pages publiques, lien dans le footer.
-- [fait] « Confirmer mon don » ouvre le formulaire de contact avec le sujet « Confirmation de don ».
-- [fait] Les deux numéros sont Orange Money (indiqué sur la page).
-- [fait] Numéros gérés dans le backoffice (menu « Dons ») : ajout, modification, masquage, suppression.
-- Plus tard : paiement en ligne avec CinetPay ou PayDunya (carte bancaire et Mobile Money). Non bloquant.
+Légende :
+- [fait] livré, migré et testé
+- [prochain] prochain lot à réaliser
+- [validé] périmètre décidé, développement à faire
+- [à proposer] proposition UX à préparer avant développement
+- [ouvert] décision reportée
 
-────────────────────────────────────────
-2. SKELETON SUR LES PHOTOS  (0,5 j) — FAIT le 2026-11-10
-────────────────────────────────────────
-- [fait] Fond animé sur chaque photo des pages publiques jusqu'à son chargement, puis apparition en fondu
-  (désactivé si l'utilisateur préfère moins d'animations ; classe .no-skeleton pour exclure une image).
-- [fait] Place réservée : cartes à hauteur fixe, dimensions réelles sur les couvertures d'articles et les affiches.
-- [fait] Chargement différé des images hors écran ; image d'en-tête chargée en priorité.
-- [fait] Miniatures dans les cartes (640 px) et les pages de détail (1600 px) au lieu des originaux.
-- [fait] Correctif de performance : la taille d'une photo était lue en décodant toute l'image à chaque affichage
-  (~90 ms par photo de 12 Mpx sur un poste rapide) ; elle est maintenant lue dans l'en-tête (~0,06 ms).
-- [fait] generate_thumbnails prépare aussi les couvertures, les affiches et les portraits.
+Ordre de réalisation : A → B → C → D → E → F → G.
 
-────────────────────────────────────────
-3. CACHE FICHIER INVALIDÉ PAR SIGNAL  (1 à 1,5 j) — FAIT le 2026-11-10
-────────────────────────────────────────
-Mesure d'abord (base locale, temps serveur médian, visiteur anonyme) :
-  page            avant              après corrections     après cache
-  accueil         37 ms, 11 req.     11 ms, 11 req.        7 ms, 6 req.
-  publications    60 ms, 28 req.     10 ms, 5 req.         3 ms, 3 req.
-  autres pages    ≤ 15 ms            ≤ 9 ms                inchangé
-- [fait] N+1 corrigé : auteurs de la liste des publications préchargés (28 → 5 requêtes).
-- [fait] Taille des photos gardée en cache : le fichier original n'est plus ouvert à chaque affichage
-  (les PNG étaient encore entièrement décodés pour lire leurs données EXIF).
-- [fait] Cache par défaut en fichiers (var/cache, ignoré par git), partagé entre les processus.
-- [fait] Numéro de version des contenus, changé par signal (création, modification, suppression, liens
-  plusieurs-à-plusieurs) sur articles, Gɛlɛkan, événements, galeries, photos, intervenants, membres, partenaires.
-  Ignore les simples connexions des membres. Le cron publish_scheduled passe par save() : il invalide aussi.
-- [fait] Morceaux en cache 10 min au plus : sections de l'accueil (sauf carrousel de l'équipe et newsletter),
-  résultats de la liste des publications (selon filtres, recherche, tri, page).
-- [fait] deploy.sh invalide le cache à chaque mise à jour ; guide de production complété.
-- [fait] Index : statut + date de publication (articles, Gɛlɛkan) ; index partiels des envois d'annonces
-  en attente et des messages non lus. Événements et adhésions étaient déjà indexés.
-- Constat : les pages sont rapides côté serveur ; la lenteur ressentie venait surtout des photos (lot 2)
-  et peut-être du réveil de l'application après inactivité (à vérifier sur le site réel).
+══════════════════════════════════════════════════════════════════════
+LOT A — DÉCISIONS D’ADHÉSION ET ACCÈS AUX FORMATIONS
+STATUT : FAIT
+══════════════════════════════════════════════════════════════════════
 
-────────────────────────────────────────
-4. BILINGUE FR / EN  (5 à 8 j) — FAIT le 2026-11-10
-────────────────────────────────────────
-- [fait] Adresses : français inchangé (/zabantu/…), anglais sous /en/zabantu/… La langue vient de l'adresse seule :
-  le backoffice reste en français, même pour un navigateur anglais.
-- [fait] Textes fixes du site public traduits (menus, boutons, titres, formulaires, messages, pages d'erreur, e-mails),
-  dans locale/en (.po et .mo versionnés ; un test échoue si le .mo est en retard).
-- [fait] Pages légales : version anglaise à part, avec la mention « la version française fait foi ».
-- [fait] Contenus : champs anglais facultatifs (articles, Gɛlɛkan, événements, galeries, intervenants, profils des
-  membres) ; vides, le français s'affiche (marqué lang="fr" sur les pages de détail). Pas de traduction rétroactive.
-  Étape « Version anglaise (facultatif) » ajoutée aux formulaires du backoffice. Recherche dans les deux langues.
-- [fait] Sélecteur FR / EN dans l'en-tête (visible sur mobile), balises hreflang, og:locale, plan du site avec les
-  deux langues ; morceaux de pages en cache séparés par langue.
-- [fait] E-mails dans la langue du destinataire : langue gardée pour les abonnés (annonces), les demandes d'adhésion
-  (accusé de réception, validation) et les messages de contact (réponse ; signalé aux modérateurs).
-- Non traduits : titres des photos, noms des partenaires, campagnes d'info-lettre (texte libre des modérateurs).
-- Les nouvelles pages (app cours) sont à écrire directement traduisibles.
+Objectif : fiabiliser les décisions d’adhésion et rendre les statuts de formation compréhensibles.
 
-────────────────────────────────────────
-5. APP FORMATIONS : COURS ET COHORTES  (6 à 9 j) — FAIT le 2026-11-11
-────────────────────────────────────────
-Nouvelle app (courses), distincte des ressources déjà publiées sur le site.
+- [fait] Historique immuable des décisions : ancien statut, nouveau statut, commentaire,
+  auteur, date et heure.
+- [fait] La remise en attente conserve les décisions précédentes.
+- [fait] Motif obligatoire pour refuser, révoquer ou remettre en attente.
+- [fait] Commentaires strictement internes, jamais affichés au candidat.
+- [fait] Actions explicites selon le statut : valider, réexaminer, réactiver, refuser,
+  révoquer ou remettre en attente.
+- [fait] Une adhésion acceptée peut ensuite être refusée ou remise en attente.
+- [fait] Une inscription révoquée reste visible dans « Mes formations » avec le statut
+  « Révoquée », sans accès aux cours ni aux ressources.
+- [fait] Une inscription acceptée donne directement accès à ses cours.
+- [fait] Retrait du lien public « Page Formations » dans l’onglet Cours du backoffice.
+- [fait] Migration PostgreSQL appliquée et tests automatiques ajoutés.
 
-Persona : « participant(e) », pas seulement des étudiants. Le public varie : étudiant(e)s, doctorant(e)s,
-enseignant(e)s-chercheur(e)s, chercheur(e)s, professionnel(le)s… Le profil est demandé à l'inscription (mêmes choix
-que le formulaire d'adhésion) avec l'organisation, facultative.
+══════════════════════════════════════════════════════════════════════
+LOT B — ANNULATION ET SOFT DELETE DES COHORTES
+STATUT : FAIT
+══════════════════════════════════════════════════════════════════════
 
-Compte participant
-- Inscription sur le site (/zabantu/compte/inscription/, lien depuis les pages de connexion) : prénom, nom, e-mail,
-  profil, organisation (facultatif), mot de passe ; compte actif après confirmation par e-mail.
-- Connexion publique par e-mail (bilingue), mot de passe oublié ; l'équipe garde sa page /auth/.
-- Rôle « participant » : jamais dans les membres du site, ni parmi les auteurs ; aucun accès au backoffice
-  (garde-fou global sur toutes les adresses du backoffice).
-- Un compte participant donne accès gratuitement aux ressources déjà publiées (elles restent publiques).
+Objectif : retirer une cohorte sans perdre ses inscriptions ni son historique.
 
-Cours (backoffice)
-- Les modérateurs créent des cours : titre, résumé, fichiers (PDF surtout, aussi Word, PowerPoint, Excel, ZIP).
-- Fichiers téléchargeables pour l'instant (restriction éventuelle à décider plus tard).
-- Fichiers servis par une vue qui vérifie l'accès, rangés hors de media/ (dossier privé PRIVATE_MEDIA_ROOT, sauvegardé).
+- [fait] La suppression d’une cohorte utilise un soft delete.
+- [fait] Les données et inscriptions restent conservées en base.
+- [fait] La cohorte disparaît des listes du modérateur et du site public.
+- [fait] Les annonces en attente ne sont plus envoyées.
+- [fait] Les accès aux cours et aux ressources sont immédiatement coupés.
+- [fait] Le participant conserve la formation avec le statut « Annulée ».
+- [fait] Distinction métier :
+  - désactivée : invisible publiquement, mais les participants acceptés gardent l’accès ;
+  - annulée : invisible dans les listes et tous les accès sont coupés.
+- [fait] Migration PostgreSQL et traduction anglaise « Cancelled » appliquées.
 
-Cohortes
-- Les modérateurs créent une cohorte : nom, présentation, dates d'ouverture et de fermeture des inscriptions, cours.
-- Quand une cohorte est ouverte, un participant connecté s'y inscrit avec un petit formulaire (motivation, attentes).
-- Les modérateurs acceptent, refusent ou révoquent (un par un ou en lot).
-- Un participant accepté voit les cours de sa cohorte dans « Mon espace ».
-- Statuts d'une inscription : en attente, acceptée, refusée, révoquée.
-- Cohorte désactivable : invisible sur le site, plus d'inscription ni d'annonce ; les acceptés gardent leurs cours.
-- Fiche du participant (depuis la cohorte ou la liste des participants) : chaque demande en entier, historique des
-  formations, assiduité (documents ouverts par cours, téléchargements), adhésion ; décisions depuis la fiche.
+══════════════════════════════════════════════════════════════════════
+LOT C — DURÉE D’ACCÈS AUX RESSOURCES
+STATUT : FAIT
+══════════════════════════════════════════════════════════════════════
 
-Annonce des cohortes ouvertes
-- Page publique « Formations » : cohortes ouvertes, cours proposés, bouton « S'inscrire ».
-- Bandeau sur l'accueil et lien dans la navbar tant qu'une cohorte est ouverte.
-- E-mail aux comptes participants à l'ouverture d'une cohorte (envoi par lots, comme les annonces de publication ;
-  désactivable depuis « Mon espace »).
-- E-mail au participant à chaque décision (acceptée, refusée, révoquée), dans sa langue.
-- Après la création d'une cohorte : campagne d'annonce (message prérempli, modifiable) aux abonnés de l'info-lettre
-  et aux anciens participants, une seule fois par adresse ; visible dans Communication.
+Objectif : séparer clairement la période de candidature de la période d’accès aux cours.
 
-À décider plus tard
-- Restreindre ou non le téléchargement des fichiers de cours.
+- [fait] Ajouter à la cohorte un choix « Accès illimité » ou « Accès limité ».
+- [fait] En accès limité, demander une date de fin d’accès.
+- [fait] Afficher ces options à la création et à la modification d’une cohorte.
+- [fait] Donner l’accès dès l’acceptation du participant.
+- [fait] Couper automatiquement l’accès après la date de fin.
+- [fait] Afficher la date de fin dans « Mes formations » et dans les cours concernés.
+- [fait] Expliquer clairement au participant qu’un accès est illimité lorsqu’il n’a
+  aucune date de fin.
+- [fait] La révocation ou l’annulation d’une cohorte coupe toujours l’accès immédiatement.
+- [fait] Les dates d’ouverture et de fermeture restent réservées aux candidatures.
+- [fait] La sélection des participants reste possible après la fermeture des candidatures.
+- [fait] Ajouter la migration, les contrôles de formulaire et les tests d’expiration.
+
+Critères de fin :
+- un modérateur peut choisir le type d’accès ;
+- un participant accepté accède aux ressources pendant la période autorisée ;
+- un accès expiré, révoqué ou annulé ne permet plus d'acceder aux ressources ;
+- l’état et la date sont compréhensibles dans les deux interfaces.
+
+══════════════════════════════════════════════════════════════════════
+LOT D — PUBLICATIONS DANS L’ESPACE PARTICIPANT
+STATUT : EN RÉFLEXION — RETRAIT ENVISAGÉ
+══════════════════════════════════════════════════════════════════════
+
+Note (2026-11-15) : l’espace participant est spécifique aux formations ; rejouer ici ce qui existe déjà sur le
+site public (publications, événements) est remis en question. En attendant la décision, le point d’entrée
+« Publications » est masqué dans la barre latérale ; le code (vues, gabarits, tests) reste en place.
+
+Objectif : consulter les publications publiques sans quitter l’espace participant.
+
+- [fait] Ajouter « Publications » dans la barre latérale.
+- [fait] Reprendre uniquement les publications publiques déjà publiées.
+- [fait] Adapter l’affichage au gabarit de l’espace participant.
+- [fait] Afficher toutes les publications par défaut.
+- [fait] Ajouter une pagination.
+- [fait] Ajouter une barre de recherche.
+- [fait] Ajouter un filtre par type de publication.
+
+Critères de fin :
+- mêmes contenus que le site public ;
+- recherche, filtre et pagination fonctionnels ;
+- aucun contenu brouillon, programmé ou privé visible.
+
+══════════════════════════════════════════════════════════════════════
+LOT E — ÉVÉNEMENTS ET BADGE 72 HEURES
+STATUT : EN RÉFLEXION — RETRAIT ENVISAGÉ (voir note du LOT D)
+══════════════════════════════════════════════════════════════════════
+
+Note (2026-11-15) : même remise en question que le LOT D. Laissé en réflexion, non développé pour l’instant.
+
+Objectif : consulter les événements publics et signaler les nouvelles publications.
+
+- [validé] Ajouter « Événements » dans la barre latérale.
+- [validé] Reprendre les événements publics, y compris les Gɛlɛkan.
+- [validé] Adapter l’affichage au gabarit de l’espace participant.
+- [validé] Afficher un compteur global des événements publiés durant les 72 dernières heures.
+- [validé] Utiliser la date de publication, pas la date de tenue de l’événement.
+- [validé] Ne pas suivre individuellement les lectures des utilisateurs.
+- [validé] Retirer automatiquement le badge après 72 heures.
+
+Critères de fin :
+- mêmes événements que le site public ;
+- badge visible uniquement lorsqu’une publication date de moins de 72 heures ;
+- aucun contenu brouillon, programmé ou archivé comptabilisé.
+
+══════════════════════════════════════════════════════════════════════
+LOT F — PROFIL ET ÉTAT DE L’ADHÉSION
+STATUT : VALIDÉ, À FAIRE APRÈS LE LOT E
+══════════════════════════════════════════════════════════════════════
+
+Objectif : simplifier la navigation du compte participant.
+
+- [validé] Conserver « Mon profil » comme entrée principale.
+- [validé] Conserver « Mot de passe » sur une page séparée.
+- [validé] Intégrer dans « Mon profil » une section avec l’état actuel de l’adhésion.
+- [validé] Ne jamais afficher les commentaires internes de modération.
+- [validé] Retirer l’entrée séparée « Mon adhésion » lorsque la section du profil est prête.
+
+Critères de fin :
+- profil et état d’adhésion accessibles depuis une seule page ;
+- changement de mot de passe toujours isolé ;
+- aucune information interne exposée au participant.
+
+══════════════════════════════════════════════════════════════════════
+LOT G — NAVIGATION ET ACTIONS DU BACKOFFICE FORMATIONS
+STATUT : UX À PROPOSER, PUIS À FAIRE
+══════════════════════════════════════════════════════════════════════
+
+Objectif : rendre le parcours modérateur plus clair et alléger les actions d’une cohorte.
+
+- [validé] Réordonner les onglets : Cohortes → Cours → Participants.
+- [fait] Les cours sont déjà indépendants et réutilisables dans plusieurs cohortes.
+- [à proposer] Revoir la présentation des actions : annoncer, modifier,
+  désactiver/réactiver et supprimer/annuler.
+- [à proposer] Choisir une action principale clairement visible.
+- [à proposer] Regrouper les actions secondaires.
+- [à proposer] Isoler l’action dangereuse dans un menu ou une zone dédiée.
+
+Critères de fin :
+- navigation ordonnée selon le parcours métier ;
+- aucune rangée confuse de boutons similaires ;
+- annulation clairement distinguée de la simple désactivation.
+
+══════════════════════════════════════════════════════════════════════
+RÉFÉRENCE — CYCLE DE VIE RETENU POUR UNE COHORTE
+══════════════════════════════════════════════════════════════════════
+
+1. préparation de la cohorte et rattachement de cours réutilisables ;
+2. ouverture des candidatures ;
+3. fermeture des candidatures ;
+4. sélection des participants ;
+5. formation et accès aux ressources ;
+6. expiration à la date prévue ou accès illimité ;
+7. désactivation si la cohorte ne doit plus être proposée ;
+8. annulation par soft delete, avec statut « Annulée » côté participant.
+
+══════════════════════════════════════════════════════════════════════
+SUJETS REPORTÉS — HORS DES LOTS ACTUELS
+══════════════════════════════════════════════════════════════════════
+
+- [ouvert] Décider plus tard s’il faut une interface permettant de consulter et restaurer
+  les cohortes supprimées logiquement. Elles sont actuellement conservées mais cachées.
+- [ouvert] Après retour d’expérience de la phase 1, décider si certains commentaires de
+  décision pourront être communiqués au candidat. Ils restent tous internes pour le moment.

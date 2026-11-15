@@ -272,23 +272,35 @@ class CohortForm(SectionedFormMixin, forms.ModelForm):
     sections = (
         ('Cohorte', ('name', 'description')),
         ('Inscriptions', ('opens_on', 'closes_on')),
+        ('Accès aux cours', ('access_type', 'access_ends_on')),
         ('Cours', ('courses',)),
     )
 
     class Meta:
         model = Cohort
-        fields = ['name', 'description', 'opens_on', 'closes_on', 'courses', 'name_en', 'description_en']
+        fields = ['name', 'description', 'opens_on', 'closes_on', 'access_type', 'access_ends_on', 'courses',
+                  'name_en', 'description_en']
         widgets = {
             'description': forms.Textarea(attrs={'rows': 5}),
             'opens_on': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'closes_on': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'access_type': forms.RadioSelect,
+            'access_ends_on': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'courses': forms.CheckboxSelectMultiple,
         }
         help_texts = {
             'opens_on': "Dès ce jour, la cohorte apparaît sur la page « Formations » et les participants sont prévenus par e-mail.",
-            'closes_on': "Dernier jour pour s'inscrire.",
+            'closes_on': "Dernier jour pour s'inscrire. La sélection des participants reste possible après cette date.",
+            'access_type': "S'applique dès l'acceptation d'un participant, indépendamment des dates d'inscription ci-dessus.",
+            'access_ends_on': "Après cette date, l'accès aux cours de la cohorte est coupé automatiquement.",
             'courses': "Cours que les participants acceptés pourront consulter.",
         }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get('access_type') == Cohort.AccessType.UNLIMITED:
+            cleaned_data['access_ends_on'] = None
+        return cleaned_data
 
 
 class CohortAnnounceForm(SectionedFormMixin, forms.Form):

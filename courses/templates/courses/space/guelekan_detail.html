@@ -1,0 +1,40 @@
+{% extends 'courses/space/base.html' %}
+{% load i18n photo_tags clean_tags %}
+{% block title %}{{ guelekan.t.title|plain_text }}{% endblock %}
+{% block page_title %}{% translate "Séminaire Gɛlɛkan" %}{% endblock %}
+{% block extra_css %}
+<style>
+  .pd-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; color: #6c757d; font-size: .88rem; margin-bottom: .6rem; }
+  .pd-type { background: rgba(111,130,106,.14); color: var(--zb-dark); border-radius: 999px; padding: .2rem .7rem; font-weight: 600; }
+  .pd-title { font-size: 1.5rem; font-weight: 700; color: var(--zb-dark); margin: 0 0 .4rem; }
+  .pd-subtitle { color: #4a564a; font-size: 1.05rem; margin: 0 0 .9rem; }
+  .pd-cover { margin-bottom: 1.25rem; }
+  .pd-cover img { display: block; width: 100%; max-height: 360px; object-fit: contain; background: #eef0e8; border: 1px solid #e0e4d8; border-radius: 10px; }
+  .pd-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+  .pd-content { line-height: 1.7; color: #2f3a30; overflow-wrap: anywhere; }
+  .pd-content p { margin-bottom: 1.05rem; }
+  .pd-content img { max-width: 100%; border-radius: 6px; }
+</style>
+{% endblock %}
+{% block content %}
+<p><a href="{% url 'participant_publications' %}?type=guelekan"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{% translate "Publications" %}</a></p>
+<section class="sp-card">
+  <div class="pd-kicker">
+    <span class="pd-type">{% translate "Séminaire Gɛlɛkan" %}</span>
+    <span><i class="far fa-calendar-alt" aria-hidden="true"></i> {{ guelekan.publish_at|default:guelekan.created_at|date:"j F Y" }}</span>
+    {% if guelekan.get_intervenants_list %}<span><i class="fas fa-users" aria-hidden="true"></i> {{ guelekan.get_intervenants_list|join:", " }}</span>{% endif %}
+  </div>
+  <h1 class="pd-title" lang="{{ guelekan.t.lang_title }}">{{ guelekan.t.title }}</h1>
+  {% if guelekan.subtitle %}<p class="pd-subtitle" lang="{{ guelekan.t.lang_subtitle }}">{{ guelekan.t.subtitle }}</p>{% endif %}
+
+  {% if guelekan.cover_image %}
+  <div class="pd-cover"><img src="{{ guelekan.cover_image|thumb_url:960 }}" alt="" loading="lazy" decoding="async"></div>
+  {% endif %}
+
+  {% if guelekan.pdf_file %}
+  <div class="pd-actions"><a href="{{ guelekan.pdf_file.url }}" target="_blank" rel="noopener" class="btn-zb"><i class="fas fa-file-pdf" aria-hidden="true"></i>{% translate "Télécharger le PDF" %}</a></div>
+  {% endif %}
+
+  <div class="pd-content" lang="{{ guelekan.t.lang_content }}">{{ guelekan.t.content|clean_html }}</div>
+</section>
+{% endblock %}

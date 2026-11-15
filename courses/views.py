@@ -14,10 +14,11 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.forms import PasswordChangeForm
-from django.db.models import Prefetch
+from django.db.models import Count, Prefetch, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.utils.encoding import force_str
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
 from django.utils.translation import gettext as _
@@ -25,6 +26,7 @@ from django.views.decorators.http import require_POST
 
 from site_web import antispam
 from site_web.models import MembershipApplication
+from users.listing import paginate
 
 from . import mailing
 from .backends import PARTICIPANT_ROLE, has_space
@@ -190,7 +192,11 @@ class PasswordResetCompleteView(auth_views.PasswordResetCompleteView):
 # ----- Espace participant -----
 
 def _accepted(user):
+    """Inscriptions acceptées dont l'accès aux cours n'est pas expiré (voir Cohort.access_expired)."""
+    today = timezone.localdate()
+    expired = Q(cohort__access_type=Cohort.AccessType.LIMITED, cohort__access_ends_on__lt=today)
     return (Enrollment.objects.filter(user=user, status=Enrollment.Status.ACCEPTED, cohort__deleted_at=None)
+            .exclude(expired)
             .select_related('cohort')
             .prefetch_related(Prefetch('cohort__courses', queryset=Course.objects.prefetch_related('files'))))
 
@@ -269,6 +275,59 @@ def my_trainings(request):
                    .select_related('cohort').prefetch_related('cohort__courses'))
     return _space(request, 'courses/space/trainings.html', {
         'open_cohorts': _open_cohorts_for(request.user), 'enrollments': enrollments}, active='trainings')
+
+
+@space_required
+def publications(request):
+    """Publications publiques, consultables sans quitter l'espace participant (mêmes contenus que le site public :
+    uniquement celles déjà publiées, même filtre, même recherche)."""
+    from articles.models import Article, Guelekan
+    from site_web.views import CATEGORY_LABELS, PUBLICATION_ORDER, _search
+
+    current_filter = request.GET.get('type', '')
+    search_query = request.GET.get('q', '').strip()
+
+    if current_filter == 'guelekan':
+        items = Guelekan.objects.filter(status='published')
+        if search_query:
+            items = items.filter(_search(search_query, Guelekan.TRANSLATED_FIELDS))
+        items = items.order_by(*PUBLICATION_ORDER)
+    else:
+        items = Article.objects.filter(status='published')
+        if current_filter:
+            items = items.filter(article_type=current_filter)
+        if search_query:
+            items = items.filter(_search(search_query, Article.TRANSLATED_FIELDS))
+        items = items.order_by(*PUBLICATION_ORDER).prefetch_related('authors')
+
+    type_counts = dict(Article.objects.filter(status='published').values('article_type')
+                       .annotate(n=Count('id')).values_list('article_type', 'n'))
+    page_obj, querystring = paginate(request, items, per_page=12)
+    return _space(request, 'courses/space/publications.html', {
+        'page_obj': page_obj, 'querystring': querystring, 'current_filter': current_filter,
+        'search_query': search_query, 'is_guelekan': current_filter == 'guelekan',
+        'guelekan_count': Guelekan.objects.filter(status='published').count(),
+        'category_data': [(key, label, type_counts.get(key, 0)) for key, label in CATEGORY_LABELS.items()],
+        'total_count': sum(type_counts.values()),
+    }, active='publications')
+
+
+@space_required
+def publication_detail(request, slug):
+    """Détail d'une publication, sans quitter l'espace participant (même contenu que la page publique)."""
+    from articles.models import Article
+    article = get_object_or_404(Article, slug=slug, status='published')
+    return _space(request, 'courses/space/publication_detail.html', {
+        'article': article, 'authors': article.authors.all()}, active='publications')
+
+
+@space_required
+def guelekan_detail(request, slug):
+    """Détail d'un séminaire Gɛlɛkan, sans quitter l'espace participant (même contenu que la page publique,
+    hors galerie photo : réservée au site public)."""
+    from articles.models import Guelekan
+    guelekan = get_object_or_404(Guelekan, slug=slug, status='published')
+    return _space(request, 'courses/space/guelekan_detail.html', {'guelekan': guelekan}, active='publications')
 
 
 def enroll(request, pk):

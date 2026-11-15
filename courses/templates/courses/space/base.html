@@ -66,7 +66,7 @@
     .tr-status.pending { background: #fff3cd; color: #6b4e00; }
     .tr-status.accepted { background: #d6eedd; color: #1f5a33; }
     .tr-status.rejected, .tr-status.revoked { background: #eceeef; color: #4a4f54; }
-    .tr-status.cancelled { background: #f8d7da; color: #842029; }
+    .tr-status.cancelled, .tr-status.expired { background: #f8d7da; color: #842029; }
     .sp-content .form-label { font-weight: 600; font-size: .92rem; color: var(--zb-dark); }
     .sp-content .form-control, .sp-content .form-select { min-height: 46px; border: 1px solid #d5dacb; border-radius: 8px; }
     .sp-content textarea.form-control { min-height: 110px; }
@@ -104,6 +104,9 @@
       <li class="group">{% translate "Formations" %}</li>
       <li><a href="{% url 'participant_courses' %}" class="{% if active == 'courses' %}active{% endif %}"{% if active == 'courses' %} aria-current="page"{% endif %}><i class="fas fa-book-open" aria-hidden="true"></i>{% translate "Mes cours" %}</a></li>
       <li><a href="{% url 'participant_trainings' %}" class="{% if active == 'trainings' %}active{% endif %}"{% if active == 'trainings' %} aria-current="page"{% endif %}><i class="fas fa-graduation-cap" aria-hidden="true"></i>{% translate "Mes formations" %}{% if pending_count %}<span class="badge">{{ pending_count }}</span>{% endif %}</a></li>
+      {% comment %}Entrée masquée en attendant une décision : l'espace participant est spécifique aux formations,
+      rejouer ici les publications du site public est remis en question (voir todo, LOT D). La page reste
+      accessible par son adresse ; seul ce lien est retiré.{% endcomment %}
       <li class="group">{% translate "Compte" %}</li>
       <li><a href="{% url 'participant_profile' %}" class="{% if active == 'profile' %}active{% endif %}"{% if active == 'profile' %} aria-current="page"{% endif %}><i class="fas fa-user" aria-hidden="true"></i>{% translate "Mon profil" %}</a></li>
       <li><a href="{% url 'participant_password' %}" class="{% if active == 'password' %}active{% endif %}"{% if active == 'password' %} aria-current="page"{% endif %}><i class="fas fa-key" aria-hidden="true"></i>{% translate "Mot de passe" %}</a></li>
