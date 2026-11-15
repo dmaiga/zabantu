@@ -156,15 +156,15 @@ class MessageResponseAdmin(admin.ModelAdmin):
 
 @admin.register(MembershipApplication)
 class MembershipApplicationAdmin(admin.ModelAdmin):
-    list_display = ['full_name', 'email', 'academic_status', 'institution', 'city_country',
+    list_display = ['full_name', 'email', 'academic_status', 'institution', 'city', 'country',
                     'status_badge', 'created_at']
     list_filter = ['status', 'academic_status', 'created_at']
-    search_fields = ['full_name', 'email', 'institution', 'city_country', 'research_interests']
+    search_fields = ['full_name', 'email', 'institution', 'city', 'country', 'city_country', 'research_interests']
     date_hierarchy = 'created_at'
     actions = ['approve_applications', 'reject_applications', 'revoke_applications', 'reset_applications']
 
     fieldsets = (
-        ("Informations personnelles", {'fields': ('full_name', 'email', 'phone', 'city_country')}),
+        ("Informations personnelles", {'fields': ('full_name', 'email', 'phone', 'city', 'country')}),
         ("Profil", {'fields': ('academic_status', 'institution', 'research_interests')}),
         ("Adhésion", {'fields': ('how_heard_choices', 'how_heard', 'contribution', 'career_benefit', 'consent')}),
         ("Profil public", {'fields': ('profile_picture', 'bio', 'social_linkedin', 'social_facebook',
@@ -174,7 +174,7 @@ class MembershipApplicationAdmin(admin.ModelAdmin):
             'revoked_at', 'revoked_by', 'revocation_reason', 'internal_notes')}),
     )
     # Le statut ne se change que via les actions (traçabilité : date + auteur).
-    readonly_fields = ['full_name', 'email', 'phone', 'city_country', 'academic_status', 'institution',
+    readonly_fields = ['full_name', 'email', 'phone', 'city', 'country', 'city_country', 'academic_status', 'institution',
                        'research_interests', 'how_heard_choices', 'how_heard', 'contribution', 'career_benefit',
                        'consent', 'profile_picture', 'bio', 'social_linkedin', 'social_facebook',
                        'social_twitter', 'social_instagram', 'scholar_link', 'personal_website', 'member',

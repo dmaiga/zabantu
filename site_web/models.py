@@ -234,6 +234,8 @@ class MembershipApplication(models.Model):
     email = models.EmailField(_("Adresse e-mail"))
     phone = models.CharField(_("Téléphone (WhatsApp, si disponible)"), max_length=30, blank=True)
     city_country = models.CharField(_("Ville et pays de résidence"), max_length=255)
+    city = models.CharField(_("Ville de résidence"), max_length=120, blank=True)
+    country = models.CharField(_("Pays de résidence"), max_length=120, blank=True)
 
     # 2. Profil académique ou professionnel
     academic_status = models.CharField(_("Statut"), max_length=30, choices=AcademicStatus.choices)

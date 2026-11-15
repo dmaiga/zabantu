@@ -63,6 +63,10 @@ MAX_PHOTO_MB = 5
 
 
 class MembershipApplicationForm(AntiSpamMixin, forms.ModelForm):
+    city = forms.CharField(label=_("Ville de résidence"), max_length=120, required=False,
+                           widget=forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'address-level2'}))
+    country = forms.CharField(label=_("Pays de résidence"), max_length=120, required=False,
+                              widget=forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'country-name'}))
     how_heard_choices = forms.MultipleChoiceField(
         label=_("Comment avez-vous entendu parler de Zabantu ?"),
         choices=MembershipApplication.HowHeard.choices,
@@ -73,7 +77,7 @@ class MembershipApplicationForm(AntiSpamMixin, forms.ModelForm):
     class Meta:
         model = MembershipApplication
         fields = [
-            'full_name', 'email', 'phone', 'city_country',
+            'full_name', 'email', 'phone', 'city', 'country', 'city_country',
             'academic_status', 'institution',
             'research_interests',
             'how_heard_choices', 'how_heard', 'contribution', 'career_benefit',
@@ -87,7 +91,7 @@ class MembershipApplicationForm(AntiSpamMixin, forms.ModelForm):
             'email': forms.EmailInput(attrs={'class': 'form-control', 'autocomplete': 'email', 'inputmode': 'email'}),
             'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+223 XX XX XX XX',
                                             'autocomplete': 'tel', 'inputmode': 'tel'}),
-            'city_country': forms.TextInput(attrs={'class': 'form-control'}),
+            'city_country': forms.HiddenInput(),
             'academic_status': forms.Select(attrs={'class': 'form-select'}),
             'institution': forms.TextInput(attrs={'class': 'form-control'}),
             'research_interests': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
@@ -114,7 +118,7 @@ class MembershipApplicationForm(AntiSpamMixin, forms.ModelForm):
 
     # Étape de l'assistant (wizard) à laquelle appartient chaque champ
     STEP_FIELDS = [
-        ['full_name', 'email', 'phone', 'city_country'],
+        ['full_name', 'email', 'phone', 'city', 'country'],
         ['academic_status', 'institution', 'research_interests'],
         ['how_heard_choices', 'how_heard', 'contribution', 'career_benefit'],
         ['profile_picture', 'bio', 'social_linkedin', 'social_facebook', 'social_twitter',
@@ -124,10 +128,30 @@ class MembershipApplicationForm(AntiSpamMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.instance and self.instance.city_country and not (self.instance.city or self.instance.country):
+            parts = [part.strip() for part in self.instance.city_country.split(',', 1)]
+            self.initial.setdefault('city', parts[0])
+            self.initial.setdefault('country', parts[1] if len(parts) > 1 else '')
         self.fields['academic_status'].choices = [('', _('Sélectionnez votre statut'))] + list(
             MembershipApplication.AcademicStatus.choices)
         self.fields['consent'].required = True
         self.fields['consent'].error_messages['required'] = _("Votre consentement est nécessaire pour traiter la demande.")
+
+    def clean(self):
+        cleaned = super().clean()
+        city = cleaned.get('city', '').strip()
+        country = cleaned.get('country', '').strip()
+        legacy = cleaned.get('city_country', '').strip()
+        if not city and not country and legacy:
+            parts = [part.strip() for part in legacy.split(',', 1)]
+            city, country = parts[0], parts[1] if len(parts) > 1 else ''
+        if not city:
+            self.add_error('city', _("Indiquez votre ville de résidence."))
+        if not country:
+            self.add_error('country', _("Indiquez votre pays de résidence."))
+        cleaned['city'], cleaned['country'] = city, country
+        cleaned['city_country'] = f'{city}, {country}' if city and country else city or country
+        return cleaned
         self.fields['how_heard'].required = False
 
     def first_error_step(self):

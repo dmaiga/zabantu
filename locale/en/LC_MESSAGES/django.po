@@ -881,6 +881,9 @@ msgstr ""
 "Your profile appears among the members on the website. You keep access to "
 "your training from this space."
 
+msgid "Votre identité et votre profil sont déjà enregistrés. Complétez les informations nécessaires à votre demande d’adhésion."
+msgstr "Your identity and profile are already registered. Complete the information needed for your membership application."
+
 #: courses/templates/courses/space/membership.html
 msgid "Demande en cours d'examen"
 msgstr "Application under review"
@@ -2120,6 +2123,15 @@ msgstr "Apply for membership"
 #: site_web/templates/site_web/index.html
 msgid "Se former avec Zabantu"
 msgstr "Learn with Zabantu"
+
+msgid "Formation actuellement ouverte"
+msgstr "Training currently open"
+
+msgid "Une formation est actuellement ouverte aux inscriptions"
+msgstr "A training course is currently open for enrolment"
+
+msgid "Découvrez les formations disponibles et envoyez votre candidature."
+msgstr "Discover the available training courses and submit your application."
 
 #: site_web/templates/site_web/index.html
 msgid ""

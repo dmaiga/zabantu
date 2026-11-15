@@ -106,7 +106,7 @@
             <legend>1. {% translate "Informations personnelles" %}</legend>
             <p class="step-hint">{% translate "Les champs marqués * sont obligatoires." %}</p>
             <div class="row g-3">
-                {% for f in form %}{% if f.name == 'full_name' or f.name == 'email' or f.name == 'phone' or f.name == 'city_country' %}
+                {% for f in form %}{% if f.name == 'full_name' or f.name == 'email' or f.name == 'phone' or f.name == 'city' or f.name == 'country' %}
                 <div class="col-md-6">
                     <label for="{{ f.id_for_label }}" class="form-label">{{ f.label }}{% if f.field.required %} *{% endif %}</label>
                     {{ f }}

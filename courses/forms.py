@@ -196,8 +196,12 @@ class MemberPublicProfileForm(forms.ModelForm):
 
 class MembershipLightForm(forms.Form):
     """Demande d'adhésion depuis l'espace participant : nom, e-mail et profil sont déjà connus."""
-    city_country = forms.CharField(label=_("Ville et pays de résidence"), max_length=255,
-                                   widget=forms.TextInput(attrs={'class': 'form-control'}))
+    city = forms.CharField(label=_("Ville de résidence"), max_length=120, required=False,
+                           widget=forms.TextInput(attrs={'class': 'form-control'}))
+    country = forms.CharField(label=_("Pays de résidence"), max_length=120, required=False,
+                              widget=forms.TextInput(attrs={'class': 'form-control'}))
+    city_country = forms.CharField(label=_("Ville et pays de résidence"), max_length=255, required=False,
+                                   widget=forms.HiddenInput())
     institution = forms.CharField(label=_("Institution d'affiliation"), max_length=255,
                                   widget=forms.TextInput(attrs={'class': 'form-control'}))
     phone = forms.CharField(label=_("Téléphone (WhatsApp, si disponible)"), max_length=30, required=False,
@@ -217,6 +221,22 @@ class MembershipLightForm(forms.Form):
                                   widget=forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://scholar.google.com/…'}))
     personal_website = forms.URLField(label=_("Site web personnel"), required=False,
                                       widget=forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://…'}))
+
+    def clean(self):
+        cleaned = super().clean()
+        city, country = cleaned.get('city', '').strip(), cleaned.get('country', '').strip()
+        legacy = cleaned.get('city_country', '').strip()
+        if not city and not country and legacy:
+            parts = [part.strip() for part in legacy.split(',', 1)]
+            city, country = parts[0], parts[1] if len(parts) > 1 else ''
+        legacy_only = bool(legacy and not cleaned.get('city') and not cleaned.get('country'))
+        if not city:
+            self.add_error('city', _("Indiquez votre ville de résidence."))
+        if not country and not legacy_only:
+            self.add_error('country', _("Indiquez votre pays de résidence."))
+        cleaned['city'], cleaned['country'] = city, country
+        cleaned['city_country'] = f'{city}, {country}' if city and country else city or country
+        return cleaned
     social_facebook = forms.URLField(label=_("Facebook"), required=False,
                                      widget=forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://www.facebook.com/…'}))
     social_twitter = forms.URLField(label=_("Twitter / X"), required=False,
@@ -248,7 +268,7 @@ class MembershipLightForm(forms.Form):
         profile = user.participant_profile
         data = self.cleaned_data
         return MembershipApplication.objects.create(
-            full_name=user.get_full_name(), email=user.email, phone=data['phone'], city_country=data['city_country'],
+            full_name=user.get_full_name(), email=user.email, phone=data['phone'], city=data['city'], country=data['country'], city_country=data['city_country'],
             academic_status=profile.status, institution=data['institution'],
             research_interests=data['research_interests'], contribution=data['contribution'], career_benefit='',
             how_heard_choices=['autre'], how_heard="Compte participant (formations)", consent=True, language=language,
