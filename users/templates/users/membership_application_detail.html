@@ -59,26 +59,49 @@
                     {% endif %}
                 </div>
 
-                <div class="d-grid gap-2">
+                <div class="border rounded p-3 mb-3">
+                    <h6 class="text-muted text-uppercase mb-3">Historique des décisions</h6>
+                    {% for decision in application.decisions.all %}
+                    <div class="{% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+                        <div class="d-flex justify-content-between gap-2">
+                            <strong>{{ decision.get_previous_status_display }} → {{ decision.get_new_status_display }}</strong>
+                            <small class="text-muted text-nowrap">{{ decision.created_at|date:"d/m/Y H:i" }}</small>
+                        </div>
+                        <small class="text-muted">Par {% if decision.decided_by %}{{ decision.decided_by.get_full_name|default:decision.decided_by.username }}{% else %}utilisateur supprimé{% endif %}</small>
+                        {% if decision.comment %}<p class="small mb-0 mt-1">{{ decision.comment|linebreaksbr }}</p>{% else %}<p class="small text-muted mb-0 mt-1">Aucun commentaire.</p>{% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="small text-muted mb-0">Aucune décision enregistrée.</p>
+                    {% endfor %}
+                </div>
+
+                <div class="d-grid gap-3">
                     {% if application.status == 'pending' or application.status == 'rejected' or application.status == 'revoked' %}
-                    <form method="post" action="{% url 'membership_application_action' application.pk 'approve' %}">{% csrf_token %}
-                        <button class="btn btn-success w-100" type="submit"><i class="fas fa-check me-1"></i> Valider l'adhésion</button>
+                    <form method="post" action="{% url 'membership_application_action' application.pk 'approve' %}" class="border rounded p-3">{% csrf_token %}
+                        <label for="approve-comment" class="form-label small">Commentaire de validation <span class="text-muted">(facultatif)</span></label>
+                        <textarea id="approve-comment" name="comment" class="form-control mb-2" rows="2"></textarea>
+                        <button class="btn btn-success w-100" type="submit"><i class="fas fa-check me-1"></i>{% if application.status == 'revoked' %} Réactiver l'adhésion{% elif application.status == 'rejected' %} Réexaminer et valider{% else %} Valider l'adhésion{% endif %}</button>
                     </form>
                     {% endif %}
-                    {% if application.status == 'pending' %}
-                    <form method="post" action="{% url 'membership_application_action' application.pk 'reject' %}" onsubmit="return confirm('Refuser cette demande ?');">{% csrf_token %}
-                        <button class="btn btn-outline-secondary w-100" type="submit"><i class="fas fa-times me-1"></i> Refuser</button>
+                    {% if application.status != 'rejected' %}
+                    <form method="post" action="{% url 'membership_application_action' application.pk 'reject' %}" class="border rounded p-3" onsubmit="return confirm('Classer cette demande comme refusée ?');">{% csrf_token %}
+                        <label for="reject-comment" class="form-label small">Raison du refus <span class="text-danger">(obligatoire)</span></label>
+                        <textarea id="reject-comment" name="comment" class="form-control mb-2" rows="2" required></textarea>
+                        <button class="btn btn-outline-secondary w-100" type="submit"><i class="fas fa-times me-1"></i>{% if application.status == 'approved' %} Annuler la validation et refuser{% elif application.status == 'revoked' %} Classer comme refusée{% else %} Refuser la demande{% endif %}</button>
                     </form>
                     {% endif %}
                     {% if application.status == 'approved' %}
-                    <form method="post" action="{% url 'membership_application_action' application.pk 'revoke' %}" onsubmit="return confirm('Révoquer cette adhésion ?');">{% csrf_token %}
-                        <textarea name="reason" class="form-control mb-2" rows="2" placeholder="Motif de révocation (facultatif)"></textarea>
+                    <form method="post" action="{% url 'membership_application_action' application.pk 'revoke' %}" class="border border-danger-subtle rounded p-3" onsubmit="return confirm('Révoquer cette adhésion ?');">{% csrf_token %}
+                        <label for="revoke-comment" class="form-label small">Motif de révocation <span class="text-danger">(obligatoire)</span></label>
+                        <textarea id="revoke-comment" name="comment" class="form-control mb-2" rows="2" required></textarea>
                         <button class="btn btn-danger w-100" type="submit"><i class="fas fa-ban me-1"></i> Révoquer l'adhésion</button>
                     </form>
                     {% endif %}
                     {% if application.status != 'pending' %}
-                    <form method="post" action="{% url 'membership_application_action' application.pk 'reset' %}">{% csrf_token %}
-                        <button class="btn btn-link w-100" type="submit">Remettre en attente</button>
+                    <form method="post" action="{% url 'membership_application_action' application.pk 'reset' %}" class="border rounded p-3">{% csrf_token %}
+                        <label for="pending-comment" class="form-label small">Raison du réexamen <span class="text-danger">(obligatoire)</span></label>
+                        <textarea id="pending-comment" name="comment" class="form-control mb-2" rows="2" required></textarea>
+                        <button class="btn btn-outline-warning w-100" type="submit"><i class="fas fa-clock-rotate-left me-1"></i> Remettre la demande en attente</button>
                     </form>
                     {% endif %}
                     <a href="{% url 'membership_application_list' %}" class="btn btn-secondary">Retour à la liste</a>

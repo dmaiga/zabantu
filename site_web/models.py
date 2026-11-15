@@ -353,39 +353,90 @@ class MembershipApplication(models.Model):
                 self.member.is_active = False
             self.member.save()
 
-    def approve(self, user):
+    def _record_decision(self, previous_status, user, comment=''):
+        MembershipDecision.objects.create(
+            application=self,
+            previous_status=previous_status,
+            new_status=self.status,
+            decided_by=user,
+            comment=(comment or '').strip(),
+        )
+
+    def approve(self, user, comment=''):
+        previous_status = self.status
         self.status = self.Status.APPROVED
         self.reviewed_at = timezone.now()
         self.reviewed_by = user
         self.revoked_at = None
         self.revoked_by = None
+        self.revocation_reason = ''
         self._activate_member()
         self.save()
+        self._record_decision(previous_status, user, comment)
 
-    def reject(self, user):
+    def reject(self, user, comment=''):
+        previous_status = self.status
+        if previous_status == self.Status.APPROVED:
+            self._deactivate_member()
         self.status = self.Status.REJECTED
         self.reviewed_at = timezone.now()
         self.reviewed_by = user
+        self.revoked_at = None
+        self.revoked_by = None
+        self.revocation_reason = ''
         self.save()
+        self._record_decision(previous_status, user, comment)
 
     def revoke(self, user, reason=''):
         """Seule une adhésion validée peut être révoquée."""
         if self.status != self.Status.APPROVED:
             raise ValueError("Seule une adhésion validée peut être révoquée.")
+        previous_status = self.status
         self.status = self.Status.REVOKED
         self.revoked_at = timezone.now()
         self.revoked_by = user
         self.revocation_reason = reason
         self._deactivate_member()
         self.save()
+        self._record_decision(previous_status, user, reason)
 
-    def reset_to_pending(self):
+    def reset_to_pending(self, user=None, comment=''):
+        previous_status = self.status
         self.status = self.Status.PENDING
         self.reviewed_at = self.reviewed_by = None
         self.revoked_at = self.revoked_by = None
         self.revocation_reason = ''
         self._deactivate_member()
         self.save()
+        self._record_decision(previous_status, user, comment)
+
+
+class MembershipDecision(models.Model):
+    """Journal immuable des changements de statut d'une demande d'adhésion."""
+
+    application = models.ForeignKey(
+        MembershipApplication, on_delete=models.CASCADE, related_name='decisions', verbose_name="Demande",
+    )
+    previous_status = models.CharField(
+        "Ancien statut", max_length=10, choices=MembershipApplication.Status.choices,
+    )
+    new_status = models.CharField(
+        "Nouveau statut", max_length=10, choices=MembershipApplication.Status.choices,
+    )
+    comment = models.TextField("Commentaire", blank=True)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='membership_decisions', verbose_name="Décision par",
+    )
+    created_at = models.DateTimeField("Décision le", auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        verbose_name = "décision d'adhésion"
+        verbose_name_plural = "décisions d'adhésion"
+
+    def __str__(self):
+        return f"{self.application} : {self.get_previous_status_display()} → {self.get_new_status_display()}"
 
 
 class PublicationNotice(models.Model):

@@ -213,8 +213,8 @@ class MembershipApplicationAdmin(admin.ModelAdmin):
 
     @admin.action(description="Refuser les demandes sélectionnées")
     def reject_applications(self, request, queryset):
-        self._apply(request, queryset, {self.P},
-                    lambda a: a.reject(request.user), "refusée(s)")
+        self._apply(request, queryset, {self.P, self.A, self.V},
+                    lambda a: a.reject(request.user, "Décision groupée depuis l'administration Django."), "refusée(s)")
 
     @admin.action(description="Révoquer les adhésions validées sélectionnées")
     def revoke_applications(self, request, queryset):
@@ -224,7 +224,8 @@ class MembershipApplicationAdmin(admin.ModelAdmin):
     @admin.action(description="Remettre en attente")
     def reset_applications(self, request, queryset):
         self._apply(request, queryset, {self.A, self.R, self.V},
-                    lambda a: a.reset_to_pending(), "remise(s) en attente")
+                    lambda a: a.reset_to_pending(request.user, "Décision groupée depuis l'administration Django."),
+                    "remise(s) en attente")
 
 
 @admin.register(BlockedSender)

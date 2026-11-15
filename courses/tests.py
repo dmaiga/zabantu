@@ -276,6 +276,22 @@ class DecisionsAndAccessTests(TestCase):
         self._as_participant()
         self.assertEqual(self.client.get(reverse('participant_course_file', args=[self.file.pk])).status_code, 404)
 
+    def test_revoked_training_remains_visible_without_course_access(self):
+        self.enrollment.decide('accept', self.moderator)
+        self.enrollment.decide('revoke', self.moderator)
+        self._as_participant()
+        response = self.client.get(reverse('participant_trainings'))
+        self.assertContains(response, self.cohort.name)
+        self.assertContains(response, self.enrollment.get_status_display())
+        self.assertNotContains(response, reverse('participant_course', args=[self.course.pk]))
+
+    def test_accepted_training_links_to_its_course(self):
+        self.enrollment.decide('accept', self.moderator)
+        self._as_participant()
+        response = self.client.get(reverse('participant_trainings'))
+        self.assertContains(response, reverse('participant_course', args=[self.course.pk]))
+        self.assertContains(response, self.course.title)
+
     def test_bulk_decision_skips_impossible_transitions(self):
         other = Enrollment.objects.create(cohort=self.cohort, user=participant('b@example.org'), motivation='y')
         other.decide('reject', self.moderator)
@@ -429,6 +445,31 @@ class CohortActivationTests(TestCase):
         Cohort.objects.filter(pk=self.cohort.pk).update(is_active=False)
         self.client.force_login(user, backend='courses.backends.ParticipantBackend')
         self.assertEqual(self.client.get(reverse('participant_course_file', args=[item.pk])).status_code, 200)
+
+    def test_soft_delete_hides_the_cohort_and_shows_cancelled_to_participant(self):
+        course = Course.objects.create(title='Cours annulé')
+        item = CourseFile.objects.create(course=course, file=pdf('annule.pdf'))
+        self.cohort.courses.add(course)
+        user = participant()
+        enrollment = Enrollment.objects.create(cohort=self.cohort, user=user, motivation='x')
+        enrollment.decide('accept', self.moderator)
+
+        self.client.force_login(self.moderator)
+        self.client.post(reverse('cohort_admin_delete', args=[self.cohort.pk]))
+        self.cohort.refresh_from_db()
+        self.assertIsNotNone(self.cohort.deleted_at)
+        self.assertEqual(self.cohort.deleted_by, self.moderator)
+        self.assertFalse(self.cohort.is_active)
+        cohort_list = self.client.get(reverse('cohort_admin_list'))
+        self.assertNotIn(self.cohort, cohort_list.context['page_obj'])
+        self.assertEqual(self.client.get(reverse('cohort_admin_detail', args=[self.cohort.pk])).status_code, 404)
+
+        self.client.force_login(user, backend='courses.backends.ParticipantBackend')
+        response = self.client.get(reverse('participant_trainings'))
+        self.assertContains(response, self.cohort.name)
+        self.assertContains(response, 'Annulée')
+        self.assertNotContains(response, reverse('participant_course', args=[course.pk]))
+        self.assertEqual(self.client.get(reverse('participant_course_file', args=[item.pk])).status_code, 404)
 
 
 @override_settings(PRIVATE_MEDIA_ROOT=_PRIVATE)

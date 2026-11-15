@@ -293,7 +293,8 @@ class MembershipEmailTests(TestCase):
 
     def test_rejecting_sends_nothing(self):
         self.client.force_login(make_user('moderateur'))
-        self.client.post(reverse('membership_application_action', args=[self.application.pk, 'reject']))
+        self.client.post(reverse('membership_application_action', args=[self.application.pk, 'reject']),
+                         {'comment': 'Dossier incomplet'})
         self.assertEqual(mail.outbox, [])
 
 

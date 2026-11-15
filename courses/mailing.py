@@ -112,7 +112,7 @@ def send_pending_announcements():
     pending = (CohortAnnouncement.objects
                .filter(sent_at=None, attempts__lt=settings.NEWSLETTER_MAX_ATTEMPTS, user__is_active=True,
                        user__participant_profile__notify_cohorts=True,
-                       cohort__closes_on__gte=timezone.localdate())
+                       cohort__closes_on__gte=timezone.localdate(), cohort__deleted_at=None)
                .select_related('user__participant_profile', 'cohort'))
     messages = {a.pk: _announcement_message(a) for a in pending}
     errors = {}

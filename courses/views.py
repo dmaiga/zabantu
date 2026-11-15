@@ -190,7 +190,8 @@ class PasswordResetCompleteView(auth_views.PasswordResetCompleteView):
 # ----- Espace participant -----
 
 def _accepted(user):
-    return (Enrollment.objects.filter(user=user, status=Enrollment.Status.ACCEPTED).select_related('cohort')
+    return (Enrollment.objects.filter(user=user, status=Enrollment.Status.ACCEPTED, cohort__deleted_at=None)
+            .select_related('cohort')
             .prefetch_related(Prefetch('cohort__courses', queryset=Course.objects.prefetch_related('files'))))
 
 
@@ -199,7 +200,7 @@ def _open_cohorts_for(user):
     mine = dict(Enrollment.objects.filter(user=user, cohort__in=cohorts).values_list('cohort_id', 'status'))
     for cohort in cohorts:
         cohort.my_status = mine.get(cohort.pk)
-    return cohorts
+    return [cohort for cohort in cohorts if cohort.my_status != Enrollment.Status.REVOKED]
 
 
 def _membership(user):
@@ -264,7 +265,8 @@ def course_file(request, pk):
 
 @space_required
 def my_trainings(request):
-    enrollments = Enrollment.objects.filter(user=request.user).select_related('cohort')
+    enrollments = (Enrollment.objects.filter(user=request.user)
+                   .select_related('cohort').prefetch_related('cohort__courses'))
     return _space(request, 'courses/space/trainings.html', {
         'open_cohorts': _open_cohorts_for(request.user), 'enrollments': enrollments}, active='trainings')
 

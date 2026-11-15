@@ -37,7 +37,9 @@ def membership_application_list(request):
 
 @moderator_required
 def membership_application_detail(request, pk):
-    application = get_object_or_404(MembershipApplication, pk=pk)
+    application = get_object_or_404(
+        MembershipApplication.objects.prefetch_related('decisions__decided_by'), pk=pk,
+    )
     return render(request, 'users/membership_application_detail.html', {'application': application})
 
 
@@ -47,21 +49,31 @@ def membership_application_action(request, pk, action):
     application = get_object_or_404(MembershipApplication, pk=pk)
     Status = MembershipApplication.Status
     name = application.full_name
+    comment = request.POST.get('comment', '').strip()
 
     if action == 'approve' and application.status in (Status.PENDING, Status.REJECTED, Status.REVOKED):
-        application.approve(request.user)
+        application.approve(request.user, comment)
         if mailing.send_application_approved(application):
             messages.success(request, f"L'adhésion de {name} a été validée et un e-mail de bienvenue lui a été envoyé.")
         else:
             messages.warning(request, f"L'adhésion de {name} a été validée, mais l'e-mail de bienvenue n'a pas pu être envoyé.")
-    elif action == 'reject' and application.status == Status.PENDING:
-        application.reject(request.user)
+    elif action == 'reject' and application.status != Status.REJECTED:
+        if not comment:
+            messages.error(request, "Indiquez la raison du refus afin de la conserver dans l'historique.")
+            return redirect('membership_application_detail', pk=pk)
+        application.reject(request.user, comment)
         messages.success(request, f"La demande de {name} a été refusée.")
     elif action == 'revoke' and application.status == Status.APPROVED:
-        application.revoke(request.user, request.POST.get('reason', '').strip())
+        if not comment:
+            messages.error(request, "Indiquez le motif de la révocation afin de le conserver dans l'historique.")
+            return redirect('membership_application_detail', pk=pk)
+        application.revoke(request.user, comment)
         messages.success(request, f"L'adhésion de {name} a été révoquée.")
     elif action == 'reset' and application.status != Status.PENDING:
-        application.reset_to_pending()
+        if not comment:
+            messages.error(request, "Indiquez pourquoi la demande est remise en attente.")
+            return redirect('membership_application_detail', pk=pk)
+        application.reset_to_pending(request.user, comment)
         messages.success(request, f"La demande de {name} est de nouveau en attente.")
     else:
         messages.error(request, "Action impossible pour le statut actuel de cette demande.")

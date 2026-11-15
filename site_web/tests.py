@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .forms import MembershipApplicationForm
-from .models import MembershipApplication
+from .models import MembershipApplication, MembershipDecision
 from .tests_helpers import human
 
 VALID = {
@@ -49,13 +49,24 @@ class MembershipWorkflowTests(TestCase):
         self.assertEqual(self.app.status, MembershipApplication.Status.PENDING)
 
     def test_approve_then_revoke(self):
-        self.app.approve(self.user)
+        self.app.approve(self.user, 'Dossier solide')
         self.assertEqual(self.app.status, 'approved')
         self.assertEqual(self.app.reviewed_by, self.user)
         self.app.revoke(self.user, 'Inactivité')
         self.assertEqual(self.app.status, 'revoked')
         self.assertEqual(self.app.revoked_by, self.user)
         self.assertEqual(self.app.revocation_reason, 'Inactivité')
+        self.assertEqual(
+            list(self.app.decisions.values_list('previous_status', 'new_status', 'comment')),
+            [('approved', 'revoked', 'Inactivité'), ('pending', 'approved', 'Dossier solide')],
+        )
+
+    def test_reset_keeps_previous_decisions_in_history(self):
+        self.app.reject(self.user, 'Expérience insuffisante')
+        self.app.reset_to_pending(self.user, 'Nouveaux documents à examiner')
+        self.assertEqual(self.app.status, 'pending')
+        self.assertEqual(MembershipDecision.objects.filter(application=self.app).count(), 2)
+        self.assertEqual(self.app.decisions.first().comment, 'Nouveaux documents à examiner')
 
     def test_cannot_revoke_pending(self):
         with self.assertRaises(ValueError):
@@ -95,9 +106,22 @@ class BackofficeApplicationTests(TestCase):
     def test_validate_then_revoke_from_backoffice(self):
         self.client.force_login(self.admin)
         for action, expected in (('approve', 'approved'), ('revoke', 'revoked')):
-            self.client.post(reverse('membership_application_action', args=[self.app.pk, action]))
+            self.client.post(reverse('membership_application_action', args=[self.app.pk, action]),
+                             {'comment': 'Motif de test'} if action == 'revoke' else {})
             self.app.refresh_from_db()
             self.assertEqual(self.app.status, expected)
+
+    def test_refusal_requires_a_reason_and_can_replace_an_approval(self):
+        self.client.force_login(self.admin)
+        url = reverse('membership_application_action', args=[self.app.pk, 'reject'])
+        self.client.post(url)
+        self.app.refresh_from_db()
+        self.assertEqual(self.app.status, 'pending')
+        self.app.approve(self.admin)
+        self.client.post(url, {'comment': 'Critères finalement non remplis'})
+        self.app.refresh_from_db()
+        self.assertEqual(self.app.status, 'rejected')
+        self.assertEqual(self.app.decisions.first().comment, 'Critères finalement non remplis')
 
     def test_simple_member_forbidden(self):
         self.client.force_login(self.member)

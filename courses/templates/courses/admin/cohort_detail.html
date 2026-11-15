@@ -16,7 +16,7 @@
             {% if cohort.is_active %}<a href="{% url 'cohort_admin_announce' cohort.pk %}" class="btn btn-primary"><i class="fas fa-bullhorn me-1"></i> Annoncer par e-mail</a>{% endif %}
             <a href="{% url 'cohort_admin_update' cohort.pk %}" class="btn btn-outline-secondary"><i class="fas fa-pen me-1"></i> Modifier</a>
             {% url 'cohort_admin_toggle' cohort.pk as url %}{% if cohort.is_active %}{% include 'includes/post_action.html' with url=url label='Désactiver' btn_class='btn-outline-warning' icon='fa-power-off' confirm='Désactiver cette cohorte ? Elle disparaît du site et n’accepte plus d’inscription ; les participants acceptés gardent l’accès à leurs cours.' %}{% else %}{% include 'includes/post_action.html' with url=url label='Réactiver' btn_class='btn-outline-success' icon='fa-power-off' %}{% endif %}
-            {% if not total %}{% url 'cohort_admin_delete' cohort.pk as url %}{% include 'includes/post_action.html' with url=url label='Supprimer' btn_class='btn-outline-danger' icon='fa-trash' confirm='Supprimer cette cohorte ?' %}{% endif %}
+            {% url 'cohort_admin_delete' cohort.pk as url %}{% include 'includes/post_action.html' with url=url label='Supprimer' btn_class='btn-outline-danger' icon='fa-trash' confirm='Supprimer cette cohorte ? Elle sera retirée des listes, les accès aux cours seront coupés et son historique sera conservé.' %}
         </div>
     </div>
 

@@ -101,7 +101,9 @@ class Course(TranslatableMixin, models.Model):
             return False
         if getattr(user, 'can_moderate', False):
             return True
-        return Enrollment.objects.filter(user=user, status=Enrollment.Status.ACCEPTED, cohort__courses=self).exists()
+        return Enrollment.objects.filter(
+            user=user, status=Enrollment.Status.ACCEPTED, cohort__courses=self, cohort__deleted_at=None,
+        ).exists()
 
 
 class CourseFile(models.Model):
@@ -134,10 +136,14 @@ class CourseFile(models.Model):
 
 
 class CohortQuerySet(models.QuerySet):
+    def available(self):
+        """Cohortes qui n'ont pas été supprimées logiquement."""
+        return self.filter(deleted_at=None)
+
     def open(self, day=None):
         """Cohortes actives dont les inscriptions sont ouvertes aujourd'hui (dates incluses)."""
         day = day or timezone.localdate()
-        return self.filter(is_active=True, opens_on__lte=day, closes_on__gte=day)
+        return self.available().filter(is_active=True, opens_on__lte=day, closes_on__gte=day)
 
 
 class Cohort(TranslatableMixin, models.Model):
@@ -155,6 +161,11 @@ class Cohort(TranslatableMixin, models.Model):
     # Désactivée : la cohorte disparaît du site et n'accepte plus d'inscription ; les participants déjà acceptés
     # gardent l'accès à leurs cours (ils les ont suivis), sauf révocation.
     is_active = models.BooleanField("Active", default=True)
+    deleted_at = models.DateTimeField("Supprimée le", null=True, blank=True, editable=False, db_index=True)
+    deleted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, editable=False,
+        related_name='deleted_cohorts', verbose_name="Supprimée par",
+    )
     # Message de la campagne d'annonce (rédigé au backoffice), repris dans l'e-mail envoyé aux participants
     announcement_subject = models.CharField("Objet de l'annonce", max_length=200, blank=True)
     announcement_message = models.TextField("Message de l'annonce", blank=True)
@@ -178,10 +189,12 @@ class Cohort(TranslatableMixin, models.Model):
 
     @property
     def is_open(self):
-        return self.is_active and self.opens_on <= timezone.localdate() <= self.closes_on
+        return not self.deleted_at and self.is_active and self.opens_on <= timezone.localdate() <= self.closes_on
 
     @property
     def state(self):
+        if self.deleted_at:
+            return 'cancelled'
         if not self.is_active:
             return 'disabled'
         today = timezone.localdate()

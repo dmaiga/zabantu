@@ -5,6 +5,7 @@ from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from users.listing import paginate
@@ -38,7 +39,10 @@ def _form_page(request, form, title, back_url, intro=''):
 
 @moderator_required
 def course_list(request):
-    courses = (Course.objects.annotate(n_files=Count('files', distinct=True), n_cohorts=Count('cohorts', distinct=True))
+    courses = (Course.objects.annotate(
+        n_files=Count('files', distinct=True),
+        n_cohorts=Count('cohorts', filter=Q(cohorts__deleted_at=None), distinct=True),
+    )
                .order_by('title'))
     query = request.GET.get('q', '').strip()
     if query:
@@ -82,7 +86,7 @@ def course_detail(request, pk):
         messages.success(request, f"{len(files_form.cleaned_data['files'])} fichier(s) ajouté(s).")
         return redirect('course_admin_detail', pk=pk)
     return render(request, 'courses/admin/course_detail.html', {
-        'course': course, 'files_form': files_form, 'cohorts': course.cohorts.all()})
+        'course': course, 'files_form': files_form, 'cohorts': course.cohorts.filter(deleted_at=None)})
 
 
 @require_POST
@@ -125,7 +129,7 @@ def course_delete(request, pk):
 
 @moderator_required
 def cohort_list(request):
-    cohorts = Cohort.objects.annotate(
+    cohorts = Cohort.objects.available().annotate(
         n_pending=Count('enrollments', filter=Q(enrollments__status=Enrollment.Status.PENDING)),
         n_accepted=Count('enrollments', filter=Q(enrollments__status=Enrollment.Status.ACCEPTED)),
         n_courses=Count('courses', distinct=True),
@@ -151,7 +155,7 @@ def cohort_create(request):
 
 @moderator_required
 def cohort_update(request, pk):
-    cohort = get_object_or_404(Cohort, pk=pk)
+    cohort = get_object_or_404(Cohort.objects.available(), pk=pk)
     form = CohortForm(request.POST or None, instance=cohort)
     if form.is_valid():
         form.save()
@@ -163,19 +167,19 @@ def cohort_update(request, pk):
 @require_POST
 @moderator_required
 def cohort_delete(request, pk):
-    cohort = get_object_or_404(Cohort, pk=pk)
-    if cohort.enrollments.exists():
-        messages.error(request, "Cette cohorte a des inscriptions : elle ne peut pas être supprimée. Fermez plutôt ses inscriptions (date de fermeture).")
-        return redirect('cohort_admin_detail', pk=pk)
+    cohort = get_object_or_404(Cohort.objects.available(), pk=pk)
     name = cohort.name
-    cohort.delete()
-    messages.success(request, f"Cohorte « {name} » supprimée.")
+    cohort.deleted_at = timezone.now()
+    cohort.deleted_by = request.user
+    cohort.is_active = False
+    cohort.save(update_fields=['deleted_at', 'deleted_by', 'is_active'])
+    messages.success(request, f"Cohorte « {name} » annulée et retirée des listes. Son historique est conservé.")
     return redirect('cohort_admin_list')
 
 
 @moderator_required
 def cohort_detail(request, pk):
-    cohort = get_object_or_404(Cohort.objects.prefetch_related('courses'), pk=pk)
+    cohort = get_object_or_404(Cohort.objects.available().prefetch_related('courses'), pk=pk)
     enrollments = cohort.enrollments.select_related('user__participant_profile', 'decided_by')
     status_filter = request.GET.get('status', '')
     if status_filter in Enrollment.Status.values:
@@ -215,6 +219,8 @@ def _report(request, done, skipped, mail_failures, action):
 @moderator_required
 def enrollment_action(request, pk, action):
     enrollment = get_object_or_404(Enrollment.objects.select_related('user', 'cohort'), pk=pk)
+    if enrollment.cohort.deleted_at:
+        raise Http404
     if action not in ACTION_LABELS:
         raise Http404
     done, failures = _decide(request, [enrollment], action)
@@ -225,7 +231,7 @@ def enrollment_action(request, pk, action):
 @require_POST
 @moderator_required
 def enrollment_bulk(request, pk):
-    cohort = get_object_or_404(Cohort, pk=pk)
+    cohort = get_object_or_404(Cohort.objects.available(), pk=pk)
     action = request.POST.get('action')
     if action not in ACTION_LABELS:
         messages.error(request, "Action inconnue.")
@@ -258,7 +264,8 @@ def participant_detail(request, pk):
     from site_web.models import MembershipApplication
     person = get_object_or_404(User.objects.select_related('participant_profile'), pk=pk,
                                participant_profile__isnull=False)
-    enrollments = list(person.enrollments.select_related('cohort', 'decided_by').prefetch_related('cohort__courses__files'))
+    enrollments = list(person.enrollments.filter(cohort__deleted_at=None).select_related('cohort', 'decided_by')
+                       .prefetch_related('cohort__courses__files'))
     downloads = CourseFileDownload.objects.filter(user=person)
     by_file = {}
     for course_file_id, downloaded_at in downloads.values_list('course_file_id', 'downloaded_at'):
@@ -304,7 +311,7 @@ def _back_get(request):
 @require_POST
 @moderator_required
 def cohort_toggle(request, pk):
-    cohort = get_object_or_404(Cohort, pk=pk)
+    cohort = get_object_or_404(Cohort.objects.available(), pk=pk)
     cohort.is_active = not cohort.is_active
     cohort.save(update_fields=['is_active'])
     if cohort.is_active:
@@ -336,7 +343,7 @@ def _default_announcement(request, cohort):
 def cohort_announce(request, pk):
     """Campagne e-mail annonçant la cohorte aux abonnés de l'info-lettre et aux anciens participants."""
     from site_web.models import NewsletterSubscriber
-    cohort = get_object_or_404(Cohort.objects.prefetch_related('courses'), pk=pk)
+    cohort = get_object_or_404(Cohort.objects.available().prefetch_related('courses'), pk=pk)
     if not cohort.is_active:
         messages.error(request, "Cette cohorte est désactivée : réactivez-la avant de l'annoncer.")
         return redirect('cohort_admin_detail', pk=pk)
