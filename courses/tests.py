@@ -518,7 +518,7 @@ class EnrollmentActionSafetyTests(TestCase):
     def test_external_return_address_is_ignored(self):
         r = self.client.post(reverse('enrollment_admin_action', args=[self.enrollment.pk, 'accept']),
                              {'next': 'https://exemple.com/piege'})
-        self.assertRedirects(r, reverse('cohort_admin_detail', args=[self.enrollment.cohort_id]),
+        self.assertRedirects(r, reverse('cohort_admin_enrollments', args=[self.enrollment.cohort_id]),
                              fetch_redirect_response=False)
 
     def test_unknown_action_is_a_404(self):
@@ -759,10 +759,19 @@ class ParticipantDetailTests(TestCase):
         long_text = 'Je souhaite approfondir mes méthodes. ' * 80
         self.enrollment = Enrollment.objects.create(cohort=self.new, user=self.user, motivation=long_text)
 
-    def test_cohort_table_shows_an_extract_and_a_link_to_the_detail(self):
+    def test_cohort_detail_links_to_dedicated_enrollment_management(self):
         self.client.force_login(self.moderator)
         r = self.client.get(reverse('cohort_admin_detail', args=[self.new.pk]))
+        self.assertContains(r, reverse('cohort_admin_enrollments', args=[self.new.pk]))
+        self.assertNotContains(r, 'Examiner')
+
+    def test_enrollment_management_page_contains_examiner_and_bulk_actions(self):
+        self.client.force_login(self.moderator)
+        r = self.client.get(reverse('cohort_admin_enrollments', args=[self.new.pk]))
         self.assertContains(r, 'Examiner')
+        self.assertContains(r, 'Accepter')
+        self.assertContains(r, 'Refuser')
+        self.assertContains(r, 'Révoquer')
         self.assertContains(r, f"{reverse('participant_admin_detail', args=[self.user.pk])}?inscription={self.enrollment.pk}")
         self.assertNotContains(r, self.enrollment.motivation)                       # pas le texte entier
 

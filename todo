@@ -71,27 +71,26 @@ Objectif : séparer clairement la période de candidature de la période d’acc
 Critères de fin :
 - un modérateur peut choisir le type d’accès ;
 - un participant accepté accède aux ressources pendant la période autorisée ;
-- un accès expiré, révoqué ou annulé ne permet plus d'acceder aux ressources ;
+- un accès expiré, révoqué ou annulé ne permet plus d’accéder aux cours et aux ressources ;
 - l’état et la date sont compréhensibles dans les deux interfaces.
 
 ══════════════════════════════════════════════════════════════════════
 LOT D — PUBLICATIONS DANS L’ESPACE PARTICIPANT
-STATUT : EN RÉFLEXION — RETRAIT ENVISAGÉ
+STATUT : SUSPENDU — RÉFLEXION PRODUIT
 ══════════════════════════════════════════════════════════════════════
 
 Note (2026-11-15) : l’espace participant est spécifique aux formations ; rejouer ici ce qui existe déjà sur le
-site public (publications, événements) est remis en question. En attendant la décision, le point d’entrée
-« Publications » est masqué dans la barre latérale ; le code (vues, gabarits, tests) reste en place.
+site public (publications, événements) est remis en question. Développement suspendu jusqu’à décision produit.
 
 Objectif : consulter les publications publiques sans quitter l’espace participant.
 
-- [fait] Ajouter « Publications » dans la barre latérale.
-- [fait] Reprendre uniquement les publications publiques déjà publiées.
-- [fait] Adapter l’affichage au gabarit de l’espace participant.
-- [fait] Afficher toutes les publications par défaut.
-- [fait] Ajouter une pagination.
-- [fait] Ajouter une barre de recherche.
-- [fait] Ajouter un filtre par type de publication.
+- [suspendu] Ajouter « Publications » dans la barre latérale.
+- [suspendu] Reprendre uniquement les publications publiques déjà publiées.
+- [suspendu] Adapter l’affichage au gabarit de l’espace participant.
+- [suspendu] Afficher toutes les publications par défaut.
+- [suspendu] Ajouter une pagination.
+- [suspendu] Ajouter une barre de recherche.
+- [suspendu] Ajouter un filtre par type de publication.
 
 Critères de fin :
 - mêmes contenus que le site public ;
@@ -100,20 +99,20 @@ Critères de fin :
 
 ══════════════════════════════════════════════════════════════════════
 LOT E — ÉVÉNEMENTS ET BADGE 72 HEURES
-STATUT : EN RÉFLEXION — RETRAIT ENVISAGÉ (voir note du LOT D)
+STATUT : SUSPENDU — RÉFLEXION PRODUIT (voir note du LOT D)
 ══════════════════════════════════════════════════════════════════════
 
-Note (2026-11-15) : même remise en question que le LOT D. Laissé en réflexion, non développé pour l’instant.
+Note (2026-11-15) : même remise en question que le LOT D. Aucun développement supplémentaire pour l’instant.
 
 Objectif : consulter les événements publics et signaler les nouvelles publications.
 
-- [validé] Ajouter « Événements » dans la barre latérale.
-- [validé] Reprendre les événements publics, y compris les Gɛlɛkan.
-- [validé] Adapter l’affichage au gabarit de l’espace participant.
-- [validé] Afficher un compteur global des événements publiés durant les 72 dernières heures.
-- [validé] Utiliser la date de publication, pas la date de tenue de l’événement.
-- [validé] Ne pas suivre individuellement les lectures des utilisateurs.
-- [validé] Retirer automatiquement le badge après 72 heures.
+- [suspendu] Ajouter « Événements » dans la barre latérale.
+- [suspendu] Reprendre les événements publics, y compris les Gɛlɛkan.
+- [suspendu] Adapter l’affichage au gabarit de l’espace participant.
+- [suspendu] Afficher un compteur global des événements publiés durant les 72 dernières heures.
+- [suspendu] Utiliser la date de publication, pas la date de tenue de l’événement.
+- [suspendu] Ne pas suivre individuellement les lectures des utilisateurs.
+- [suspendu] Retirer automatiquement le badge après 72 heures.
 
 Critères de fin :
 - mêmes événements que le site public ;
@@ -144,23 +143,21 @@ Critères de fin :
 
 ══════════════════════════════════════════════════════════════════════
 LOT G — NAVIGATION ET ACTIONS DU BACKOFFICE FORMATIONS
-STATUT : UX À PROPOSER, PUIS À FAIRE
+STATUT : EN COURS — UX APPLIQUÉE
 ══════════════════════════════════════════════════════════════════════
 
 Objectif : rendre le parcours modérateur plus clair et alléger les actions d’une cohorte.
 
-- [validé] Réordonner les onglets : Cohortes → Cours → Participants.
+- [fait] Réordonner les onglets : Cohortes → Cours → Participants.
 - [fait] Les cours sont déjà indépendants et réutilisables dans plusieurs cohortes.
-- [à proposer] Revoir la présentation des actions : annoncer, modifier,
-  désactiver/réactiver et supprimer/annuler.
-- [à proposer] Choisir une action principale clairement visible.
-- [à proposer] Regrouper les actions secondaires.
-- [à proposer] Isoler l’action dangereuse dans un menu ou une zone dédiée.
+- [fait] Faire de « Gérer les participants » l’action principale de la fiche cohorte.
+- [fait] Regrouper « Annoncer » et « Modifier » dans « Autres actions ».
+- [fait] Isoler « Annuler la cohorte » dans une zone rouge séparée, avec confirmation explicite.
 
 Critères de fin :
-- navigation ordonnée selon le parcours métier ;
-- aucune rangée confuse de boutons similaires ;
-- annulation clairement distinguée de la simple désactivation.
+- [fait] navigation ordonnée selon le parcours métier ;
+- [fait] aucune rangée confuse de boutons similaires ;
+- [fait] annulation clairement distinguée de la simple désactivation.
 
 ══════════════════════════════════════════════════════════════════════
 RÉFÉRENCE — CYCLE DE VIE RETENU POUR UNE COHORTE

@@ -20,6 +20,7 @@ urlpatterns = [
     path('cohortes/<int:pk>/activation/', v.cohort_toggle, name='cohort_admin_toggle'),
     path('cohortes/<int:pk>/annoncer/', v.cohort_announce, name='cohort_admin_announce'),
     path('cohortes/<int:pk>/inscriptions/', v.enrollment_bulk, name='enrollment_admin_bulk'),
+    path('cohortes/<int:pk>/inscriptions/', v.enrollment_bulk, name='cohort_admin_enrollments'),
     path('inscriptions/<int:pk>/<str:action>/', v.enrollment_action, name='enrollment_admin_action'),
 
     path('participants/', v.participant_list, name='participant_admin_list'),

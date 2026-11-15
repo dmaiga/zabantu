@@ -3,7 +3,6 @@
 {% block list_title %}Formations{% endblock %}
 {% block list_noun %}participant(s){% endblock %}
 {% block list_filters %}
-{% include 'courses/admin/_tabs.html' with tab='participants' %}
 <p class="text-muted">Comptes créés sur le site pour suivre les formations (étudiants, chercheurs, professionnels…). Ils n'ont pas accès à l'espace de gestion et n'apparaissent pas parmi les membres.</p>
 <form method="get" class="d-flex gap-2 mb-3" style="max-width: 420px;">
     <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Nom, e-mail, organisation">

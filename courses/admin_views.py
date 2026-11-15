@@ -180,14 +180,11 @@ def cohort_delete(request, pk):
 @moderator_required
 def cohort_detail(request, pk):
     cohort = get_object_or_404(Cohort.objects.available().prefetch_related('courses'), pk=pk)
-    enrollments = cohort.enrollments.select_related('user__participant_profile', 'decided_by')
-    status_filter = request.GET.get('status', '')
-    if status_filter in Enrollment.Status.values:
-        enrollments = enrollments.filter(status=status_filter)
     counts = dict(cohort.enrollments.values_list('status').annotate(n=Count('id')))
-    page_obj, querystring = paginate(request, enrollments, per_page=50)
+    candidates = cohort.enrollments.select_related('user').order_by('-created_at')[:6]
     return render(request, 'courses/admin/cohort_detail.html', {
-        'cohort': cohort, 'page_obj': page_obj, 'querystring': querystring, 'status_filter': status_filter,
+        'cohort': cohort,
+        'candidates': candidates,
         'total': sum(counts.values()),
         'statuses': [(value, label, counts.get(value, 0)) for value, label in Enrollment.Status.choices],
     })
@@ -225,21 +222,32 @@ def enrollment_action(request, pk, action):
         raise Http404
     done, failures = _decide(request, [enrollment], action)
     _report(request, done, 0 if done else 1, failures, action)
-    return redirect(_back(request, reverse('cohort_admin_detail', args=[enrollment.cohort_id])))
+    return redirect(_back(request, reverse('cohort_admin_enrollments', args=[enrollment.cohort_id])))
 
 
-@require_POST
 @moderator_required
 def enrollment_bulk(request, pk):
     cohort = get_object_or_404(Cohort.objects.available(), pk=pk)
+    if request.method == 'GET':
+        enrollments = cohort.enrollments.select_related('user__participant_profile', 'decided_by')
+        status_filter = request.GET.get('status', '')
+        if status_filter in Enrollment.Status.values:
+            enrollments = enrollments.filter(status=status_filter)
+        page_obj, querystring = paginate(request, enrollments, per_page=50)
+        counts = dict(cohort.enrollments.values_list('status').annotate(n=Count('id')))
+        return render(request, 'courses/admin/cohort_enrollments.html', {
+            'cohort': cohort, 'page_obj': page_obj, 'querystring': querystring,
+            'status_filter': status_filter, 'total': sum(counts.values()),
+            'statuses': [(value, label, counts.get(value, 0)) for value, label in Enrollment.Status.choices],
+        })
     action = request.POST.get('action')
     if action not in ACTION_LABELS:
         messages.error(request, "Action inconnue.")
-        return redirect('cohort_admin_detail', pk=pk)
+        return redirect('cohort_admin_enrollments', pk=pk)
     selected = list(cohort.enrollments.filter(pk__in=request.POST.getlist('ids')).select_related('user'))
     done, failures = _decide(request, selected, action)
     _report(request, done, len(selected) - done, failures, action)
-    return redirect(_back(request, reverse('cohort_admin_detail', args=[pk])))
+    return redirect(_back(request, reverse('cohort_admin_enrollments', args=[pk])))
 
 
 # ----- Participants -----
