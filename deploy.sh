@@ -10,6 +10,7 @@
 #                    sous ~/virtualenv/repositories/<dossier_du_script>/*/bin/python, sinon "python")
 #   BRANCH=main      branche à déployer
 #   SKIP_BACKUP=1    ne pas sauvegarder avant (déconseillé)
+#   SKIP_DEPS=1      ne pas réinstaller les dépendances (si requirements.txt n'a pas changé)
 #   PYTHON_MIN_MINOR=10   version minimale de Python 3 exigée (défaut : 10)
 #
 # ATTENTION : le code est aligné sur GitHub par une avance rapide (fast-forward only). Le serveur ne doit jamais être
@@ -65,8 +66,12 @@ main() {
   git merge --ff-only "origin/$BRANCH"
   echo "Version déployée : $(git log --oneline -1)"
 
-  echo "==> dépendances"
-  $PYTHON -m pip install -r requirements.txt
+  if [ -z "${SKIP_DEPS:-}" ]; then
+    echo "==> dépendances"
+    $PYTHON -m pip install -r requirements.txt
+  else
+    echo "==> dépendances : ignoré (SKIP_DEPS=1)"
+  fi
 
   echo "==> migrations (plan, puis application)"
   $PYTHON manage.py migrate --plan
