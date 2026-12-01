@@ -12,11 +12,12 @@
 #   SKIP_BACKUP=1    ne pas sauvegarder avant (déconseillé)
 #   PYTHON_MIN_MINOR=10   version minimale de Python 3 exigée (défaut : 10)
 #
-# ATTENTION : « git reset --hard » aligne le code sur GitHub et ÉCRASE toute modification faite à la main sur les fichiers
-# suivis par git. Le .env, media/ et les logs ne sont pas touchés. Ne jamais modifier le code directement sur le serveur.
+# ATTENTION : le code est aligné sur GitHub par une avance rapide (fast-forward only). Le serveur ne doit jamais être
+# modifié à la main : si des fichiers suivis par git y ont été changés, l'avance rapide échoue et le script s'arrête
+# plutôt que d'écraser quoi que ce soit. Le .env, media/ et les logs ne sont pas touchés.
 set -euo pipefail
 
-# Tout le script est lu avant d'être exécuté : « git reset » peut remplacer deploy.sh sans perturber l'exécution en cours.
+# Tout le script est lu avant d'être exécuté : le fast-forward peut remplacer deploy.sh sans perturber l'exécution en cours.
 main() {
   cd "$(dirname "$0")"
   BRANCH="${BRANCH:-main}"
@@ -52,12 +53,16 @@ main() {
     bash scripts/backup_media.sh
   fi
 
-  echo "==> code : git fetch origin $BRANCH, puis alignement sur origin/$BRANCH"
+  echo "==> code : git fetch origin $BRANCH, puis avance rapide (fast-forward only)"
   local modified
   modified=$(git status --porcelain --untracked-files=no)
-  [ -z "$modified" ] || { echo "Modifications locales écrasées :"; echo "$modified"; }
+  if [ -n "$modified" ]; then
+    echo "ERREUR : fichiers suivis par git modifiés sur le serveur, arrêt (ne jamais modifier le code directement sur le serveur) :" >&2
+    echo "$modified" >&2
+    exit 1
+  fi
   git fetch origin "$BRANCH"
-  git reset --hard "origin/$BRANCH"
+  git merge --ff-only "origin/$BRANCH"
   echo "Version déployée : $(git log --oneline -1)"
 
   echo "==> dépendances"
