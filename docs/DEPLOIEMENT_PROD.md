@@ -13,9 +13,9 @@ Principe : **rien ne doit modifier ou supprimer de données existantes**. Toute 
 Après avoir poussé les commits sur GitHub, sur le serveur :
 ```bash
 cd /home/cp2594820p30/repositories/zabantu
-PYTHON=/home/cp2594820p30/virtualenv/repositories/zabantu/3.13/bin/python ./deploy.sh
+./deploy.sh
 ```
-`deploy.sh` enchaîne, en s'arrêtant à la première erreur :
+`deploy.sh` détecte seul le virtualenv cPanel (`~/virtualenv/repositories/zabantu/*/bin/python`) ; inutile de passer `PYTHON=...` sauf cas particulier (plusieurs versions installées, autre serveur). S'il ne le trouve pas, il retombe sur `python` du PATH et le signale — à corriger avant de continuer, sinon les dépendances ne s'installent pas dans le bon environnement. Il enchaîne, en s'arrêtant à la première erreur :
 1. **Sauvegardes** de la base et des médias (`SKIP_BACKUP=1` pour les passer, déconseillé).
 2. **Code** : `git fetch origin main`, puis `git reset --hard origin/main`. Le code du serveur devient identique à GitHub. Les modifications faites à la main sur des fichiers suivis par git sont **écrasées** (le script les affiche) ; le `.env`, `media/` et `logs/` ne sont pas touchés. Ne jamais modifier le code directement sur le serveur.
 3. **Dépendances** : `pip install -r requirements.txt`.

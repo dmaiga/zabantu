@@ -3,12 +3,14 @@
 # Détail et vérifications : docs/DEPLOIEMENT_PROD.md
 #
 # Usage sur le serveur (virtualenv cPanel) :
-#   PYTHON=/home/cp2594820p30/virtualenv/repositories/zabantu/3.13/bin/python ./deploy.sh [username ...]
+#   ./deploy.sh [username ...]
 #   (les usernames reçoivent l'accès au backoffice)
 # Réglages optionnels :
-#   PYTHON=...       interpréteur du virtualenv (défaut : python)
+#   PYTHON=...       interpréteur à utiliser (défaut : virtualenv cPanel détecté automatiquement
+#                    sous ~/virtualenv/repositories/<dossier_du_script>/*/bin/python, sinon "python")
 #   BRANCH=main      branche à déployer
 #   SKIP_BACKUP=1    ne pas sauvegarder avant (déconseillé)
+#   PYTHON_MIN_MINOR=10   version minimale de Python 3 exigée (défaut : 10)
 #
 # ATTENTION : « git reset --hard » aligne le code sur GitHub et ÉCRASE toute modification faite à la main sur les fichiers
 # suivis par git. Le .env, media/ et les logs ne sont pas touchés. Ne jamais modifier le code directement sur le serveur.
@@ -17,8 +19,32 @@ set -euo pipefail
 # Tout le script est lu avant d'être exécuté : « git reset » peut remplacer deploy.sh sans perturber l'exécution en cours.
 main() {
   cd "$(dirname "$0")"
-  PYTHON="${PYTHON:-python}"
   BRANCH="${BRANCH:-main}"
+  PYTHON_MIN_MINOR="${PYTHON_MIN_MINOR:-10}"
+
+  if [ -z "${PYTHON:-}" ]; then
+    local app_dir detected
+    app_dir="$(basename "$PWD")"
+    detected=$(ls "$HOME/virtualenv/repositories/$app_dir"/*/bin/python 2>/dev/null | sort -V | tail -1 || true)
+    if [ -n "$detected" ]; then
+      PYTHON="$detected"
+      echo "==> virtualenv détecté automatiquement : $PYTHON"
+    else
+      PYTHON="python"
+      echo "==> ATTENTION : aucun virtualenv détecté sous ~/virtualenv/repositories/$app_dir/*/bin/python, repli sur \"python\" (PATH)."
+    fi
+  fi
+
+  local pyver pymajor pyminor
+  pyver=$("$PYTHON" -c 'import sys; print("%d.%d" % sys.version_info[:2])')
+  pymajor=${pyver%%.*}
+  pyminor=${pyver##*.}
+  if [ "$pymajor" -lt 3 ] || { [ "$pymajor" -eq 3 ] && [ "$pyminor" -lt "$PYTHON_MIN_MINOR" ]; }; then
+    echo "ERREUR : $PYTHON est en version $pyver, mais Python >= 3.$PYTHON_MIN_MINOR est requis (voir requirements.txt)." >&2
+    echo "Indiquez le bon interpréteur : PYTHON=/chemin/vers/virtualenv/bin/python ./deploy.sh" >&2
+    exit 1
+  fi
+  echo "==> interpréteur utilisé : $PYTHON ($pyver)"
 
   if [ -z "${SKIP_BACKUP:-}" ]; then
     echo "==> sauvegarde de la base et des médias"
