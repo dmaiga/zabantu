@@ -67,6 +67,7 @@ class MembershipApplicationForm(AntiSpamMixin, forms.ModelForm):
                            widget=forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'address-level2'}))
     country = forms.CharField(label=_("Pays de résidence"), max_length=120, required=False,
                               widget=forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'country-name'}))
+    city_country = forms.CharField(required=False, widget=forms.HiddenInput())
     how_heard_choices = forms.MultipleChoiceField(
         label=_("Comment avez-vous entendu parler de Zabantu ?"),
         choices=MembershipApplication.HowHeard.choices,
