@@ -62,6 +62,7 @@ class PhotoForm(forms.ModelForm):
         self.fields['title'].required = False
         if self.instance.pk:
             self.fields['images'].required = False
+            self.fields['title'].help_text = "Laissez vide pour garder le titre actuel."
             self.fields['images'].label = "Remplacer l'image"
             self.fields['images'].help_text = "Laissez vide pour garder l'image actuelle."
             self.fields['images'].widget.allow_multiple_selected = False

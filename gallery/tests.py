@@ -119,6 +119,15 @@ class PhotoTests(GalleryBase):
         self.assertIn('nouvelle', self.photo.image.name)
         self.assertEqual(self.photo.title, 'Ouverture')
 
+    def test_back_link_and_wording(self):
+        r = self.client.get(reverse('photo_create'), {'gallery': self.gallery.pk})
+        self.assertContains(r, f'href="{reverse("gallery_detail", args=[self.gallery.slug])}"')
+        for wrong in ('abc', '999'):
+            self.assertContains(self.client.get(reverse('photo_create'), {'gallery': wrong}), reverse('photo_list'))
+        r = self.client.get(reverse('photo_update', args=[self.photo.pk]))
+        self.assertContains(r, 'Modifier la photo')
+        self.assertNotContains(r, 'Ajouter des photos')
+
     def test_title_can_be_chosen_and_changed(self):
         self.client.post(reverse('photo_create'), {'title': 'Table ronde', 'gallery': self.gallery.pk, 'images': [png('IMG_1.png')]})
         self.assertTrue(Photo.objects.filter(title='Table ronde').exists())

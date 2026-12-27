@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Ajouter des photos{% endblock %}
+{% block title %}{% if is_update %}Modifier la photo{% else %}Ajouter des photos{% endif %}{% endblock %}
 
 {% block content %}
 <div class="container py-5">
@@ -10,7 +10,7 @@
                 <div class="card-header bg-primary text-white">
                     <h2 class="h4 mb-0">
                         <i class="fas fa-camera me-2"></i>
-                        Ajouter des photos
+                        {% if is_update %}Modifier la photo{% else %}Ajouter des photos{% endif %}
                     </h2>
                 </div>
                 <div class="card-body">
@@ -82,25 +82,21 @@
                             {% endfor %}
                         </div>
 
+                        {% if not is_update %}
                         <!-- Messages d'information -->
                         <div class="alert alert-info">
                             <i class="fas fa-info-circle me-2"></i>
                             <strong>Astuce :</strong> Maintenez la touche <kbd>Ctrl</kbd> (Windows) ou <kbd>Cmd</kbd> (Mac) pour sélectionner plusieurs fichiers.
                         </div>
+                        {% endif %}
 
                         <div class="d-flex justify-content-between mt-4">
-                            {% if form.initial.gallery %}
-                            <a href="{% url 'gallery_detail' slug=form.initial.gallery %}" class="btn btn-outline-secondary">
-                                <i class="fas fa-arrow-left me-1"></i> Retour à la galerie
+                            <a href="{{ back_url }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Retour
                             </a>
-                            {% else %}
-                            <a href="{% url 'photo_list' %}" class="btn btn-outline-secondary">
-                                <i class="fas fa-arrow-left me-1"></i> Retour aux photos
-                            </a>
-                            {% endif %}
                             
                             <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-upload me-1"></i> Uploader les photos
+                                {% if is_update %}<i class="fas fa-save me-1"></i> Enregistrer{% else %}<i class="fas fa-upload me-1"></i> Envoyer les photos{% endif %}
                             </button>
                         </div>
                     </form>

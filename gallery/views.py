@@ -151,7 +151,11 @@ def photo_create(request):
     else:
         form = PhotoForm(initial=initial)
 
-    return render(request, 'gallery/photo_form.html', {'form': form})
+    gallery = Gallery.objects.filter(pk=gallery_id).first() if (gallery_id or '').isdigit() else None
+    return render(request, 'gallery/photo_form.html', {
+        'form': form,
+        'back_url': reverse('gallery_detail', args=[gallery.slug]) if gallery else reverse('photo_list'),
+    })
 
 @login_required
 def photo_update(request, pk):
@@ -183,7 +187,8 @@ def photo_update(request, pk):
     return render(request, 'gallery/photo_form.html', {
         'form': form,
         'photo': photo,
-        'is_update': True
+        'is_update': True,
+        'back_url': reverse('photo_detail', args=[photo.pk]),
     })
 
 @moderator_required
