@@ -417,7 +417,7 @@ class MembershipFromTheSpaceTests(TestCase):
 
 
 class ProfileMembershipSectionTests(TestCase):
-    """Lot F : l'état de l'adhésion est intégré à « Mon profil » ; l'entrée séparée est retirée de la barre latérale."""
+    """L'adhésion se suit depuis le tableau de bord ; ni « Mon profil » ni la barre latérale ne la répètent."""
 
     def setUp(self):
         self.user = participant()
@@ -431,31 +431,34 @@ class ProfileMembershipSectionTests(TestCase):
         self.assertNotContains(response, reverse('participant_membership'))
         self.assertEqual(self.client.get(reverse('participant_membership')).status_code, 200)
 
-    def test_profile_shows_no_application_state_with_a_link_to_apply(self):
-        response = self.client.get(reverse('participant_profile'))
-        self.assertContains(response, "Vous n'avez pas encore demandé")
-        self.assertContains(response, reverse('participant_membership'))
+    def test_dashboard_leads_to_the_application_until_the_person_is_a_member(self):
+        self.assertContains(self.client.get(reverse('participant_space')), reverse('participant_membership'))
+        self.user.role = 'membre'
+        self.user.save(update_fields=['role'])
+        self.assertNotContains(self.client.get(reverse('participant_space')), reverse('participant_membership'))
 
-    def test_profile_shows_pending_state(self):
+    def test_dashboard_shows_pending_state(self):
         from site_web.models import MembershipApplication
         MembershipApplication.objects.create(full_name='Awa Traoré', email=self.user.email,
                                              academic_status='professionnel')
-        response = self.client.get(reverse('participant_profile'))
-        self.assertContains(response, "en cours d'examen")
+        self.assertContains(self.client.get(reverse('participant_space')), "en cours d'examen")
 
-    def test_profile_shows_member_state(self):
-        self.user.role = 'membre'
-        self.user.save(update_fields=['role'])
-        response = self.client.get(reverse('participant_profile'))
-        self.assertContains(response, 'Vous êtes membre du groupe de recherche')
+    def test_profile_does_not_repeat_the_membership_state(self):
+        for role in ('participant', 'membre'):
+            self.user.role = role
+            self.user.save(update_fields=['role'])
+            response = self.client.get(reverse('participant_profile'))
+            self.assertNotContains(response, 'groupe de recherche')
+            self.assertNotContains(response, reverse('participant_membership'))
 
-    def test_profile_never_shows_internal_moderation_comments(self):
+    def test_pages_never_show_internal_moderation_comments(self):
         from site_web.models import MembershipApplication
         application = MembershipApplication.objects.create(full_name='Awa Traoré', email=self.user.email,
                                                             academic_status='professionnel')
         application.reject(make_user('moderateur'), comment='Motivation insuffisante : commentaire interne')
-        response = self.client.get(reverse('participant_profile'))
-        self.assertNotContains(response, 'Motivation insuffisante')
+        for name in ('participant_profile', 'participant_space', 'participant_membership'):
+            response = self.client.get(reverse(name))
+            self.assertNotContains(response, 'Motivation insuffisante')
         self.assertContains(response, "pas été retenue")
 
 
@@ -474,8 +477,8 @@ class MemberPublicProfileEditTests(TestCase):
     def test_hidden_member_is_told_the_profile_is_not_displayed(self):
         self.user.is_public = False
         self.user.save(update_fields=['is_public'])
-        for name in ('participant_profile', 'participant_membership'):
-            self.assertContains(self.client.get(reverse(name)), 'pas affiché sur le site')
+        self.assertContains(self.client.get(reverse('participant_membership')), 'pas affiché sur le site')
+        self.assertContains(self.client.get(reverse('participant_profile')), "que si l'équipe choisit d'afficher")
 
     def test_member_sees_the_current_public_profile_read_only_with_an_edit_button(self):
         self.user.bio = 'Économiste rurale.'

@@ -360,7 +360,6 @@ def enroll(request, pk):
 def profile(request):
     """Deux formulaires distincts sur la même page : le profil participant (toujours modifiable) et, une fois
     l'adhésion validée, le profil public affiché sur la page des membres. Chacun se soumet séparément."""
-    membership_state = _membership(request.user)
     posting_member_form = request.method == 'POST' and 'public_profile' in request.POST
 
     form = ParticipantProfileForm(request.POST if request.method == 'POST' and not posting_member_form else None,
@@ -371,7 +370,7 @@ def profile(request):
         return redirect('participant_profile')
 
     member_form = None
-    if membership_state == 'member':
+    if _membership(request.user) == 'member':
         member_form = MemberPublicProfileForm(request.POST if posting_member_form else None,
                                               request.FILES if posting_member_form else None,
                                               instance=request.user)
@@ -381,7 +380,7 @@ def profile(request):
             return redirect('participant_profile')
 
     return _space(request, 'courses/space/profile.html', {
-        'form': form, 'member_form': member_form, 'membership_state': membership_state,
+        'form': form, 'member_form': member_form,
         'editing_public_profile': member_form is not None and (member_form.is_bound or request.GET.get('modifier') == 'profil'),
     }, active='profile')
 

@@ -890,14 +890,6 @@ msgstr "Your profile is not displayed on the website."
 
 #: courses/templates/courses/space/profile.html
 msgid ""
-"Vous êtes membre du groupe de recherche. Votre profil n'est pas affiché sur "
-"le site."
-msgstr ""
-"You are a member of the research group. Your profile is not displayed on the "
-"website."
-
-#: courses/templates/courses/space/profile.html
-msgid ""
 "Ces informations n'apparaissent sur le site que si l'équipe choisit "
 "d'afficher votre profil."
 msgstr ""
