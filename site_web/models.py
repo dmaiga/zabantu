@@ -307,9 +307,11 @@ class MembershipApplication(models.Model):
             items.append(f"Précision : {self.how_heard}")
         return items
 
-    def _activate_member(self):
+    def _activate_member(self, public):
         """Crée le compte membre (rôle « membre », sans mot de passe) ou réactive l'existant,
-        et reporte le profil public renseigné dans la demande (sans écraser l'existant)."""
+        et reporte le profil public renseigné dans la demande (sans écraser l'existant).
+
+        `public` : afficher le membre sur le site. Un membre déjà actif et affiché le reste."""
         UserModel = get_user_model()
         email = self.email.lower().strip()
         member = self.member or UserModel.objects.filter(email__iexact=email).first()
@@ -339,6 +341,8 @@ class MembershipApplication(models.Model):
             finally:
                 self.profile_picture.close()
 
+        was_active_member = member.pk and member.is_active and member.role != 'participant'
+        member.is_public = public or bool(was_active_member and member.is_public)
         if member.role == 'participant':   # participant des formations : devient membre et garde son espace
             member.role = 'membre'
         member.is_active = True
@@ -353,6 +357,7 @@ class MembershipApplication(models.Model):
                 self.member.role = 'participant'
             else:
                 self.member.is_active = False
+            self.member.is_public = False   # une nouvelle validation redemande la décision d'affichage
             self.member.save()
 
     def _record_decision(self, previous_status, user, comment=''):
@@ -364,7 +369,8 @@ class MembershipApplication(models.Model):
             comment=(comment or '').strip(),
         )
 
-    def approve(self, user, comment=''):
+    def approve(self, user, comment='', public=False):
+        """Valide l'adhésion ; le membre n'apparaît sur le site que si `public` est demandé."""
         previous_status = self.status
         self.status = self.Status.APPROVED
         self.reviewed_at = timezone.now()
@@ -372,7 +378,7 @@ class MembershipApplication(models.Model):
         self.revoked_at = None
         self.revoked_by = None
         self.revocation_reason = ''
-        self._activate_member()
+        self._activate_member(public)
         self.save()
         self._record_decision(previous_status, user, comment)
 

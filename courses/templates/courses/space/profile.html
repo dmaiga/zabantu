@@ -6,7 +6,7 @@
 <section class="sp-card sp-narrow" aria-labelledby="membership-state">
   <h2 id="membership-state">{% translate "Adhésion" %}</h2>
   {% if membership_state == 'member' %}
-  <p class="mb-0">{% translate "Vous êtes membre du groupe de recherche. Votre profil figure parmi les membres sur le site." %}</p>
+  <p class="mb-0">{% if user.is_shown_on_site %}{% translate "Vous êtes membre du groupe de recherche. Votre profil figure parmi les membres sur le site." %}{% else %}{% translate "Vous êtes membre du groupe de recherche. Votre profil n'est pas affiché sur le site." %}{% endif %}</p>
   {% elif membership_state == 'pending' %}
   <p class="mb-0">{% translate "Votre demande d'adhésion est en cours d'examen. L'équipe vous répondra par e-mail." %}</p>
   {% elif membership_state == 'rejected' %}
@@ -44,7 +44,7 @@
     <a href="?modifier=profil#member-public-profile" class="btn-zb-outline"><i class="fas fa-pen" aria-hidden="true"></i>{% translate "Modifier" %}</a>
     {% endif %}
   </div>
-  <p class="field-help">{% translate "Ces informations s'affichent sur votre page dans la liste des membres du site." %}</p>
+  <p class="field-help">{% if user.is_shown_on_site %}{% translate "Ces informations s'affichent sur votre page dans la liste des membres du site." %}{% else %}{% translate "Ces informations n'apparaissent sur le site que si l'équipe choisit d'afficher votre profil." %}{% endif %}</p>
 
   {% if editing_public_profile %}
   <form method="post" enctype="multipart/form-data" novalidate>

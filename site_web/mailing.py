@@ -266,10 +266,12 @@ def send_application_received(application):
 def send_application_approved(application):
     """Annonce l'admission, dans la langue du formulaire. L'adhésion ne donne pas accès au backoffice : le message
     ne parle pas de connexion."""
+    shown = bool(application.member and application.member.is_shown_on_site)
     with translation.override(application.language):
         html_body = render_to_string('emails/application_approved.html', {
             'name': application.full_name,
-            'members_url': absolute_url(reverse('public_member_list')),
+            # Lien seulement si le membre est affiché : sinon le message n'annonce pas de page publique
+            'members_url': absolute_url(reverse('public_member_list')) if shown else None,
         })
         subject = _('Bienvenue chez Zabantu : votre adhésion est validée')
     return send_html(application.email, subject, html_body)

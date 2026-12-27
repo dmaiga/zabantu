@@ -12,7 +12,7 @@ U = get_user_model()
 
 
 def member(i, **kw):
-    defaults = dict(username=f'm{i}', email=f'm{i}@t.org', password='x', nom=f'Nom{i}', prenom='Prenom', role='membre')
+    defaults = dict(username=f'm{i}', email=f'm{i}@t.org', password='x', nom=f'Nom{i}', prenom='Prenom', role='membre', is_public=True)
     defaults.update(kw)
     return U.objects.create_user(**defaults)
 
@@ -29,6 +29,7 @@ class HomeTeamCarouselTests(TestCase):
             member(i)
         member(20, role='moderateur')
         member(21, is_active=False)
+        member(23, is_public=False)
         member(22, role='admin')
 
     def home(self):
@@ -36,7 +37,7 @@ class HomeTeamCarouselTests(TestCase):
 
     def test_every_active_member_and_moderator_is_in_the_carousel(self):
         team = list(self.home().context['team_members'])
-        self.assertEqual(len(team), 9)  # plus de limite à 4 ; ni inactif ni administrateur
+        self.assertEqual(len(team), 9)  # plus de limite à 4 ; ni inactif, ni masqué, ni administrateur
         roles = {m.role for m in team}
         self.assertEqual(roles, {'membre', 'moderateur'})
         self.assertTrue(all(m.is_active for m in team))

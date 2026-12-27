@@ -12,8 +12,8 @@ class PartenaireAdmin(admin.ModelAdmin):
 @admin.register(CustomUser)
 class CustomUserAdmin(UserAdmin):
     model = CustomUser
-    list_display = ('username', 'email', 'role', 'is_active')
-    list_filter = ('role', 'is_active', 'is_superuser')
+    list_display = ('username', 'email', 'role', 'is_active', 'is_public')
+    list_filter = ('role', 'is_active', 'is_public', 'is_superuser')
     search_fields = ('username', 'email', 'nom', 'prenom')
     ordering = ('date_joined',)
 
@@ -23,6 +23,6 @@ class CustomUserAdmin(UserAdmin):
                        'social_facebook', 'social_linkedin', 'social_twitter')
         }),
         ('Rôle et dates', {
-            'fields': ('role', 'date_started')
+            'fields': ('role', 'date_started', 'is_public')
         }),
     )

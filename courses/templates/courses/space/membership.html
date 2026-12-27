@@ -6,7 +6,7 @@
 <section class="sp-card sp-narrow">
   {% if state == 'member' %}
   <h2>{% translate "Vous êtes membre du groupe de recherche" %}</h2>
-  <p class="mb-0">{% translate "Votre profil figure parmi les membres sur le site." %}</p>
+  <p class="mb-0">{% if user.is_shown_on_site %}{% translate "Votre profil figure parmi les membres sur le site." %}{% else %}{% translate "Votre profil n'est pas affiché sur le site." %}{% endif %}</p>
   {% elif state == 'pending' %}
   <h2>{% translate "Demande en cours d'examen" %}</h2>
   <p class="mb-0">{% translate "L'équipe examine votre demande d'adhésion et vous répondra par e-mail." %}</p>
@@ -29,7 +29,7 @@
 
     <hr class="my-4">
     <h2 class="h6 text-uppercase text-muted mb-1">{% translate "Votre profil public" %} <span class="text-lowercase fw-normal">{% translate "(facultatif)" %}</span></h2>
-    <p class="field-help mb-3">{% translate "Si votre adhésion est validée, ces informations s'affichent sur votre page dans la liste des membres du site. Vous pourrez les compléter plus tard." %}</p>
+    <p class="field-help mb-3">{% translate "Si votre adhésion est validée et que l'équipe choisit d'afficher votre profil, ces informations apparaissent sur votre page dans la liste des membres du site. Vous pourrez les compléter plus tard." %}</p>
     <div class="mb-3">
       <label class="form-label" for="{{ form.profile_picture.id_for_label }}">{{ form.profile_picture.label }} <small class="text-muted fw-normal">{% translate "(5 Mo max)" %}</small></label>
       {{ form.profile_picture }}

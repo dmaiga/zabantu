@@ -10,7 +10,7 @@
 
 {% block list_filters %}
 <form method="get" class="card card-body mb-3 row g-2 flex-row">
-    <div class="col-md-5"><input type="search" name="q" class="form-control" placeholder="Nom, prénom, e-mail, département…" value="{{ form.q.value|default:'' }}"></div>
+    <div class="col-md-3"><input type="search" name="q" class="form-control" placeholder="Nom, prénom, e-mail, département…" value="{{ form.q.value|default:'' }}"></div>
     <div class="col-md-2">
         <select name="role" class="form-select" aria-label="Rôle">
             <option value="">Tous les rôles</option>
@@ -24,6 +24,13 @@
             <option value="no" {% if form.access.value == 'no' %}selected{% endif %}>Sans accès</option>
         </select>
     </div>
+    <div class="col-md-2">
+        <select name="visibility" class="form-select" aria-label="Affichage sur le site">
+            <option value="">Site : tous</option>
+            <option value="yes" {% if form.visibility.value == 'yes' %}selected{% endif %}>Affichés sur le site</option>
+            <option value="no" {% if form.visibility.value == 'no' %}selected{% endif %}>Masqués</option>
+        </select>
+    </div>
     <div class="col-md-2 d-flex gap-2">
         <button class="btn btn-primary flex-fill">Filtrer</button>
         <a href="{% url 'user_list' %}" class="btn btn-outline-secondary" title="Réinitialiser" aria-label="Réinitialiser"><i class="fas fa-rotate-left"></i></a>
@@ -33,7 +40,7 @@
 
 {% block list_table %}
 <table class="table align-middle mb-0">
-    <thead><tr><th>Membre</th><th>Contact</th><th>Rôle</th><th>Connexion</th><th class="text-end">Actions</th></tr></thead>
+    <thead><tr><th>Membre</th><th>Contact</th><th>Rôle</th><th>Connexion</th><th>Site public</th><th class="text-end">Actions</th></tr></thead>
     <tbody>
     {% for member in page_obj %}
         <tr>
@@ -44,15 +51,22 @@
             <td class="small">{{ member.email }}{% if member.phone_number %}<div class="text-muted">{{ member.phone_number }}</div>{% endif %}</td>
             <td><span class="badge bg-light text-dark border">{{ member.get_role_display }}</span></td>
             <td>{% if member.can_access_backoffice %}<span class="badge bg-success">Autorisée</span>{% else %}<span class="badge bg-secondary">Sans accès</span>{% endif %}</td>
+            <td>{% if member.is_shown_on_site %}<span class="badge bg-success">Affiché</span>{% elif not member.is_active %}<span class="badge bg-secondary">Compte inactif</span>{% else %}<span class="badge bg-secondary">Masqué</span>{% endif %}</td>
             <td class="text-end">
                 <div class="d-inline-flex gap-1">
+                    {% if member.is_shown_on_site %}{% url 'member_visibility' member.id 'masquer' as visibility_url %}
+                    {% else %}{% url 'member_visibility' member.id 'afficher' as visibility_url %}{% endif %}
+                    {% with action_url=visibility_url|add:'?page='|add:page_number|add:'&'|add:querystring %}
+                    {% if member.is_shown_on_site %}{% include 'includes/post_action.html' with url=action_url label='Masquer' title='Masquer du site' btn_class='btn-sm btn-outline-secondary' icon='fa-eye-slash' %}
+                    {% elif member.is_active %}{% include 'includes/post_action.html' with url=action_url label='Afficher' title='Afficher sur le site' btn_class='btn-sm btn-outline-success' icon='fa-globe' %}{% endif %}
+                    {% endwith %}
                     {% url 'user_detail' member.id as detail_url %}{% include 'includes/icon_action.html' with url=detail_url icon='fa-eye' title='Voir' variant='primary' %}
                     {% url 'update_user' member.id as edit_url %}{% include 'includes/icon_action.html' with url=edit_url icon='fa-pen' title='Modifier' variant='secondary' %}
                 </div>
             </td>
         </tr>
     {% empty %}
-        <tr><td colspan="5" class="text-center py-5 text-muted">Aucun membre ne correspond à ces critères.</td></tr>
+        <tr><td colspan="6" class="text-center py-5 text-muted">Aucun membre ne correspond à ces critères.</td></tr>
     {% endfor %}
     </tbody>
 </table>

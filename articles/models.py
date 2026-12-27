@@ -190,11 +190,13 @@ class Article(TranslatableMixin, models.Model):
             return "Brouillon"
     
     def get_display_authors(self):
-        """Tous les auteurs : membres Zabantu, auteur externe et auteurs académiques."""
+        """Tous les auteurs : membres Zabantu, auteur externe et auteurs académiques.
+
+        Un membre masqué garde son nom sur ses publications, sans lien (sa page publique n'existe pas)."""
         authors = [{
             'name': author.get_full_name(),
             'type': 'zabantu',
-            'url': reverse('public_member_detail', args=[author.pk]),
+            'url': reverse('public_member_detail', args=[author.pk]) if author.is_shown_on_site else None,
             'user': author,
         } for author in self.authors.all()]
         if self.external_author:

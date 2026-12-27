@@ -168,7 +168,7 @@
         <div class="authors-grid">
             {% for author in display_authors %}
             {% if author.url %}<a href="{{ author.url }}" class="author-card">{% else %}<div class="author-card">{% endif %}
-                <div class="author-avatar">{% if author.user.profile_picture %}<img src="{{ author.user.profile_picture|thumb_url:160 }}" alt="" loading="lazy" decoding="async">{% else %}{{ author.name|slice:":2"|upper }}{% endif %}</div>
+                <div class="author-avatar">{% if author.url and author.user.profile_picture %}<img src="{{ author.user.profile_picture|thumb_url:160 }}" alt="" loading="lazy" decoding="async">{% else %}{{ author.name|slice:":2"|upper }}{% endif %}</div>
                 <div>
                     <div class="author-name">{{ author.name }}</div>
                     <div class="author-role">{% if author.type == 'zabantu' %}{% translate "Membre Zabantu" %}{% elif author.type == 'academic' %}{% translate "Collaborateur Académique" %}{% else %}{% translate "Auteur externe" %}{% endif %}</div>

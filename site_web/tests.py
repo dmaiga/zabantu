@@ -143,16 +143,16 @@ class MembershipMemberAccountTests(TestCase):
         data = {k: v for k, v in VALID.items() if k != 'consent'}
         self.app = MembershipApplication.objects.create(consent=True, **data)
 
-    def test_approve_creates_public_member(self):
-        self.app.approve(self.admin)
+    def test_approve_with_display_creates_public_member(self):
+        self.app.approve(self.admin, public=True)
         m = self.app.member
         self.assertEqual((m.role, m.is_active, m.email, m.nom, m.prenom),
                          ('membre', True, 'awa@example.org', 'AWA', 'Traoré'))
         self.assertFalse(m.has_usable_password())
         self.assertContains(self.client.get(reverse('public_member_list')), 'AWA')
 
-    def test_revoke_hides_member_and_reapprove_restores(self):
-        self.app.approve(self.admin)
+    def test_revoke_hides_member_and_reapprove_restores_the_account(self):
+        self.app.approve(self.admin, public=True)
         self.app.revoke(self.admin, 'x')
         self.app.member.refresh_from_db()
         self.assertFalse(self.app.member.is_active)
@@ -160,6 +160,7 @@ class MembershipMemberAccountTests(TestCase):
         self.app.approve(self.admin)
         self.app.member.refresh_from_db()
         self.assertTrue(self.app.member.is_active)
+        self.assertFalse(self.app.member.is_public)   # l'affichage est redécidé à chaque validation
         self.assertEqual(get_user_model().objects.filter(email='awa@example.org').count(), 1)
 
     def test_existing_admin_account_not_downgraded_or_deactivated(self):

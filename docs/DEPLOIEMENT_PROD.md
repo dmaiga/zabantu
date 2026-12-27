@@ -68,6 +68,18 @@ Le cron `publish_scheduled` (3.1) envoie aussi les annonces d'ouverture des form
 | Fichiers des cours | Rangés hors de `media/`, dans `private_media/` à la racine du dépôt (variable facultative `PRIVATE_MEDIA_ROOT` pour un autre dossier, **hors de public_html**). Jamais servis directement : une vue vérifie l'accès. `scripts/backup_media.sh` les sauvegarde dans une seconde archive (`zabantu_private_media_*.tar.gz`). |
 | Comptes participants | Créés sur le site (`/zabantu/compte/inscription/`), confirmés par e-mail. Aucun accès au backoffice (toutes ses adresses les renvoient vers « Mon espace »). |
 
+## 2 ter. Affichage des membres sur le site
+
+Valider une adhésion n'affiche plus la personne sur le site : c'est un second choix du modérateur (« Valider et afficher sur le site », ou plus tard le bouton « Afficher » de la liste des membres).
+
+| Changement | À savoir |
+|------------|----------|
+| Migration `users.0007` | Ajoute la colonne `is_public`. Les membres et modérateurs **actifs** au moment du déploiement restent affichés ; tous les suivants sont masqués par défaut. |
+| Après le déploiement | Les modérateurs masquent dans **Membres** les profils qu'ils ne souhaitent pas montrer. |
+| Membre masqué | Absent de l'accueil, de « À propos », de la liste des membres et du sitemap ; sa page répond 404. Son nom reste sur ses publications, sans lien ni photo. Son compte et ses formations ne changent pas. |
+
+Aucune variable `.env` ni commande en plus de la mise à jour de routine (section 1).
+
 ## 3. Tâches planifiées (cPanel > Tâches Cron)
 
 Les trois tâches sont en place :

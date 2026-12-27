@@ -26,7 +26,7 @@
                     <dt class="col-sm-4">Institution</dt><dd class="col-sm-8">{{ application.institution }}</dd>
                     <dt class="col-sm-4">Centres de recherche</dt><dd class="col-sm-8">{{ application.research_interests|linebreaksbr }}</dd>
                 </dl>
-                <h6 class="text-muted text-uppercase">Profil public (repris sur la page membre à la validation)</h6>
+                <h6 class="text-muted text-uppercase">Profil public (visible sur le site seulement si vous l'affichez)</h6>
                 <div class="d-flex gap-3 mb-3">
                     {% if application.profile_picture %}<img src="{{ application.profile_picture.url }}" alt="Photo" style="width:96px;height:96px;object-fit:cover;border-radius:50%;">{% endif %}
                     <dl class="row flex-grow-1 mb-0">
@@ -53,6 +53,7 @@
                     <h6 class="text-muted text-uppercase">Suivi</h6>
                     <p class="mb-1"><small>Reçue le {{ application.created_at|date:"d/m/Y H:i" }}</small></p>
                     {% if application.reviewed_at %}<p class="mb-1"><small>Traitée le {{ application.reviewed_at|date:"d/m/Y H:i" }}{% if application.reviewed_by %} par {{ application.reviewed_by.get_full_name|default:application.reviewed_by.username }}{% endif %}</small></p>{% endif %}
+                    {% if application.status == 'approved' and application.member %}<p class="mb-1"><small>Site public : {% if application.member.is_shown_on_site %}<span class="badge bg-success">Affiché</span>{% elif not application.member.is_active %}<span class="badge bg-secondary">Compte inactif</span>{% else %}<span class="badge bg-secondary">Masqué</span>{% endif %} <a href="{% url 'user_detail' application.member.pk %}">Fiche du membre</a></small></p>{% endif %}
                     {% if application.revoked_at %}
                         <p class="mb-1"><small>Révoquée le {{ application.revoked_at|date:"d/m/Y H:i" }}{% if application.revoked_by %} par {{ application.revoked_by.get_full_name|default:application.revoked_by.username }}{% endif %}</small></p>
                         {% if application.revocation_reason %}<p class="mb-0"><small>Motif : {{ application.revocation_reason }}</small></p>{% endif %}
@@ -80,7 +81,9 @@
                     <form method="post" action="{% url 'membership_application_action' application.pk 'approve' %}" class="border rounded p-3">{% csrf_token %}
                         <label for="approve-comment" class="form-label small">Commentaire de validation <span class="text-muted">(facultatif)</span></label>
                         <textarea id="approve-comment" name="comment" class="form-control mb-2" rows="2"></textarea>
-                        <button class="btn btn-success w-100" type="submit"><i class="fas fa-check me-1"></i>{% if application.status == 'revoked' %} Réactiver l'adhésion{% elif application.status == 'rejected' %} Réexaminer et valider{% else %} Valider l'adhésion{% endif %}</button>
+                        <p class="small text-muted mb-2">Sans affichage, la personne devient membre mais n'apparaît pas sur le site. Vous pourrez changer ce choix depuis la liste des membres.</p>
+                        <button class="btn btn-success w-100 mb-2" type="submit"><i class="fas fa-check me-1"></i>{% if application.status == 'revoked' %} Réactiver l'adhésion{% elif application.status == 'rejected' %} Réexaminer et valider{% else %} Valider l'adhésion{% endif %}</button>
+                        <button class="btn btn-outline-success w-100" type="submit" name="publish" value="1"><i class="fas fa-globe me-1"></i> Valider et afficher sur le site</button>
                     </form>
                     {% endif %}
                     {% if application.status != 'rejected' %}

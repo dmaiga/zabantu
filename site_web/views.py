@@ -38,10 +38,8 @@ PUBLICATION_ORDER_ASC = (F('publish_at').asc(nulls_last=True), 'created_at')
 def public_member_detail(request, pk):
     """Détail d'un membre"""
     member = get_object_or_404(
-        CustomUser,
+        CustomUser.shown_on_site(),
         pk=pk,
-        is_active=True,
-        role__in=['moderateur', 'membre']
     )
     
     # Récupérer les articles publiés dont le membre est auteur
@@ -248,8 +246,8 @@ from users.models import Partenaire
 User = get_user_model()
 
 def about_view(request):
-    # Tous les membres actifs, dans un ordre aléatoire : le backoffice ne fixe aucun ordre d'affichage
-    team_members = User.objects.filter(is_active=True, role__in=['moderateur', 'membre']).order_by('?')
+    # Tous les membres affichés, dans un ordre aléatoire : le backoffice ne fixe aucun ordre d'affichage
+    team_members = CustomUser.shown_on_site().order_by('?')
     partenaires = Partenaire.objects.filter(is_active=True).order_by('order')
     context = {
         'team_members': team_members,
@@ -540,10 +538,7 @@ def public_event_ics(request, pk):
 def public_member_list(request):
     """Liste des membres publics"""
     # Ordre aléatoire à chaque visite : le backoffice ne fixe aucun ordre d'affichage
-    members = CustomUser.objects.filter(
-        is_active=True,
-        role__in=['moderateur', 'membre']
-    ).order_by('?')
+    members = CustomUser.shown_on_site().order_by('?')
     
     return render(request, 'site_web/public_member_list.html', {
         'members': members
@@ -568,8 +563,8 @@ class HomeView(TemplateView):
         context['latest_guelekans'] = Guelekan.objects.filter(status='published').prefetch_related(
             'intervenants').order_by(*PUBLICATION_ORDER)[:3]
 
-        # Membres actifs : aperçu de l'équipe et compteur
-        members = CustomUser.objects.filter(is_active=True, role__in=['moderateur', 'membre'])
+        # Membres affichés : aperçu de l'équipe et compteur
+        members = CustomUser.shown_on_site()
         # Tous les membres, dans un ordre aléatoire : le backoffice ne fixe aucun ordre d'affichage
         context['team_members'] = members.order_by('?')
 

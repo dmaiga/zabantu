@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 from site_web import mailing
 from ..filters import MemberFilterForm
 from ..listing import paginate
@@ -35,6 +36,7 @@ def user_list_view(request):
         'form': form,
         'page_obj': page_obj,
         'querystring': querystring,
+        'page_number': str(page_obj.number),
         'role_choices': MemberFilterForm.base_fields['role'].choices,
     })
 
@@ -43,6 +45,28 @@ def user_list_view(request):
 def user_detail_view(request, id):
     user = get_object_or_404(CustomUser, id=id)
     return render(request, 'users/user_detail.html', {'user_detail': user})
+
+
+@require_POST
+@moderator_required
+def member_visibility(request, pk, action):
+    """Affiche ou masque un membre sur le site public, sans toucher à son compte ni à son adhésion.
+
+    L'action est explicite (et non une bascule) : un double envoi ne change rien."""
+    member = get_object_or_404(CustomUser, pk=pk, role__in=CustomUser.LISTED_ROLES)
+    if action == 'afficher' and not member.is_active:
+        messages.error(request, f"Le compte de {member.get_full_name()} est inactif : réactivez-le avant de l'afficher.")
+    else:
+        member.is_public = action == 'afficher'
+        member.save(update_fields=['is_public', 'updated_at'])
+        state = "est affiché sur le site" if member.is_public else "n'est plus affiché sur le site"
+        messages.success(request, f"Le profil de {member.get_full_name()} {state}.")
+
+    params = request.GET.copy()
+    if params.pop('fiche', None):
+        return redirect('user_detail', id=member.pk)
+    query = params.urlencode()   # filtres et page de la liste
+    return redirect(reverse('user_list') + (f'?{query}' if query else ''))
 
 
 @moderator_required

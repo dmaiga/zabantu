@@ -17,6 +17,7 @@ class CustomUser(TranslatableMixin, AbstractUser):
         ('participant', _('Participant(e)')),
     ]
     TEAM_ROLES = ('admin', 'moderateur', 'membre')
+    LISTED_ROLES = ('moderateur', 'membre')   # rôles qui peuvent figurer parmi les membres du site public
     
     
     # Identité
@@ -36,6 +37,10 @@ class CustomUser(TranslatableMixin, AbstractUser):
         _('accès au backoffice'), default=False,
         help_text=_("Autorise ce membre à se connecter. Les administrateurs et modérateurs se connectent toujours."))
     
+    is_public = models.BooleanField(
+        _('affiché sur le site'), default=False,
+        help_text=_("Affiche ce membre et sa page sur le site public. Sans effet si le compte est inactif."))
+
     # Contact
     email = models.EmailField(_('email'), unique=True, blank=False)
     
@@ -120,6 +125,15 @@ class CustomUser(TranslatableMixin, AbstractUser):
         """Retourne l'URL publique du profil du membre."""
         return reverse('public_member_detail', args=[self.pk])
     
+    @classmethod
+    def shown_on_site(cls):
+        """Membres visibles sur le site public : seule source de cette règle, avec is_shown_on_site."""
+        return cls.objects.filter(is_active=True, is_public=True, role__in=cls.LISTED_ROLES)
+
+    @property
+    def is_shown_on_site(self):
+        return self.is_active and self.is_public and self.role in self.LISTED_ROLES
+
     @property
     def is_admin(self):
         return self.role == 'admin'

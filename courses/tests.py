@@ -403,7 +403,7 @@ class MembershipFromTheSpaceTests(TestCase):
         self._apply()
         application = MembershipApplication.objects.get()
         moderator = make_user('moderateur')
-        application.approve(moderator)
+        application.approve(moderator, public=True)
         self.user.refresh_from_db()
         self.assertEqual((self.user.role, self.user.is_active), ('membre', True))
         self.assertContains(self.client.get(reverse('public_member_list')), 'TRAORÉ')
@@ -467,8 +467,15 @@ class MemberPublicProfileEditTests(TestCase):
     def setUp(self):
         self.user = participant()
         self.user.role = 'membre'
-        self.user.save(update_fields=['role'])
+        self.user.is_public = True
+        self.user.save(update_fields=['role', 'is_public'])
         self.client.force_login(self.user, backend='courses.backends.ParticipantBackend')
+
+    def test_hidden_member_is_told_the_profile_is_not_displayed(self):
+        self.user.is_public = False
+        self.user.save(update_fields=['is_public'])
+        for name in ('participant_profile', 'participant_membership'):
+            self.assertContains(self.client.get(reverse(name)), 'pas affiché sur le site')
 
     def test_member_sees_the_current_public_profile_read_only_with_an_edit_button(self):
         self.user.bio = 'Économiste rurale.'

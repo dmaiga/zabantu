@@ -206,7 +206,7 @@ class MembershipApplicationAdmin(admin.ModelAdmin):
     P, A, R, V = (MembershipApplication.Status.PENDING, MembershipApplication.Status.APPROVED,
                   MembershipApplication.Status.REJECTED, MembershipApplication.Status.REVOKED)
 
-    @admin.action(description="Valider les demandes sélectionnées")
+    @admin.action(description="Valider les demandes sélectionnées (sans affichage sur le site)")
     def approve_applications(self, request, queryset):
         self._apply(request, queryset, {self.P, self.R, self.V},
                     lambda a: a.approve(request.user), "validée(s)")

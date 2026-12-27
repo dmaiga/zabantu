@@ -224,6 +224,7 @@ class EmailLanguageTests(TestCase):
         self.assertEqual(application.language, 'en')
         self.assertEqual(mail.outbox[-1].subject, 'Your application to join Zabantu')
         self.assertIn('Hello Awa Traoré,', mail.outbox[-1].alternatives[0][0])
+        application.approve(None, public=True)
         mailing.send_application_approved(application)
         self.assertEqual(mail.outbox[-1].subject, 'Welcome to Zabantu: your membership has been approved')
         self.assertIn('http://testserver/en/zabantu/membres/', mail.outbox[-1].alternatives[0][0])

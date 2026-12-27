@@ -884,6 +884,27 @@ msgstr ""
 msgid "Votre identité et votre profil sont déjà enregistrés. Complétez les informations nécessaires à votre demande d’adhésion."
 msgstr "Your identity and profile are already registered. Complete the information needed for your membership application."
 
+#: courses/templates/courses/space/membership.html
+msgid "Votre profil n'est pas affiché sur le site."
+msgstr "Your profile is not displayed on the website."
+
+#: courses/templates/courses/space/profile.html
+msgid ""
+"Vous êtes membre du groupe de recherche. Votre profil n'est pas affiché sur "
+"le site."
+msgstr ""
+"You are a member of the research group. Your profile is not displayed on the "
+"website."
+
+#: courses/templates/courses/space/profile.html
+msgid ""
+"Ces informations n'apparaissent sur le site que si l'équipe choisit "
+"d'afficher votre profil."
+msgstr ""
+"This information only appears on the website if the team chooses to display "
+"your profile."
+
+#: courses/templates/courses/space/membership.html
 msgid "Votre profil figure parmi les membres sur le site."
 msgstr "Your profile appears among the members on the website."
 
@@ -932,11 +953,13 @@ msgstr "(optional)"
 
 #: courses/templates/courses/space/membership.html
 msgid ""
-"Si votre adhésion est validée, ces informations s'affichent sur votre page "
-"dans la liste des membres du site. Vous pourrez les compléter plus tard."
+"Si votre adhésion est validée et que l'équipe choisit d'afficher votre "
+"profil, ces informations apparaissent sur votre page dans la liste des "
+"membres du site. Vous pourrez les compléter plus tard."
 msgstr ""
-"If your membership is approved, this information appears on your page in the "
-"list of members on the website. You can complete it later."
+"If your membership is approved and the team chooses to display your profile, "
+"this information appears on your page in the list of members on the website. "
+"You can complete it later."
 
 #: courses/templates/courses/space/membership.html
 #: site_web/templates/site_web/public_membership_form.html
@@ -1809,13 +1832,17 @@ msgid "Bienvenue chez Zabantu"
 msgstr "Welcome to Zabantu"
 
 #: site_web/templates/emails/application_approved.html
+msgid ""
+"Bonne nouvelle : votre adhésion au groupe de recherche Zabantu est validée."
+msgstr ""
+"Good news: your membership of the Zabantu research group has been approved."
+
+#: site_web/templates/emails/application_approved.html
 #, python-format
 msgid ""
-"Bonne nouvelle : votre adhésion au groupe de recherche Zabantu est validée. "
 "Votre profil figure désormais parmi <a href=\"%(members_url)s\" "
 "style=\"color:#6f826a;\">les membres sur le site</a>."
 msgstr ""
-"Good news: your membership of the Zabantu research group has been approved. "
 "Your profile now appears among <a href=\"%(members_url)s\" "
 "style=\"color:#6f826a;\">the members on the website</a>."
 
@@ -3348,11 +3375,11 @@ msgstr "The Zabantu team reviews your application."
 
 #: site_web/templates/site_web/public_membership_thanks.html
 msgid ""
-"Si elle est validée, vous apparaîtrez dans la liste des membres du site, "
-"avec les informations de profil que vous avez renseignées."
+"Si elle est validée, vous deviendrez membre du groupe. L'équipe choisit "
+"ensuite si votre profil est affiché sur le site."
 msgstr ""
-"If it is approved, you will appear in the list of members on the website, "
-"with the profile information you provided."
+"If it is approved, you will become a member of the group. The team then "
+"decides whether your profile is displayed on the website."
 
 #: site_web/templates/site_web/public_membership_thanks.html
 msgid "Nous pourrons vous contacter à l'adresse e-mail ou au numéro indiqué."

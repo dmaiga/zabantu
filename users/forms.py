@@ -47,6 +47,7 @@ class CustomMemberCreationForm(SectionedFormMixin, forms.ModelForm):
     sections = (
         ('Identité', ('prenom', 'nom', 'email', 'phone_number', 'profile_picture')),
         ('Fonction', ('job_title', 'department', 'date_started', 'role', 'is_active')),
+        ('Affichage sur le site', ('is_public',)),
         ("Accès à l'espace de gestion", ('backoffice_access',)),
         ('Biographie', ('bio',)),
         ('Réseaux et liens', ('social_facebook', 'social_linkedin', 'social_twitter', 'social_instagram',
@@ -87,12 +88,14 @@ class CustomMemberCreationForm(SectionedFormMixin, forms.ModelForm):
             'phone_number', 'profile_picture',
             'bio', 'job_title', 'department', 'date_started',
             'social_facebook', 'social_linkedin', 'social_twitter',
-            'scholar_link','personal_website', 'backoffice_access',
+            'scholar_link','personal_website', 'backoffice_access', 'is_public',
             'job_title_en', 'bio_en',
         ]
-        labels = {'backoffice_access': _("Autoriser la connexion à l'espace de gestion")}
+        labels = {'backoffice_access': _("Autoriser la connexion à l'espace de gestion"),
+                  'is_public': _("Afficher sur le site")}
         widgets = {
             'backoffice_access': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'is_public': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'date_started': forms.DateInput(attrs={'type': 'date'}),
         }
 
@@ -186,6 +189,7 @@ class CustomUserUpdateForm(SectionedFormMixin, UserChangeForm):
     sections = (
         ('Identité', ('prenom', 'nom', 'email', 'phone_number', 'profile_picture')),
         ('Fonction', ('job_title', 'department', 'date_started', 'role', 'is_active')),
+        ('Affichage sur le site', ('is_public',)),
         ("Accès à l'espace de gestion", ('backoffice_access',)),
         ('Biographie', ('bio',)),
         ('Réseaux et liens', ('social_facebook', 'social_linkedin', 'social_twitter', 'social_instagram',
@@ -243,21 +247,23 @@ class CustomUserUpdateForm(SectionedFormMixin, UserChangeForm):
             'social_linkedin',
             'social_twitter',
             'social_instagram',
-              'scholar_link','personal_website', 'backoffice_access',
+              'scholar_link','personal_website', 'backoffice_access', 'is_public',
             'job_title_en', 'bio_en',
         ]
         labels = {
             'is_active': _('Compte actif'),
             'backoffice_access': _("Autoriser la connexion à l'espace de gestion"),
             'date_started': _('Date de début'),
+            'is_public': _('Afficher sur le site'),
         }
         widgets = {
             'backoffice_access': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'is_public': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'bio': forms.Textarea(attrs={'rows': 3}),
             'date_started': forms.DateInput(attrs={'type': 'date'}),
         }
     
-    PRIVILEGED_FIELDS = ('role', 'is_active', 'date_started', 'backoffice_access')
+    PRIVILEGED_FIELDS = ('role', 'is_active', 'date_started', 'backoffice_access', 'is_public')
 
     def __init__(self, *args, editor=None, **kwargs):
         super().__init__(*args, **kwargs)

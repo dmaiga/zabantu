@@ -20,6 +20,7 @@
         <li class="list-group-item"><strong>Téléphone :</strong> {{ user_detail.phone_number|default:" — "  }}</li>
         <li class="list-group-item"><strong>Rôle :</strong> {{ user_detail.get_role_display|default:" — "  }}</li>
         <li class="list-group-item"><strong>Connexion :</strong> {% if user_detail.can_access_backoffice %}<span class="badge bg-success">Autorisée</span>{% else %}<span class="badge bg-secondary">Sans accès</span>{% endif %}</li>
+        {% if user_detail.role in user_detail.LISTED_ROLES %}<li class="list-group-item"><strong>Site public :</strong> {% if user_detail.is_shown_on_site %}<span class="badge bg-success">Affiché</span>{% elif not user_detail.is_active %}<span class="badge bg-secondary">Compte inactif</span>{% else %}<span class="badge bg-secondary">Masqué</span>{% endif %}</li>{% endif %}
         <li class="list-group-item"><strong>Fonction :</strong> {{ user_detail.job_title |default:" — " }}</li>
         <li class="list-group-item"><strong>Département :</strong> {{ user_detail.department |default:" — " }}</li>
         <li class="list-group-item"><strong>Bio :</strong><br>{{ user_detail.bio|clean_html|default:" — "  }}</li>
@@ -28,6 +29,15 @@
     </div>
   </div>
   
+{% if user_detail.role in user_detail.LISTED_ROLES and user_detail.is_active %}
+<div class="mt-3">
+    {% if user_detail.is_shown_on_site %}{% url 'member_visibility' user_detail.id 'masquer' as visibility_url %}
+    {% include 'includes/post_action.html' with url=visibility_url|add:'?fiche=1' label='Masquer du site' btn_class='btn-outline-secondary' icon='fa-eye-slash' %}
+    <a href="{% url 'public_member_detail' user_detail.id %}" class="btn btn-link">Voir la page publique</a>
+    {% else %}{% url 'member_visibility' user_detail.id 'afficher' as visibility_url %}
+    {% include 'includes/post_action.html' with url=visibility_url|add:'?fiche=1' label='Afficher sur le site' btn_class='btn-success' icon='fa-globe' %}{% endif %}
+</div>
+{% endif %}
 <div class="btn-group mt-3">
     <a href="{% url 'user_list' %}" class="btn btn-outline-info">
         Retour à la liste

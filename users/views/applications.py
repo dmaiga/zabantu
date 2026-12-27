@@ -52,11 +52,14 @@ def membership_application_action(request, pk, action):
     comment = request.POST.get('comment', '').strip()
 
     if action == 'approve' and application.status in (Status.PENDING, Status.REJECTED, Status.REVOKED):
-        application.approve(request.user, comment)
+        public = request.POST.get('publish') == '1'
+        application.approve(request.user, comment, public=public)
+        shown = application.member.is_shown_on_site
+        visibility = "Son profil est affiché sur le site." if shown else "Son profil n'est pas affiché sur le site."
         if mailing.send_application_approved(application):
-            messages.success(request, f"L'adhésion de {name} a été validée et un e-mail de bienvenue lui a été envoyé.")
+            messages.success(request, f"L'adhésion de {name} a été validée et un e-mail de bienvenue lui a été envoyé. {visibility}")
         else:
-            messages.warning(request, f"L'adhésion de {name} a été validée, mais l'e-mail de bienvenue n'a pas pu être envoyé.")
+            messages.warning(request, f"L'adhésion de {name} a été validée, mais l'e-mail de bienvenue n'a pas pu être envoyé. {visibility}")
     elif action == 'reject' and application.status != Status.REJECTED:
         if not comment:
             messages.error(request, "Indiquez la raison du refus afin de la conserver dans l'historique.")

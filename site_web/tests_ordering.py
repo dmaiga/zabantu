@@ -49,7 +49,7 @@ class PublicationOrderTests(TestCase):
         self.assertEqual(self.titles(r)[-1], 'Sans date')
 
     def test_member_page_lists_their_publications_newest_first(self):
-        author = make_user('membre')
+        author = make_user('membre', is_public=True)
         for article in (self.early_publication, self.late_publication, self.middle):
             article.authors.add(author)
         r = self.client.get(reverse('public_member_detail', args=[author.pk]))
@@ -99,7 +99,8 @@ class MemberDirectoryOrderTests(TestCase):
         from django.contrib.auth import get_user_model
         U = get_user_model()
         for i, nom in enumerate(('Zongo', 'Adams', 'Mensah', 'Bah', 'Cissé', 'Diallo', 'Keita', 'Traoré')):
-            U.objects.create_user(username=f'u{i}', email=f'u{i}@t.org', password='x', nom=nom, prenom='A', role='membre')
+            U.objects.create_user(username=f'u{i}', email=f'u{i}@t.org', password='x', nom=nom, prenom='A', role='membre',
+                                  is_public=True)
         orders = {tuple(m.pk for m in self.client.get(reverse('public_member_list')).context['members']) for _ in range(12)}
         self.assertGreater(len(orders), 1)                       # l'ordre change d'une visite à l'autre
         self.assertEqual(len({frozenset(o) for o in orders}), 1)  # mais ce sont toujours les mêmes membres

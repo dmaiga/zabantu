@@ -34,7 +34,7 @@ def _entries():
         yield g, 'public_guelekan_detail', [g.slug], g.updated_at
     for event in Event.objects.filter(status='published', created_at__gte=start):
         yield event, 'public_event_detail', [event.pk], event.updated_at
-    for member in CustomUser.objects.filter(is_active=True, role__in=('moderateur', 'membre')):
+    for member in CustomUser.shown_on_site():
         yield member, 'public_member_detail', [member.pk], member.updated_at
     for gallery in Gallery.objects.annotate(photo_total=Count('photos')).filter(photo_total__gt=0):
         yield gallery, 'detail_galerie', [gallery.slug], gallery.updated_at

@@ -91,7 +91,7 @@ class MemberCardsLayoutTests(TestCase):
         bio = '<div><p>' + ' '.join(f'mot{i}' for i in range(60)) + '</p><span><em>fin</em></span></div>'
         for i in range(n):
             U.objects.create_user(username=f'm{i}', email=f'm{i}@t.org', password='x', nom=f'Nom{i}', prenom='P',
-                                  role='membre', bio=bio)
+                                  role='membre', bio=bio, is_public=True)
 
     def test_every_member_gets_its_own_column(self):
         self.make_members(7)
