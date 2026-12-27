@@ -3,7 +3,7 @@
 Site du groupe de recherche Zabantu (Économie, Conflit, État) : site public (publications, séminaires Gɛlɛkan, événements,
 galeries, équipe, adhésion, contact, info-lettre) et espace de gestion (backoffice) pour l'équipe.
 
-Django 4.2 · PostgreSQL · Bootstrap (CDN). Les versions sont celles de `requirements.txt` : elles sont figées par l'hébergement.
+Django 5.2 (LTS) · PostgreSQL 14 ou plus (13 toléré provisoirement, voir `DB_AUTORISER_POSTGRES_13`) · Python 3.10 ou plus · Bootstrap (CDN). Les versions sont celles de `requirements.txt`.
 
 ## Installer en local
 

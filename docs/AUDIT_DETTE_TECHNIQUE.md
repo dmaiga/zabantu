@@ -2,7 +2,7 @@
 
 Date : 1er novembre 2026 (points revérifiés dans le code)
 
-Seuls les points encore ouverts figurent ici. Les versions (Django, Python, paquets) sont hors sujet : l'hébergement ne permet pas de les changer.
+Seuls les points encore ouverts figurent ici. Django est en 5.2 (LTS).
 
 **Priorité** : P1 = d'abord, P2 = à planifier, P3 = confort.
 **Effort** : S = moins d'une demi-journée, M = 1 à 3 jours, L = plus de 3 jours. La **durée estimée** est un ordre de grandeur pour une personne, tests compris.
@@ -12,6 +12,7 @@ Seuls les points encore ouverts figurent ici. Les versions (Django, Python, paqu
 | # | Problème | Action | Priorité | Effort | Durée estimée |
 |---|----------|--------|----------|--------|---------------|
 | T1 | Pas d'intégration continue ni de linter | Ajouter une CI qui lance les tests sur SQLite et sur PostgreSQL, et un linter (`ruff`) | P2 | M | 1 jour |
+| V1 | La production tourne sur PostgreSQL 13, sans correctifs de sécurité et sous le minimum de Django 5.2 (contourné par `DB_AUTORISER_POSTGRES_13`) | Changer d'hébergeur ou obtenir PostgreSQL 14 ou plus, puis retirer la variable (voir [DEPLOIEMENT_PROD.md](DEPLOIEMENT_PROD.md), section 2 quater) | P2 | M | selon l'hébergeur |
 
 ## Confort
 

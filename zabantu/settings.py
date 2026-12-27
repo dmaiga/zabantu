@@ -141,6 +141,12 @@ DATABASES = {
     }
 }
 
+# Provisoire : l'hébergeur ne fournit que PostgreSQL 13, que Django 5.2 refuse par défaut (minimum 14).
+# Combinaison non testée par Django : à retirer du .env dès que la base est en PostgreSQL 14 ou plus.
+if env.bool('DB_AUTORISER_POSTGRES_13', default=False):
+    from django.db.backends.postgresql.features import DatabaseFeatures
+    DatabaseFeatures.minimum_database_version = (13,)
+
 #
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators

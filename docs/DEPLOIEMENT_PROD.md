@@ -80,6 +80,18 @@ Valider une adhésion n'affiche plus la personne sur le site : c'est un second c
 
 Aucune variable `.env` ni commande en plus de la mise à jour de routine (section 1).
 
+## 2 quater. Passage à Django 5.2
+
+Django 5.2 exige normalement PostgreSQL 14 ; LWS fournit PostgreSQL 13. La variable `DB_AUTORISER_POSTGRES_13` abaisse ce minimum à 13. C'est une solution **provisoire**, en attendant un autre hébergeur ou un PostgreSQL plus récent : Django ne teste pas cette combinaison, et PostgreSQL 13 ne reçoit plus de correctifs de sécurité.
+
+**Avant** `./deploy.sh`, sur le serveur :
+1. Ajouter dans le `.env` : `DB_AUTORISER_POSTGRES_13=True`. Sans cette ligne, `migrate` s'arrête avec « PostgreSQL 14 or later is required » et le site ne se connecte plus à la base. L'ajouter à l'avance est sans effet sur la version en place.
+2. Vérifier que le Python du virtualenv est en 3.10 ou plus (`deploy.sh` le contrôle aussi).
+
+Ne pas utiliser `SKIP_DEPS=1` pour cette mise à jour : les dépendances changent. Redémarrer ensuite l'application (section 1).
+
+**Retirer la variable** dès que la base est en PostgreSQL 14 ou plus.
+
 ## 3. Tâches planifiées (cPanel > Tâches Cron)
 
 Les trois tâches sont en place :

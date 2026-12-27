@@ -65,3 +65,19 @@ class ProductionRequiresFileRootsTests(SimpleTestCase):
         result = subprocess.run([sys.executable, '-c', 'import django; django.setup()'], capture_output=True, text=True,
                                 cwd=BASE, env=environ, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr[-300:])
+
+
+class PostgresMinimumVersionTests(SimpleTestCase):
+    """PostgreSQL 13 n'est accepté que sur demande explicite dans le .env."""
+
+    def minimum(self, value):
+        environ = {**os.environ, 'DJANGO_SETTINGS_MODULE': 'zabantu.settings_test', 'DB_AUTORISER_POSTGRES_13': value}
+        code = ("import django; django.setup(); from django.db.backends.postgresql.features import DatabaseFeatures as F; "
+                "print(F.minimum_database_version[0])")
+        out = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, cwd=BASE, env=environ, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr[-300:])
+        return int(out.stdout)
+
+    def test_only_the_variable_lowers_the_minimum(self):
+        self.assertEqual(self.minimum('True'), 13)
+        self.assertGreaterEqual(self.minimum('False'), 14)
