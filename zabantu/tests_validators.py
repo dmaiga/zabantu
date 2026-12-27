@@ -37,6 +37,11 @@ class ImageValidatorTests(TestCase):
         with self.assertRaises(ValidationError):
             validate_image(big)
 
+    def test_refuses_another_image_format_renamed(self):
+        for fmt in ('TIFF', 'BMP'):
+            with self.assertRaises(ValidationError):
+                validate_image(upload('photo.jpg', image_bytes(fmt)))
+
     def test_existing_stored_files_are_never_rechecked(self):
         photo = Photo(title='x', image='galleries/ancienne.bmp')           # fichier déjà enregistré
         validate_image(photo.image)                                        # ne lève rien et n'ouvre rien

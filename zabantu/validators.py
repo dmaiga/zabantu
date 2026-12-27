@@ -9,6 +9,8 @@ from django.core.exceptions import ValidationError
 from PIL import Image
 
 IMAGE_EXTENSIONS = ('jpg', 'jpeg', 'png', 'webp', 'gif')
+# Pillow n'essaie que ces lecteurs : un autre format renommé en .jpg (TIFF, PSD…) est refusé sans être décodé
+IMAGE_FORMATS = ('JPEG', 'PNG', 'WEBP', 'GIF')
 MAX_IMAGE_MB = 10
 MAX_PDF_MB = 25
 
@@ -38,7 +40,7 @@ def validate_image(upload):
     fileobj = getattr(upload, 'file', upload)
     try:
         fileobj.seek(0)
-        Image.open(fileobj).verify()
+        Image.open(fileobj, formats=IMAGE_FORMATS).verify()
     except Exception:
         raise ValidationError("Ce fichier n'est pas une image valide.", code='invalid_image')
     finally:
