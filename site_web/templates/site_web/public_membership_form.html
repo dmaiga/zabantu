@@ -108,7 +108,7 @@
             <div class="row g-3">
                 {% for f in form %}{% if f.name == 'full_name' or f.name == 'email' or f.name == 'phone' or f.name == 'city' or f.name == 'country' %}
                 <div class="col-md-6">
-                    <label for="{{ f.id_for_label }}" class="form-label">{{ f.label }}{% if f.field.required %} *{% endif %}</label>
+                    <label for="{{ f.id_for_label }}" class="form-label">{{ f.label }}{% if f.field.required or f.name == 'city' or f.name == 'country' %} *{% endif %}</label>
                     {{ f }}
                     {% for e in f.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
                 </div>

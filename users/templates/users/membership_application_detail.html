@@ -57,7 +57,7 @@
         <div><dl class="row mb-0">
             <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8"><a href="mailto:{{ application.email }}">{{ application.email }}</a></dd>
             <dt class="col-sm-4">Téléphone</dt><dd class="col-sm-8">{{ application.phone|default:"—" }}</dd>
-            <dt class="col-sm-4">Résidence</dt><dd class="col-sm-8">{{ application.city_country }}</dd>
+            <dt class="col-sm-4">Résidence</dt><dd class="col-sm-8">{{ application.residence|default:"—" }}</dd>
             <dt class="col-sm-4">A connu Zabantu par</dt><dd class="col-sm-8">{% for item in application.how_heard_display %}{{ item }}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</dd>
             <dt class="col-sm-4">Consentement</dt><dd class="col-sm-8 mb-0">{% if application.consent %}Donné{% else %}Non donné{% endif %}</dd>
         </dl></div>

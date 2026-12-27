@@ -184,6 +184,16 @@ class WizardAndProfileTests(TestCase):
         form = MembershipApplicationForm(human({**VALID, 'how_heard_choices': ['autre'], 'how_heard': 'Une affiche'}))
         self.assertTrue(form.is_valid(), form.errors)
 
+    def test_residence_is_required_and_recorded(self):
+        data = human({k: v for k, v in VALID.items() if k != 'city_country'})
+        form = MembershipApplicationForm(data)
+        self.assertEqual({'city', 'country'}, set(form.errors))
+        self.assertEqual(form.first_error_step(), 0)
+        form = MembershipApplicationForm({**data, 'city': 'Bamako', 'country': 'Mali'})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.save().city_country, 'Bamako, Mali')
+        self.assertEqual(MembershipApplication(city='Kayes', country='Mali').residence, 'Kayes, Mali')
+
     def test_first_error_step(self):
         form = MembershipApplicationForm(human({**VALID, 'contribution': ''}))
         self.assertFalse(form.is_valid())

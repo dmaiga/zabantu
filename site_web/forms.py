@@ -152,8 +152,9 @@ class MembershipApplicationForm(AntiSpamMixin, forms.ModelForm):
             self.add_error('country', _("Indiquez votre pays de résidence."))
         cleaned['city'], cleaned['country'] = city, country
         cleaned['city_country'] = f'{city}, {country}' if city and country else city or country
+        if 'autre' in (cleaned.get('how_heard_choices') or []) and not (cleaned.get('how_heard') or '').strip():
+            self.add_error('how_heard', _("Précisez votre réponse."))
         return cleaned
-        self.fields['how_heard'].required = False
 
     def first_error_step(self):
         """Index (0-based) de la première étape contenant une erreur, pour rouvrir le wizard dessus."""
@@ -179,12 +180,6 @@ class MembershipApplicationForm(AntiSpamMixin, forms.ModelForm):
         if photo and photo.size > MAX_PHOTO_MB * 1024 * 1024:
             raise forms.ValidationError(_("La photo ne doit pas dépasser %(n)s Mo.") % {'n': MAX_PHOTO_MB})
         return photo
-
-    def clean(self):
-        cleaned = super().clean()
-        if 'autre' in (cleaned.get('how_heard_choices') or []) and not (cleaned.get('how_heard') or '').strip():
-            self.add_error('how_heard', _("Précisez votre réponse."))
-        return cleaned
 
 
 class NewsletterSubscribeForm(AntiSpamMixin, forms.Form):

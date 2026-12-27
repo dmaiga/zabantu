@@ -295,6 +295,11 @@ class MembershipApplication(models.Model):
     def __str__(self):
         return f"{self.full_name} ({self.get_status_display()})"
 
+    @property
+    def residence(self):
+        """Ville et pays ; `city_country` est vide sur les demandes reçues pendant que le formulaire ne le remplissait pas."""
+        return self.city_country or ', '.join(filter(None, (self.city, self.country)))
+
     def _split_name(self):
         """« Nom et prénom(s) » : premier mot = nom, le reste = prénom(s)."""
         parts = self.full_name.split()
