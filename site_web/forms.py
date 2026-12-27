@@ -19,7 +19,6 @@ class NewsletterForm(forms.ModelForm):
 from django import forms
 from .models import ContactMessage, MembershipApplication
 from django import forms
-from .models import ContactMessage
 from .antispam import AntiSpamMixin
 
 class ContactForm(AntiSpamMixin, forms.ModelForm):

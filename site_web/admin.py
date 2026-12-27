@@ -1,9 +1,7 @@
 # admin.py
 from django.contrib import admin
 from django.utils.html import format_html
-from django.urls import reverse, path
-from django.utils import timezone
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import get_object_or_404
 from django.contrib import messages
 from django.http import HttpResponseRedirect
 from .models import BlockedSender, ContactMessage, MessageResponse, MembershipApplication, NewsletterSubscriber

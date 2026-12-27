@@ -1,25 +1,18 @@
 import os
 from django.core.files.base import ContentFile
-from zabantu.validators import validate_image, validate_pdf
+from zabantu.validators import validate_image
 from django.utils.html import escape
 from django.utils.html import linebreaks
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from ckeditor.fields import RichTextField
 import uuid
 from django.utils import timezone
-from django.db import models
-from django.utils import timezone
 from django.conf import settings
-from django.utils.translation import gettext_lazy as _
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.auth import get_user_model
 User = get_user_model()
-from zabantu import settings
 from django.core.validators import RegexValidator
-from django.utils.translation import gettext_lazy as _
-from django.template.loader import render_to_string
 
 class NewsletterSubscriber(models.Model):
     email = models.EmailField(_('email'), unique=True)
@@ -75,11 +68,6 @@ class NewsletterCampaign(models.Model):
         """Envoie la campagne aux destinataires encore abonnés ; renvoie (envoyés, échecs)."""
         from .mailing import send_campaign
         return send_campaign(self)
-
-    class Meta:
-        verbose_name = _("campagne d'info-lettre")
-        verbose_name_plural = _("campagnes d'info-lettre")
-        ordering = ['-created_at']
 
 
 class NewsletterLog(models.Model):

@@ -1,7 +1,5 @@
 from django.urls import path, re_path
 from . import views
-from django.urls import path
-from django.contrib.auth import views as auth_views
 from .views import ProfileView, ProfileEditView, CustomPasswordChangeView
 from .views import (
     newsletter_campaign_list, newsletter_campaign_create, 

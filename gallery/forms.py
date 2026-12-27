@@ -13,7 +13,6 @@ class GalleryForm(SectionedFormMixin, forms.ModelForm):
 
   
 
-import os
 
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True

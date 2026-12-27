@@ -119,6 +119,7 @@ class DetailPagesTests(TestCase):
 
 class ProductionParityTests(TestCase):
     """Le dépôt reprend l'état de la production : migrations 0008-0010, champs « ouvrage », liste de types."""
+    OUR_APPS = ('users', 'articles', 'site_web', 'events', 'gallery', 'intervenants', 'courses')
 
     def test_migration_history_matches_production_and_has_a_single_head(self):
         from django.db.migrations.loader import MigrationLoader
@@ -142,7 +143,8 @@ class ProductionParityTests(TestCase):
     def test_models_have_no_pending_migration(self):
         from io import StringIO
         from django.core.management import call_command
-        call_command('makemigrations', check=True, dry_run=True, stdout=StringIO())
+        # Nos apps seulement : django_summernote réclame sinon une migration qui ne nous appartient pas
+        call_command('makemigrations', *self.OUR_APPS, check=True, dry_run=True, stdout=StringIO())
 
     def test_book_fields_exist_and_zabantu_analyse_left_the_model_choices(self):
         fields = {f.name for f in Article._meta.get_fields()}

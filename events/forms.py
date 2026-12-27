@@ -3,7 +3,6 @@ from django_summernote.widgets import SummernoteWidget
 from users.formsupport import SectionedFormMixin
 from django.utils import timezone
 from .models import Event,EventIntervenant
-from intervenants.models import Intervenant
 
 class EventForm(SectionedFormMixin, forms.ModelForm):
     sections = (

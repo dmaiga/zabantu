@@ -336,10 +336,6 @@ class Guelekan(TranslatableMixin, models.Model):
     def is_published(self):
         """Alias pour la compatibilité"""
         return self.is_visible()
-    
-    def get_intervenants_list(self):
-        """Retourne la liste des intervenants sous forme de noms complets"""
-        return [i.full_name() for i in self.intervenants.all()]
 
     def get_preview_text(self):
         return self.content or self.subtitle or ""

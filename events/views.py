@@ -5,17 +5,11 @@ from django.views.decorators.http import require_POST
 from users.permissions import moderator_required
 from django.contrib import messages
 from django.urls import reverse
-from django.http import JsonResponse
-from django.db.models import Q
 from .models import Event,EventIntervenant
 from .forms import EventForm,EventIntervenantForm
 from .filters import EventFilterForm
 from users.listing import paginate
  
-from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
-from django.template.loader import render_to_string
-from django.utils.html import strip_tags
 
 
 # Créer un événement (toujours en mode brouillon)

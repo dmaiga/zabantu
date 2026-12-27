@@ -7,19 +7,13 @@ from django.urls import reverse
 from django.utils.text import slugify
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
-from django.db.models import Value, CharField
 from .models import Article,Guelekan
 from .forms import ArticleForm,GuelekanForm, OuvrageForm
 from .filters import ArticleFilterForm, GuelekanFilterForm
 from users.listing import paginate
 from .media_library import list_media_files  
-from django.conf import settings
-from django.template.loader import render_to_string
 
-from django.core.mail import EmailMultiAlternatives
-from django.utils.html import strip_tags
-from django.db.models import Count, Q
-from datetime import datetime
+from django.db.models import Count
 
 
 # Générateur de slug unique
@@ -38,7 +32,7 @@ def media_library(request):
     media_files = list_media_files()
     return render(request, 'articles/media_library.html', {'media_files': media_files})
 # 📝 Créer un article
-from .forms import ArticleForm, AcademicForm, IndependentForm, WorkingPaperForm
+from .forms import AcademicForm, IndependentForm, WorkingPaperForm
 
 FORM_MAPPING = {
     'zabantu': ArticleForm,
@@ -217,15 +211,6 @@ def unpublish_article(request, slug):
 #                              Guelekan    
 #________________________________________________________
 #
-
-def generate_guelekan_slug(title):
-    base_slug = slugify(title)
-    slug = base_slug
-    i = 1
-    while Gɛlɛkan.objects.filter(slug=slug).exists():
-        slug = f"{base_slug}-{i}"
-        i += 1
-    return slug
 
 @login_required
 def guelekan_list(request):

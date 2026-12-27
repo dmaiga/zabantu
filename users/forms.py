@@ -1,36 +1,15 @@
 from django import forms
 from .formsupport import SectionedFormMixin
-from django.contrib.auth.forms import UserCreationForm
 from .models import CustomUser
-from django import forms
-from django.contrib.auth.forms import UserCreationForm
-from .models import CustomUser
-from django import forms
-from django.contrib.auth.forms import UserCreationForm
-from .models import CustomUser
-from django_summernote.widgets import SummernoteWidget, SummernoteInplaceWidget
+from django_summernote.widgets import SummernoteWidget
 
-from django import forms
 from django.contrib.auth.forms import PasswordChangeForm
-from django.core.validators import RegexValidator
-from .models import CustomUser
 
-from django import forms
 from django.contrib.auth.forms import UserChangeForm
-from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
-from django.core.validators import RegexValidator
 
-from django import forms
 from site_web.models import NewsletterCampaign, NewsletterSubscriber, NewsletterRecipient
-from django.utils import timezone
-from django.db import models
 
-# users/forms.py
-from django import forms
-from site_web.models import NewsletterCampaign, NewsletterSubscriber
-
-CustomUser = get_user_model()
 
 
 class CustomUserCreationForm(forms.ModelForm):

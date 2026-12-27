@@ -1,9 +1,8 @@
 # articles/forms.py
 from django import forms
-from django_summernote.widgets import SummernoteWidget, SummernoteInplaceWidget
+from django_summernote.widgets import SummernoteWidget
 from users.formsupport import SectionedFormMixin
 from .models import Article
-from users.models import CustomUser
 from users.models import CustomUser
 from intervenants.models import Intervenant
 from .models import Guelekan

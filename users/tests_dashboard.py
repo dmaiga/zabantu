@@ -107,8 +107,8 @@ class ActivityTests(TestCase):
         self.moderator = make_user('moderateur')
 
     def test_feed_mixes_sources_newest_first(self):
-        old = Article.objects.create(title='Ancienne', content='x', status='published',
-                                     publish_at=timezone.now() - timedelta(days=5))
+        Article.objects.create(title='Ancienne', content='x', status='published',
+                               publish_at=timezone.now() - timedelta(days=5))
         application('Awa Diallo')
         ContactMessage.objects.create(name='Doe', last_name='Jane', email='j@t.org', subject='Question', message='m')
         feed = dashboard_data.recent_activity(self.moderator)
@@ -173,13 +173,13 @@ class PresentationTests(TestCase):
 
     def test_announcements_that_reached_nobody_stay_out_of_the_feed(self):
         user = make_user('moderateur')
-        article = Article.objects.create(title='Sans abonnés', content='x', status='published')
+        Article.objects.create(title='Sans abonnés', content='x', status='published')
         from site_web import mailing
         mailing.send_pending()  # aucun abonné : l'annonce est notée mais n'a touché personne
         texts = [e['text'] for e in dashboard_data.recent_activity(user)]
         self.assertFalse(any('Annonce envoyée' in t for t in texts))
         NewsletterSubscriber.objects.create(email='lecteur@t.org')
-        other = Article.objects.create(title='Avec abonné', content='x', status='published')
+        Article.objects.create(title='Avec abonné', content='x', status='published')
         mailing.send_pending()
         texts = [e['text'] for e in dashboard_data.recent_activity(user)]
         self.assertTrue(any('Annonce envoyée à 1 abonné' in t for t in texts))

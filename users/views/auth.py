@@ -1,15 +1,12 @@
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
-from django.db.models import Q
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import DetailView, UpdateView
 from ..forms import CustomPasswordChangeForm, ProfileEditForm
-from site_web import antispam
 from ..models import CustomUser
 
 
@@ -51,7 +48,6 @@ class CustomPasswordChangeView(LoginRequiredMixin, PasswordChangeView):
 
 @login_required
 def logout_view(request):
-    from django.contrib.auth import logout
     logout(request)
     messages.success(request, "Vous avez été déconnecté avec succès.")
     return redirect('home')

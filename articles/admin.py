@@ -1,7 +1,6 @@
 
 from django.contrib import admin
 from .models import Article,Guelekan
-from django.contrib import admin
 
 @admin.register(Article)
 class ArticleAdmin(admin.ModelAdmin):

@@ -1,7 +1,7 @@
 import re
 # gallery/models.py
 from django.db import models
-from zabantu.validators import validate_image, validate_pdf
+from zabantu.validators import validate_image
 from django.contrib.auth import get_user_model
 from django.utils.text import slugify
 import uuid

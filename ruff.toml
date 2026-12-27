@@ -1,0 +1,5 @@
+# Lint : erreurs réelles seulement (syntaxe, noms indéfinis, imports et variables inutiles, redéfinitions).
+extend-exclude = ["migrations", "data", "media", "private_media", "staticfiles", "var"]
+
+[lint]
+select = ["E9", "F"]

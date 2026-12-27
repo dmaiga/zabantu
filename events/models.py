@@ -1,7 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from zabantu.validators import validate_image, validate_pdf
-from django.conf import settings
+from zabantu.validators import validate_image
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from zabantu.i18n import TranslatableMixin

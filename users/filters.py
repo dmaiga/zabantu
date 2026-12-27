@@ -1,7 +1,6 @@
 from django import forms
 from django.db.models import Q
 
-from .models import CustomUser
 
 
 class MemberFilterForm(forms.Form):

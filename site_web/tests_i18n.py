@@ -14,7 +14,7 @@ from django.utils import timezone, translation
 from articles.models import Article, Guelekan
 from events.models import Event
 from users.testing import make_user
-from zabantu.i18n import is_blank, translated
+from zabantu.i18n import is_blank
 
 from . import mailing
 from .models import ContactMessage, MembershipApplication, NewsletterSubscriber

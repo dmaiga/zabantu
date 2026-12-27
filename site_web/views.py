@@ -14,21 +14,15 @@ from django.utils import timezone
 from django.db.models import Count, Q, F, OuterRef, Subquery
 from django.http import Http404
 from users.models import CustomUser
-from django.shortcuts import get_object_or_404
 from django.core.paginator import Paginator
 
 from django.contrib.auth import get_user_model
-from django.conf import settings
-from django.core.cache import cache
 from django.utils.translation import gettext as _, gettext_lazy
 from zabantu.i18n import page_translation_context
 
 
 
 #09_08
-from django.shortcuts import get_object_or_404, render
-from django.contrib.auth import get_user_model
-from django.core.paginator import Paginator
 
 # Les contenus publiés se trient par date de publication (la plus récente d'abord), comme la date affichée
 PUBLICATION_ORDER = (F('publish_at').desc(nulls_last=True), '-created_at')
@@ -60,13 +54,10 @@ def public_member_detail(request, pk):
 #06_08_2025
 # views.py
 
-from django.shortcuts import render, get_object_or_404
-from users.models import CustomUser
-from articles.models import Article
 
 # site_web/views.py
 
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect
 from django.contrib import messages
 from .forms import ContactForm, MembershipApplicationForm, NewsletterSubscribeForm
 from . import antispam
@@ -241,7 +232,6 @@ def detail_photo(request, pk):
 #------------------------------------------------------------------------------
 #05_08_2025
 
-from django.contrib.auth import get_user_model
 from users.models import Partenaire
 User = get_user_model()
 
@@ -393,9 +383,7 @@ def public_article_detail(request, slug):
     return render(request, 'site_web/public_article_detail.html', context)
 
 
-from django.shortcuts import render, get_object_or_404
-from django.utils import timezone
-from events.models import Event, EventIntervenant
+from events.models import EventIntervenant
 def _event_when(event):
     """Date de l'événement lisible : « 12 mai 2026 · 09:00 – 17:00 »."""
     start = timezone.localtime(event.date)
@@ -580,17 +568,12 @@ class HomeView(TemplateView):
         return context
 
 
-from django.shortcuts import render, get_object_or_404
-from django.utils import timezone
-from django.core.paginator import Paginator
-from articles.models import Guelekan
 
 def public_guelekan_list(request):
     """Gɛlɛkan est désormais un filtre de la page Publications."""
     return redirect(f"{reverse('public_article_list')}?type=guelekan")
 
 
-from django.db.models import Count
 
 def public_guelekan_detail(request, slug):
     guelekan = get_object_or_404(
@@ -613,10 +596,7 @@ def public_guelekan_detail(request, slug):
     
     return render(request, 'site_web/public_guelekan_detail.html', context)
 
-from django.shortcuts import render, get_object_or_404, redirect
-from django.http import HttpResponse
 from .models import NewsletterSubscriber
-from django.contrib import messages
 
 def newsletter_unsubscribe(request, token):
     """Désabonnement de l'info-lettre, via le jeton propre à chaque abonné"""

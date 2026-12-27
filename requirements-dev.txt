@@ -1,0 +1,4 @@
+-r requirements.txt
+# Outils du poste de développement (inutiles en production)
+ruff==0.17.7
+pip-audit==2.10.1

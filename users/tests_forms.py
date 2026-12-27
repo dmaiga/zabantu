@@ -248,7 +248,7 @@ class RemainingScreensTests(TestCase):
 
     def test_gallery_form_and_permissions(self):
         from gallery.models import Gallery
-        r = self.client.post(reverse('gallery_create'), {'title': 'Ma galerie', 'description': 'd'})
+        self.client.post(reverse('gallery_create'), {'title': 'Ma galerie', 'description': 'd'})
         gallery = Gallery.objects.get(title='Ma galerie')
         self.assertEqual(self.client.get(reverse('gallery_update', args=[gallery.slug])).status_code, 200)
         self.client.force_login(make_user('membre'))

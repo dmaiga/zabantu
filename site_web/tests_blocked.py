@@ -65,7 +65,7 @@ class BlockSenderTests(TestCase):
         self.block()
         self.client.post(reverse('contact_message_unblock', args=[self.message.pk]))
         self.assertFalse(BlockedSender.objects.exists())
-        r = self.client.post(reverse('newsletter_subscribe'), human({'email': 'spammeur@example.org'}))
+        self.client.post(reverse('newsletter_subscribe'), human({'email': 'spammeur@example.org'}))
         self.assertEqual(NewsletterSubscriber.objects.count(), 1)
 
     def test_only_post_and_only_moderators(self):
@@ -167,7 +167,6 @@ class SubscriberBulkTests(TestCase):
         self.assertEqual(self.active_ids(), {self.subs[0].pk, self.subs[2].pk})
 
     def test_deactivated_subscribers_receive_nothing(self):
-        from . import mailing
         self.post('deactivate', self.subs[:2])
         active = NewsletterSubscriber.objects.filter(is_active=True)
         self.assertEqual([s.pk for s in active], [self.subs[2].pk])
