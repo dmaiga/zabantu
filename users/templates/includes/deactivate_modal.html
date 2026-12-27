@@ -1,0 +1,32 @@
+{# Fenêtre « Désactiver », commune à la liste et à la fiche : le bouton du menu (member_menu.html) la remplit #}
+<div class="modal fade" id="deactivate" tabindex="-1" aria-labelledby="deactivate-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="post" class="modal-content" data-single-submit>{% csrf_token %}
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="deactivate-title">Désactiver <span data-name></span></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p>La personne n'apparaît plus parmi les membres ni sur le site. Rien n'est supprimé : vous pourrez la réactiver depuis « Refusés et désactivés ».</p>
+                <div data-reason>
+                    <label for="deactivate-comment" class="form-label">Motif <span class="text-danger">(obligatoire)</span></label>
+                    <textarea id="deactivate-comment" name="comment" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" class="btn btn-danger">Désactiver</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+document.getElementById('deactivate').addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget, needsReason = button.dataset.reason === '1', field = this.querySelector('textarea');
+    this.querySelector('form').action = button.dataset.url;
+    this.querySelector('[data-name]').textContent = button.dataset.name;
+    this.querySelector('[data-reason]').hidden = !needsReason;
+    field.required = needsReason;
+    field.value = '';
+});
+</script>

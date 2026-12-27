@@ -1,0 +1,6 @@
+{# Onglets de la page Membres. Paramètre : tabs (users/membership.py) #}
+<ul class="nav nav-tabs flex-nowrap text-nowrap overflow-x-auto overflow-y-hidden mb-3">
+    {% for tab in tabs %}
+    <li class="nav-item"><a class="nav-link {% if tab.active %}active fw-semibold{% endif %}"{% if tab.active %} aria-current="page"{% endif %} href="{{ tab.url }}">{{ tab.label }} <span class="badge {% if tab.alert and tab.count %}bg-danger{% else %}bg-light text-dark border{% endif %}">{{ tab.count }}</span></a></li>
+    {% endfor %}
+</ul>

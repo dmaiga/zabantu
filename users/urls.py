@@ -30,8 +30,8 @@ urlpatterns = [
 #08_08
 #17_08
     path('update/<int:pk>/', views.update_user_view, name='update_user'),
-    path('delete/<int:id>/', views.user_delete, name='user_delete'),
     re_path(r'^(?P<pk>[0-9]+)/site/(?P<action>afficher|masquer)/$', views.member_visibility, name='member_visibility'),
+    re_path(r'^(?P<pk>[0-9]+)/groupe/(?P<action>desactiver|reactiver)/$', views.member_group, name='member_group'),
     path('newsletter/', views.newsletter_list, name='newsletter_list'),
     path('contact-messages/', views.contact_message_list, name='contact_message_list'),
     path('contact-messages-sent/', views.sent_messages_list, name='sent_messages_list'),

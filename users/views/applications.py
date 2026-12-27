@@ -1,46 +1,40 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
-from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from site_web import mailing
 from site_web.models import MembershipApplication
+from ..listing import paginate
+from ..membership import closed_entries, membership_tabs, pending_applications
 from ..permissions import moderator_required
 
 
 @moderator_required
 def membership_application_list(request):
-    Status = MembershipApplication.Status
-    applications = MembershipApplication.objects.all()
-
-    status_filter = request.GET.get('status', '')
-    if status_filter in Status.values:
-        applications = applications.filter(status=status_filter)
-
+    """Onglets « À examiner » (par défaut) et « Refusés et désactivés » (?status=closed) de la page Membres."""
     query = request.GET.get('q', '').strip()
-    if query:
-        applications = applications.filter(
-            Q(full_name__icontains=query) | Q(email__icontains=query) | Q(institution__icontains=query)
-        )
-
-    page_obj = Paginator(applications, 20).get_page(request.GET.get('page'))
-    counts = {s: MembershipApplication.objects.filter(status=s).count() for s in Status.values}
+    closed = request.GET.get('status') == 'closed'
+    entries = closed_entries(query) if closed else pending_applications(query)
+    page_obj, querystring = paginate(request, entries)
     return render(request, 'users/membership_application_list.html', {
-        'applications': page_obj,
-        'status_filter': status_filter,
+        'page_obj': page_obj,
+        'querystring': querystring,
         'query': query,
-        'counts': counts,
-        'total_count': sum(counts.values()),
+        'closed': closed,
+        'tabs': membership_tabs('closed' if closed else 'pending'),
     })
 
 
 @moderator_required
 def membership_application_detail(request, pk):
     application = get_object_or_404(
-        MembershipApplication.objects.prefetch_related('decisions__decided_by'), pk=pk,
+        MembershipApplication.objects.select_related('member', 'reviewed_by', 'revoked_by')
+        .prefetch_related('decisions__decided_by'), pk=pk,
     )
-    return render(request, 'users/membership_application_detail.html', {'application': application})
+    fields = ('scholar_link', 'social_linkedin', 'personal_website', 'social_facebook', 'social_twitter', 'social_instagram')
+    links = [(application._meta.get_field(name).verbose_name, getattr(application, name))
+             for name in fields if getattr(application, name)]
+    return render(request, 'users/membership_application_detail.html', {'application': application, 'links': links})
 
 
 @require_POST

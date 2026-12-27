@@ -1,0 +1,20 @@
+{# Fenêtre de confirmation d'une action ; commentaire obligatoire si « label » est donné. Paramètres : id, url, title, help, label, button, btn_class #}
+<div class="modal fade" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="post" action="{{ url }}" class="modal-content" data-single-submit>{% csrf_token %}
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="{{ id }}-title">{{ title }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p>{{ help }}</p>
+                {% if label %}<label for="{{ id }}-comment" class="form-label">{{ label }} <span class="text-danger">(obligatoire)</span></label>
+                <textarea id="{{ id }}-comment" name="comment" class="form-control" rows="3" required></textarea>{% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" class="btn {{ btn_class }}">{{ button }}</button>
+            </div>
+        </form>
+    </div>
+</div>

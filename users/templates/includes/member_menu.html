@@ -1,0 +1,24 @@
+{# Menu d'actions d'un membre. Paramètres : member, application, back (« ?… » de retour), sheet (vrai sur la fiche) #}
+<ul class="dropdown-menu dropdown-menu-end shadow ma-menu">
+    {% if member.role in member.LISTED_ROLES and member.is_active %}
+    {% if member.is_shown_on_site %}
+    <li><form method="post" action="{% url 'member_visibility' member.pk 'masquer' %}{{ back }}" data-single-submit>{% csrf_token %}<button type="submit" class="dropdown-item py-2"><i class="fas fa-eye-slash fa-fw me-2" aria-hidden="true"></i>Masquer du site</button></form></li>
+    <li><a class="dropdown-item py-2" href="{% url 'public_member_detail' member.pk %}"><i class="fas fa-globe fa-fw me-2" aria-hidden="true"></i>Page publique</a></li>
+    {% else %}
+    <li><form method="post" action="{% url 'member_visibility' member.pk 'afficher' %}{{ back }}" data-single-submit>{% csrf_token %}<button type="submit" class="dropdown-item py-2"><i class="fas fa-globe fa-fw me-2" aria-hidden="true"></i>Afficher sur le site</button></form></li>
+    {% endif %}
+    {% elif member.role == 'membre' %}
+    {% if application and application.status != 'approved' %}
+    <li><a class="dropdown-item py-2" href="{% url 'membership_application_detail' application.pk %}"><i class="fas fa-rotate-left fa-fw me-2" aria-hidden="true"></i>Revenir sur la décision</a></li>
+    {% else %}
+    <li><form method="post" action="{% url 'member_group' member.pk 'reactiver' %}{{ back }}" data-single-submit>{% csrf_token %}<button type="submit" class="dropdown-item py-2"><i class="fas fa-rotate-left fa-fw me-2" aria-hidden="true"></i>Réactiver</button></form></li>
+    {% endif %}
+    {% endif %}
+    <li><a class="dropdown-item py-2" href="{% url 'update_user' member.pk %}"><i class="fas fa-pen fa-fw me-2" aria-hidden="true"></i>Modifier</a></li>
+    <li><a class="dropdown-item py-2" href="mailto:{{ member.email }}"><i class="fas fa-envelope fa-fw me-2" aria-hidden="true"></i>Écrire</a></li>
+    {% if application %}<li><a class="dropdown-item py-2" href="{% url 'membership_application_detail' application.pk %}"><i class="fas fa-file-lines fa-fw me-2" aria-hidden="true"></i>Demande d'adhésion</a></li>{% endif %}
+    {% if member.role == 'membre' and member.is_active %}
+    <li><hr class="dropdown-divider"></li>
+    <li><button type="button" class="dropdown-item py-2 text-danger" data-bs-toggle="modal" data-bs-target="#deactivate" data-url="{% url 'member_group' member.pk 'desactiver' %}{{ back }}" data-name="{{ member.get_full_name }}" data-reason="{% if application.status == 'approved' %}1{% endif %}"><i class="fas fa-user-slash fa-fw me-2" aria-hidden="true"></i>Désactiver</button></li>
+    {% endif %}
+</ul>

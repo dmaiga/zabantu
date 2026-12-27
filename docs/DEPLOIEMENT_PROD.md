@@ -70,12 +70,13 @@ Le cron `publish_scheduled` (3.1) envoie aussi les annonces d'ouverture des form
 
 ## 2 ter. Affichage des membres sur le site
 
-Valider une adhésion n'affiche plus la personne sur le site : c'est un second choix du modérateur (« Valider et afficher sur le site », ou plus tard le bouton « Afficher » de la liste des membres).
+Valider une adhésion n'affiche plus la personne sur le site : c'est un second choix du modérateur (« Valider et afficher sur le site », ou plus tard « Afficher sur le site » dans le menu d'actions du membre).
 
 | Changement | À savoir |
 |------------|----------|
 | Migration `users.0007` | Ajoute la colonne `is_public`. Les membres et modérateurs **actifs** au moment du déploiement restent affichés ; tous les suivants sont masqués par défaut. |
 | Après le déploiement | Les modérateurs masquent dans **Membres** les profils qu'ils ne souhaitent pas montrer. |
+| Page **Membres** du backoffice | Remplace « Membres » et « Adhésions » : onglets Membres, À examiner, Refusés et désactivés. Le filtre « Origine » distingue les membres ajoutés par l'équipe de ceux arrivés par une demande sur le site. **Désactiver** remplace la suppression : rien n'est effacé, la personne peut être réactivée. Une suppression définitive (demande d'effacement des données) reste possible dans l'administration Django, `/admin/`. Les anciennes adresses fonctionnent toujours. |
 | Membre masqué | Absent de l'accueil, de « À propos », de la liste des membres et du sitemap ; sa page répond 404. Son nom reste sur ses publications, sans lien ni photo. Son compte et ses formations ne changent pas. |
 
 Aucune variable `.env` ni commande en plus de la mise à jour de routine (section 1).

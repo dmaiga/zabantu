@@ -3,114 +3,130 @@
 {% block title %}{{ application.full_name }} | Adhésion{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h4 class="mb-0"><i class="fas fa-user-check me-2"></i>{{ application.full_name }}</h4>
-        {% if application.status == 'pending' %}<span class="badge bg-warning text-dark fs-6">En attente</span>
-        {% elif application.status == 'approved' %}<span class="badge bg-success fs-6">Validée</span>
-        {% elif application.status == 'rejected' %}<span class="badge bg-secondary fs-6">Refusée</span>
-        {% else %}<span class="badge bg-danger fs-6">Révoquée</span>{% endif %}
-    </div>
-    <div class="card-body">
-        <div class="row g-4">
-            <div class="col-lg-8">
-                <h6 class="text-muted text-uppercase">Informations personnelles</h6>
-                <dl class="row">
-                    <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8"><a href="mailto:{{ application.email }}">{{ application.email }}</a></dd>
-                    <dt class="col-sm-4">Téléphone</dt><dd class="col-sm-8">{{ application.phone|default:"—" }}</dd>
-                    <dt class="col-sm-4">Résidence</dt><dd class="col-sm-8">{{ application.city_country }}</dd>
-                </dl>
-                <h6 class="text-muted text-uppercase">Profil</h6>
-                <dl class="row">
-                    <dt class="col-sm-4">Statut</dt><dd class="col-sm-8">{{ application.get_academic_status_display }}</dd>
-                    <dt class="col-sm-4">Institution</dt><dd class="col-sm-8">{{ application.institution }}</dd>
-                    <dt class="col-sm-4">Centres de recherche</dt><dd class="col-sm-8">{{ application.research_interests|linebreaksbr }}</dd>
-                </dl>
-                <h6 class="text-muted text-uppercase">Profil public (visible sur le site seulement si vous l'affichez)</h6>
-                <div class="d-flex gap-3 mb-3">
-                    {% if application.profile_picture %}<img src="{{ application.profile_picture.url }}" alt="Photo" style="width:96px;height:96px;object-fit:cover;border-radius:50%;">{% endif %}
-                    <dl class="row flex-grow-1 mb-0">
-                        <dt class="col-sm-4">Biographie</dt><dd class="col-sm-8">{{ application.bio|linebreaksbr|default:"—" }}</dd>
-                        <dt class="col-sm-4">LinkedIn</dt><dd class="col-sm-8">{% if application.social_linkedin %}<a href="{{ application.social_linkedin }}" target="_blank" rel="noopener noreferrer">{{ application.social_linkedin }}</a>{% else %}—{% endif %}</dd>
-                        <dt class="col-sm-4">Facebook</dt><dd class="col-sm-8">{% if application.social_facebook %}<a href="{{ application.social_facebook }}" target="_blank" rel="noopener noreferrer">{{ application.social_facebook }}</a>{% else %}—{% endif %}</dd>
-                        <dt class="col-sm-4">Twitter / X</dt><dd class="col-sm-8">{% if application.social_twitter %}<a href="{{ application.social_twitter }}" target="_blank" rel="noopener noreferrer">{{ application.social_twitter }}</a>{% else %}—{% endif %}</dd>
-                        <dt class="col-sm-4">Instagram</dt><dd class="col-sm-8">{% if application.social_instagram %}<a href="{{ application.social_instagram }}" target="_blank" rel="noopener noreferrer">{{ application.social_instagram }}</a>{% else %}—{% endif %}</dd>
-                        <dt class="col-sm-4">Google Scholar</dt><dd class="col-sm-8">{% if application.scholar_link %}<a href="{{ application.scholar_link }}" target="_blank" rel="noopener noreferrer">{{ application.scholar_link }}</a>{% else %}—{% endif %}</dd>
-                        <dt class="col-sm-4">Site personnel</dt><dd class="col-sm-8">{% if application.personal_website %}<a href="{{ application.personal_website }}" target="_blank" rel="noopener noreferrer">{{ application.personal_website }}</a>{% else %}—{% endif %}</dd>
-                    </dl>
-                </div>
-                <h6 class="text-muted text-uppercase">Adhésion</h6>
-                <dl class="row">
-                    <dt class="col-sm-4">Connaissance de Zabantu</dt><dd class="col-sm-8">{% for item in application.how_heard_display %}{{ item }}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</dd>
-                    <dt class="col-sm-4">Contribution</dt><dd class="col-sm-8">{{ application.contribution|linebreaksbr }}</dd>
-                    <dt class="col-sm-4">Apport pour la carrière</dt><dd class="col-sm-8">{{ application.career_benefit|linebreaksbr }}</dd>
-                    <dt class="col-sm-4">Consentement</dt><dd class="col-sm-8">{% if application.consent %}Donné{% else %}Non donné{% endif %}</dd>
-                </dl>
-            </div>
+{% include 'includes/person_sheet_assets.html' %}
+{% with status=application.status %}
+<div class="ma-page mx-auto">
+    <a href="{% if status == 'approved' %}{% url 'user_list' %}{% else %}{% url 'membership_application_list' %}{% if status != 'pending' %}?status=closed{% endif %}{% endif %}" class="small text-decoration-none"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i> Membres{% if status == 'pending' %} : à examiner{% elif status != 'approved' %} : refusés et désactivés{% endif %}</a>
 
-            <div class="col-lg-4">
-                <div class="border rounded p-3 mb-3">
-                    <h6 class="text-muted text-uppercase">Suivi</h6>
-                    <p class="mb-1"><small>Reçue le {{ application.created_at|date:"d/m/Y H:i" }}</small></p>
-                    {% if application.reviewed_at %}<p class="mb-1"><small>Traitée le {{ application.reviewed_at|date:"d/m/Y H:i" }}{% if application.reviewed_by %} par {{ application.reviewed_by.get_full_name|default:application.reviewed_by.username }}{% endif %}</small></p>{% endif %}
-                    {% if application.status == 'approved' and application.member %}<p class="mb-1"><small>Site public : {% if application.member.is_shown_on_site %}<span class="badge bg-success">Affiché</span>{% elif not application.member.is_active %}<span class="badge bg-secondary">Compte inactif</span>{% else %}<span class="badge bg-secondary">Masqué</span>{% endif %} <a href="{% url 'user_detail' application.member.pk %}">Fiche du membre</a></small></p>{% endif %}
-                    {% if application.revoked_at %}
-                        <p class="mb-1"><small>Révoquée le {{ application.revoked_at|date:"d/m/Y H:i" }}{% if application.revoked_by %} par {{ application.revoked_by.get_full_name|default:application.revoked_by.username }}{% endif %}</small></p>
-                        {% if application.revocation_reason %}<p class="mb-0"><small>Motif : {{ application.revocation_reason }}</small></p>{% endif %}
-                    {% endif %}
-                </div>
-
-                <div class="border rounded p-3 mb-3">
-                    <h6 class="text-muted text-uppercase mb-3">Historique des décisions</h6>
-                    {% for decision in application.decisions.all %}
-                    <div class="{% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
-                        <div class="d-flex justify-content-between gap-2">
-                            <strong>{{ decision.get_previous_status_display }} → {{ decision.get_new_status_display }}</strong>
-                            <small class="text-muted text-nowrap">{{ decision.created_at|date:"d/m/Y H:i" }}</small>
-                        </div>
-                        <small class="text-muted">Par {% if decision.decided_by %}{{ decision.decided_by.get_full_name|default:decision.decided_by.username }}{% else %}utilisateur supprimé{% endif %}</small>
-                        {% if decision.comment %}<p class="small mb-0 mt-1">{{ decision.comment|linebreaksbr }}</p>{% else %}<p class="small text-muted mb-0 mt-1">Aucun commentaire.</p>{% endif %}
-                    </div>
-                    {% empty %}
-                    <p class="small text-muted mb-0">Aucune décision enregistrée.</p>
-                    {% endfor %}
-                </div>
-
-                <div class="d-grid gap-3">
-                    {% if application.status == 'pending' or application.status == 'rejected' or application.status == 'revoked' %}
-                    <form method="post" action="{% url 'membership_application_action' application.pk 'approve' %}" class="border rounded p-3">{% csrf_token %}
-                        <label for="approve-comment" class="form-label small">Commentaire de validation <span class="text-muted">(facultatif)</span></label>
-                        <textarea id="approve-comment" name="comment" class="form-control mb-2" rows="2"></textarea>
-                        <p class="small text-muted mb-2">Sans affichage, la personne devient membre mais n'apparaît pas sur le site. Vous pourrez changer ce choix depuis la liste des membres.</p>
-                        <button class="btn btn-success w-100 mb-2" type="submit"><i class="fas fa-check me-1"></i>{% if application.status == 'revoked' %} Réactiver l'adhésion{% elif application.status == 'rejected' %} Réexaminer et valider{% else %} Valider l'adhésion{% endif %}</button>
-                        <button class="btn btn-outline-success w-100" type="submit" name="publish" value="1"><i class="fas fa-globe me-1"></i> Valider et afficher sur le site</button>
-                    </form>
-                    {% endif %}
-                    {% if application.status != 'rejected' %}
-                    <form method="post" action="{% url 'membership_application_action' application.pk 'reject' %}" class="border rounded p-3" onsubmit="return confirm('Classer cette demande comme refusée ?');">{% csrf_token %}
-                        <label for="reject-comment" class="form-label small">Raison du refus <span class="text-danger">(obligatoire)</span></label>
-                        <textarea id="reject-comment" name="comment" class="form-control mb-2" rows="2" required></textarea>
-                        <button class="btn btn-outline-secondary w-100" type="submit"><i class="fas fa-times me-1"></i>{% if application.status == 'approved' %} Annuler la validation et refuser{% elif application.status == 'revoked' %} Classer comme refusée{% else %} Refuser la demande{% endif %}</button>
-                    </form>
-                    {% endif %}
-                    {% if application.status == 'approved' %}
-                    <form method="post" action="{% url 'membership_application_action' application.pk 'revoke' %}" class="border border-danger-subtle rounded p-3" onsubmit="return confirm('Révoquer cette adhésion ?');">{% csrf_token %}
-                        <label for="revoke-comment" class="form-label small">Motif de révocation <span class="text-danger">(obligatoire)</span></label>
-                        <textarea id="revoke-comment" name="comment" class="form-control mb-2" rows="2" required></textarea>
-                        <button class="btn btn-danger w-100" type="submit"><i class="fas fa-ban me-1"></i> Révoquer l'adhésion</button>
-                    </form>
-                    {% endif %}
-                    {% if application.status != 'pending' %}
-                    <form method="post" action="{% url 'membership_application_action' application.pk 'reset' %}" class="border rounded p-3">{% csrf_token %}
-                        <label for="pending-comment" class="form-label small">Raison du réexamen <span class="text-danger">(obligatoire)</span></label>
-                        <textarea id="pending-comment" name="comment" class="form-control mb-2" rows="2" required></textarea>
-                        <button class="btn btn-outline-warning w-100" type="submit"><i class="fas fa-clock-rotate-left me-1"></i> Remettre la demande en attente</button>
-                    </form>
-                    {% endif %}
-                    <a href="{% url 'membership_application_list' %}" class="btn btn-secondary">Retour à la liste</a>
-                </div>
-            </div>
+    <header class="d-flex justify-content-between align-items-start flex-wrap gap-3 mt-2 mb-3">
+        <div>
+            <h1 class="h3 mb-1">{{ application.full_name }}
+                {% if status == 'pending' %}<span class="badge bg-warning text-dark fs-6 align-middle">En attente</span>
+                {% elif status == 'approved' %}<span class="badge bg-success fs-6 align-middle">Validée</span>
+                {% elif status == 'rejected' %}<span class="badge bg-secondary fs-6 align-middle">Refusée</span>
+                {% else %}<span class="badge bg-danger fs-6 align-middle">Désactivée</span>{% endif %}
+            </h1>
+            <p class="text-muted mb-0">Reçue le {{ application.created_at|date:"d/m/Y" }}{% if application.revoked_at %} · désactivée le {{ application.revoked_at|date:"d/m/Y" }}{% if application.revoked_by %} par {{ application.revoked_by.get_full_name|default:application.revoked_by.username }}{% endif %}{% elif application.reviewed_at %} · traitée le {{ application.reviewed_at|date:"d/m/Y" }}{% if application.reviewed_by %} par {{ application.reviewed_by.get_full_name|default:application.reviewed_by.username }}{% endif %}{% endif %}</p>
+            {% if status == 'approved' and application.member %}
+            <p class="mb-0 mt-1">Site public : {% if application.member.is_shown_on_site %}<span class="badge bg-success">Affiché</span>{% elif not application.member.is_active %}<span class="badge bg-secondary">Compte inactif</span>{% else %}<span class="badge bg-secondary">Masqué</span>{% endif %}</p>
+            {% endif %}
         </div>
+        <div class="dropdown">
+            <button class="btn btn-primary" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-bars me-2" aria-hidden="true"></i>Actions</button>
+            <ul class="dropdown-menu dropdown-menu-end shadow ma-menu">
+                {% if status != 'approved' %}<li><button type="button" class="dropdown-item py-2" data-bs-toggle="modal" data-bs-target="#approve"><i class="fas fa-check fa-fw me-2" aria-hidden="true"></i>{% if status == 'revoked' %}Réactiver{% else %}Valider{% endif %}</button></li>{% endif %}
+                {% if status == 'pending' %}<li><button type="button" class="dropdown-item py-2" data-bs-toggle="modal" data-bs-target="#reject"><i class="fas fa-xmark fa-fw me-2" aria-hidden="true"></i>Refuser</button></li>{% else %}<li><button type="button" class="dropdown-item py-2" data-bs-toggle="modal" data-bs-target="#reset"><i class="fas fa-clock-rotate-left fa-fw me-2" aria-hidden="true"></i>Remettre en attente</button></li>{% endif %}
+                {% if status == 'approved' and application.member.role == 'membre' %}<li><button type="button" class="dropdown-item py-2 text-danger" data-bs-toggle="modal" data-bs-target="#revoke"><i class="fas fa-user-slash fa-fw me-2" aria-hidden="true"></i>Désactiver</button></li>{% endif %}
+                <li><hr class="dropdown-divider"></li>
+                {% if application.member %}<li><a class="dropdown-item py-2" href="{% url 'user_detail' application.member.pk %}"><i class="fas fa-user fa-fw me-2" aria-hidden="true"></i>Fiche du membre</a></li>{% endif %}
+                <li><a class="dropdown-item py-2" href="mailto:{{ application.email }}"><i class="fas fa-envelope fa-fw me-2" aria-hidden="true"></i>Écrire</a></li>
+            </ul>
+        </div>
+    </header>
+
+    {% if status == 'revoked' and application.revocation_reason %}
+    <div class="alert alert-secondary"><strong>Motif de la désactivation :</strong> {{ application.revocation_reason|linebreaksbr }}</div>
+    {% endif %}
+
+    {# Ce qui permet d'évaluer la candidature #}
+    <section class="card mb-4" aria-label="Candidature">
+        <div class="card-body p-4">
+            <div class="ma-section row g-3">
+                <div class="col-sm-6"><h2 class="h6 text-muted mb-1">Statut</h2><div class="fs-5 fw-semibold">{{ application.get_academic_status_display }}</div></div>
+                <div class="col-sm-6"><h2 class="h6 text-muted mb-1">Institution</h2><div class="fs-5 fw-semibold text-break">{{ application.institution }}</div></div>
+            </div>
+            <div class="ma-section"><h2 class="h6 text-muted">Centres de recherche</h2><div class="ma-text">{{ application.research_interests|linebreaksbr }}</div></div>
+            <div class="ma-section"><h2 class="h6 text-muted">Ce que la personne propose d'apporter à Zabantu</h2><div class="ma-text">{{ application.contribution|linebreaksbr }}</div></div>
+            <div class="ma-section"><h2 class="h6 text-muted">Ce qu'elle attend de l'adhésion pour sa carrière</h2><div class="ma-text">{{ application.career_benefit|linebreaksbr|default:"—" }}</div></div>
+        </div>
+    </section>
+
+    {# Le reste : replié, ouvert à la demande #}
+    <details class="ma-more">
+        <summary>Coordonnées</summary>
+        <div><dl class="row mb-0">
+            <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8"><a href="mailto:{{ application.email }}">{{ application.email }}</a></dd>
+            <dt class="col-sm-4">Téléphone</dt><dd class="col-sm-8">{{ application.phone|default:"—" }}</dd>
+            <dt class="col-sm-4">Résidence</dt><dd class="col-sm-8">{{ application.city_country }}</dd>
+            <dt class="col-sm-4">A connu Zabantu par</dt><dd class="col-sm-8">{% for item in application.how_heard_display %}{{ item }}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</dd>
+            <dt class="col-sm-4">Consentement</dt><dd class="col-sm-8 mb-0">{% if application.consent %}Donné{% else %}Non donné{% endif %}</dd>
+        </dl></div>
+    </details>
+
+    <details class="ma-more">
+        <summary>Photo, biographie et réseaux</summary>
+        <div>
+            <p class="small text-muted">Visible sur le site seulement si vous choisissez d'afficher la personne.</p>
+            {% if application.profile_picture %}<img src="{{ application.profile_picture.url }}" alt="Photo de {{ application.full_name }}" width="96" height="96" loading="lazy" class="ma-photo mb-3">{% endif %}
+            {% if application.bio %}<p>{{ application.bio|linebreaksbr }}</p>{% endif %}
+            {% if links %}<dl class="row mb-0">
+                {% for label, url in links %}<dt class="col-sm-4">{{ label }}</dt><dd class="col-sm-8"><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a></dd>{% endfor %}
+            </dl>{% endif %}
+            {% if not application.profile_picture and not application.bio and not links %}<p class="mb-0">Rien n'a été renseigné.</p>{% endif %}
+        </div>
+    </details>
+
+    {% with decisions=application.decisions.all %}
+    <details class="ma-more">
+        <summary>Historique des décisions ({{ decisions|length }})</summary>
+        <div>
+            {% for decision in decisions %}
+            <div class="{% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+                <strong>{{ decision.get_previous_status_display }} → {{ decision.get_new_status_display }}</strong>
+                <div class="small text-muted">{{ decision.created_at|date:"d/m/Y H:i" }} · {% if decision.decided_by %}{{ decision.decided_by.get_full_name|default:decision.decided_by.username }}{% else %}utilisateur supprimé{% endif %}</div>
+                {% if decision.comment %}<p class="mb-0 mt-1">{{ decision.comment|linebreaksbr }}</p>{% endif %}
+            </div>
+            {% empty %}
+            <p class="mb-0">Aucune décision enregistrée.</p>
+            {% endfor %}
+        </div>
+    </details>
+    {% endwith %}
+</div>
+
+{% if status != 'approved' %}
+<div class="modal fade" id="approve" tabindex="-1" aria-labelledby="approve-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="post" action="{% url 'membership_application_action' application.pk 'approve' %}" class="modal-content" data-single-submit>{% csrf_token %}
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="approve-title">Valider l'adhésion de {{ application.full_name }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p>La personne devient membre et reçoit un e-mail de bienvenue. Vous choisissez si son profil apparaît sur le site ; ce choix reste modifiable dans la liste des membres.</p>
+                <label for="approve-comment" class="form-label">Commentaire <span class="text-muted">(facultatif)</span></label>
+                <textarea id="approve-comment" name="comment" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success w-100" type="submit"><i class="fas fa-check me-1" aria-hidden="true"></i> Valider sans afficher sur le site</button>
+                <button class="btn btn-outline-success w-100" type="submit" name="publish" value="1"><i class="fas fa-globe me-1" aria-hidden="true"></i> Valider et afficher sur le site</button>
+            </div>
+        </form>
     </div>
 </div>
+{% endif %}
+{% if status == 'pending' %}
+{% url 'membership_application_action' application.pk 'reject' as reject_url %}
+{% include 'includes/comment_modal.html' with id='reject' url=reject_url title='Refuser la demande de '|add:application.full_name help="La raison est conservée dans l'historique. Le candidat n'est pas prévenu par e-mail." label='Raison du refus' button='Refuser la demande' btn_class='btn-danger' %}
+{% endif %}
+{% if status == 'approved' and application.member.role == 'membre' %}
+{% url 'membership_application_action' application.pk 'revoke' as revoke_url %}
+{% include 'includes/comment_modal.html' with id='revoke' url=revoke_url title='Désactiver '|add:application.full_name help="La personne n'est plus membre et disparaît du site. Rien n'est supprimé : vous pourrez la réactiver. Le motif est conservé dans l'historique." label='Motif' button='Désactiver' btn_class='btn-danger' %}
+{% endif %}
+{% if status != 'pending' %}
+{% url 'membership_application_action' application.pk 'reset' as reset_url %}
+{% include 'includes/comment_modal.html' with id='reset' url=reset_url title='Remettre en attente la demande de '|add:application.full_name help="La demande revient dans la liste à examiner. Si la personne était membre, elle ne l'est plus et disparaît du site." label='Raison du réexamen' button='Remettre en attente' btn_class='btn-primary' %}
+{% endif %}
+{% endwith %}
+
 {% endblock %}

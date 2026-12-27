@@ -4,7 +4,9 @@ from importlib import import_module
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from articles.models import Article
@@ -46,6 +48,31 @@ class ApprovalTests(TestCase):
         r = self.client.get(reverse('membership_application_detail', args=[self.application.pk]))
         self.assertContains(r, 'name="publish" value="1"')
         self.assertContains(r, "Valider l'adhésion")
+
+    def test_evaluation_comes_first_and_the_rest_is_folded(self):
+        self.application.social_facebook = 'https://facebook.com/awa'
+        self.application.save()
+        html = self.client.get(reverse('membership_application_detail', args=[self.application.pk])).content.decode()
+        before, folded = html.split('<details', 1)
+        for text in ('Doctorant(e)', 'USJPB', 'Sahel'):
+            self.assertIn(text, before)
+        self.assertNotIn('facebook.com/awa', before)
+        self.assertIn('facebook.com/awa', folded)
+        self.assertNotIn('<details open', html)
+
+    def test_menu_only_offers_actions_possible_for_the_status(self):
+        def offered():
+            html = self.client.get(reverse('membership_application_detail', args=[self.application.pk])).content.decode()
+            targets = {a for a in ('approve', 'reject', 'revoke', 'reset') if f'data-bs-target="#{a}"' in html}
+            self.assertEqual(targets, {a for a in ('approve', 'reject', 'revoke', 'reset') if f'id="{a}"' in html})
+            return targets
+        self.assertEqual(offered(), {'approve', 'reject'})
+        self.application.approve(self.moderator)
+        self.assertEqual(offered(), {'revoke', 'reset'})
+        self.application.revoke(self.moderator, 'x')
+        self.assertEqual(offered(), {'approve', 'reset'})
+        self.application.reject(self.moderator, 'x')
+        self.assertEqual(offered(), {'approve', 'reset'})
 
     def test_approving_someone_already_shown_does_not_hide_them(self):
         existing = make_user('membre', is_public=True)
@@ -109,8 +136,8 @@ class VisibilityActionTests(TestCase):
 
     def test_show_then_hide_twice_and_keep_the_filters(self):
         self.client.force_login(make_user('moderateur'))
-        r = self.client.post(self.url() + '?page=1&role=membre')
-        self.assertRedirects(r, reverse('user_list') + '?page=1&role=membre')
+        r = self.client.post(self.url() + '?page=1&q=Test')
+        self.assertRedirects(r, reverse('user_list') + '?page=1&q=Test')
         self.assertTrue(self.is_public())
         for _ in range(2):   # double envoi : sans effet
             r = self.client.post(self.url('masquer') + '?fiche=1')
@@ -125,20 +152,133 @@ class VisibilityActionTests(TestCase):
         self.assertFalse(self.is_public())
         self.assertEqual(self.client.post(self.url(member=make_user('participant'))).status_code, 404)
 
-    def test_list_badges_and_filter(self):
+    def test_list_shows_the_state_and_offers_the_right_action(self):
         shown = make_user('membre', is_public=True)
         self.client.force_login(make_user('moderateur'))
-        for value, expected in (('yes', {shown.pk}), ('no', {self.member.pk})):
-            r = self.client.get(reverse('user_list'), {'visibility': value, 'role': 'membre'})
-            self.assertEqual({m.pk for m in r.context['page_obj']}, expected)
-        r = self.client.get(reverse('user_list'), {'role': 'membre'})
-        self.assertContains(r, f"{self.url()}?page=1&amp;role=membre")
+        r = self.client.get(reverse('user_list'), {'q': 'membre'})
+        self.assertContains(r, f"{self.url()}?page=1&amp;q=membre")
         self.assertContains(r, self.url('masquer', shown))
-        self.assertEqual(self.client.get(reverse('user_detail', args=[shown.pk])).status_code, 200)
 
     def test_a_member_cannot_show_themselves_from_the_form(self):
         self.assertNotIn('is_public', CustomUserUpdateForm(instance=self.member, editor=self.member).fields)
         self.assertIn('is_public', CustomUserUpdateForm(instance=self.member, editor=make_user('moderateur')).fields)
+
+
+class MembersPageTests(TestCase):
+    """Une seule page « Membres » : demandes, membres actuels, refusés et désactivés."""
+
+    def setUp(self):
+        self.moderator = make_user('moderateur')
+        self.client.force_login(self.moderator)
+
+    def names(self, **params):
+        page = self.client.get(reverse('membership_application_list'), params).context['page_obj']
+        return [e['name'] if isinstance(e, dict) else e.full_name for e in page]
+
+    def test_single_menu_entry_with_the_pending_count(self):
+        apply()
+        r = self.client.get(reverse('user_list'))
+        self.assertNotContains(r, '</i> Adhésions')
+        self.assertContains(r, 'title="Demandes à examiner">1</span>')
+        self.assertEqual([(t['label'], t['count']) for t in r.context['tabs']],
+                         [('Membres', 1), ('À examiner', 1), ('Refusés et désactivés', 0)])
+
+    def test_a_person_moves_between_tabs_with_the_decisions(self):
+        application = apply()
+        self.assertEqual((self.names(), self.names(status='closed')), (['Diallo Awa'], []))
+        application.approve(self.moderator)
+        self.assertEqual((self.names(), self.names(status='closed')), ([], []))
+        self.assertContains(self.client.get(reverse('user_list')), 'Awa')
+        application.revoke(self.moderator, 'Absence prolongée')
+        self.assertEqual(self.names(status='closed'), ['Diallo Awa'])
+        self.assertContains(self.client.get(reverse('membership_application_list'), {'status': 'closed'}), 'Absence prolongée')
+        self.assertNotContains(self.client.get(reverse('user_list')), 'Awa')
+        application.approve(self.moderator)
+        self.assertEqual(self.names(status='closed'), [])
+
+    def test_member_added_by_hand_can_be_removed_and_brought_back(self):
+        member = make_user('membre', prenom='Fatou', is_public=True)
+        self.assertContains(self.client.get(reverse('user_detail', args=[member.pk])), 'data-bs-target="#deactivate"')
+        self.client.post(reverse('member_group', args=[member.pk, 'desactiver']))
+        member.refresh_from_db()
+        self.assertEqual((member.is_active, member.is_public), (False, False))
+        self.assertEqual(self.names(status='closed'), ['Fatou TEST'])
+        self.assertContains(self.client.get(reverse('user_detail', args=[member.pk])), 'Réactiver')
+        self.client.post(reverse('member_group', args=[member.pk, 'reactiver']))
+        member.refresh_from_db()
+        self.assertEqual((member.is_active, member.is_public), (True, False))
+
+    def test_removing_a_member_with_an_application_needs_a_reason_and_revokes_it(self):
+        application = apply()
+        application.approve(self.moderator)
+        url = reverse('member_group', args=[application.member.pk, 'desactiver'])
+        self.client.post(url)
+        application.refresh_from_db()
+        self.assertEqual(application.status, 'approved')
+        self.client.post(url, {'comment': 'Départ'})
+        application.refresh_from_db()
+        self.assertEqual((application.status, application.revocation_reason), ('revoked', 'Départ'))
+        self.assertFalse(application.member.is_active)
+        r = self.client.post(reverse('member_group', args=[application.member.pk, 'reactiver']))
+        self.assertRedirects(r, reverse('membership_application_detail', args=[application.pk]))
+
+    def test_moderators_cannot_be_removed_and_members_cannot_remove(self):
+        self.assertEqual(self.client.post(reverse('member_group', args=[self.moderator.pk, 'desactiver'])).status_code, 404)
+        member = make_user('membre')
+        self.assertEqual(self.client.get(reverse('member_group', args=[member.pk, 'desactiver'])).status_code, 405)
+        self.client.force_login(member)
+        self.assertEqual(self.client.post(reverse('member_group', args=[member.pk, 'desactiver'])).status_code, 403)
+
+    def test_origin_filter_and_membership_date(self):
+        team = make_user('membre', prenom='Ancienne', phone_number='+223 70 00 00 01')
+        application = apply(email='site@t.org', full_name='Site Venue')
+        application.approve(self.moderator)
+        late = apply(email=team.email)   # membre déjà connu qui remplit le formulaire ensuite
+        late.approve(self.moderator)
+
+        def found(**params):
+            return {m.pk for m in self.client.get(reverse('user_list'), params).context['page_obj']}
+        self.assertEqual(found(origin='site'), {application.member.pk})
+        self.assertEqual(found(origin='team'), {team.pk, self.moderator.pk})
+        self.assertEqual(found(), {application.member.pk, team.pk, self.moderator.pk})
+        self.assertEqual(found(origin='nope'), found())
+        r = self.client.get(reverse('user_list'), {'origin': 'site'})
+        self.assertContains(r, 'Demande validée')
+        self.assertContains(r, application.reviewed_at.strftime('%d/%m/%Y'))
+        r = self.client.get(reverse('user_list'), {'origin': 'team'})
+        for text in ('Ajouté par l', team.email, '+223 70 00 00 01'):
+            self.assertContains(r, text)
+
+    def test_nothing_offers_a_permanent_deletion(self):
+        member = make_user('membre')
+        for url in (reverse('user_list'), reverse('user_detail', args=[member.pk])):
+            r = self.client.get(url)
+            self.assertNotContains(r, 'Supprimer')
+            self.assertContains(r, reverse('member_group', args=[member.pk, 'desactiver']))
+        self.assertEqual(self.client.post(f'/users/delete/{member.pk}/', {'confirmation': 'SUPPRIMER'}).status_code, 404)
+
+    def test_action_from_the_list_returns_to_the_list(self):
+        member = make_user('membre')
+        r = self.client.post(reverse('member_group', args=[member.pk, 'desactiver']) + '?page=1&origin=team')
+        self.assertRedirects(r, reverse('user_list') + '?page=1&origin=team')
+
+    def test_lists_do_not_query_per_row(self):
+        def queries(url):
+            with CaptureQueriesContext(connection) as captured:
+                self.assertEqual(self.client.get(url).status_code, 200)
+            return len(captured)
+        urls = [reverse('user_list'), reverse('membership_application_list'),
+                reverse('membership_application_list') + '?status=closed']
+        def add(i):
+            make_user('membre')
+            make_user('membre', is_active=False)
+            apply(email=f'p{i}@t.org')
+            apply(email=f'r{i}@t.org').reject(self.moderator, 'x')
+        add(0)
+        before = [queries(u) for u in urls]
+        for i in range(1, 6):
+            add(i)
+        self.assertEqual([queries(u) for u in urls], before)
 
 
 class MigrationTests(TestCase):

@@ -254,8 +254,8 @@ class ManagementScreensAccessTests(TestCase):
         for name in self.NAMES:
             self.assertEqual(self.client.get(reverse(name)).status_code, 403, name)
         self.assertEqual(self.client.get(reverse('user_detail', args=[other.pk])).status_code, 403)
-        self.assertEqual(self.client.post(reverse('user_delete', args=[other.pk]), {'confirmation': 'SUPPRIMER'}).status_code, 403)
-        self.assertTrue(get_user_model().objects.filter(pk=other.pk).exists())
+        self.assertEqual(self.client.post(reverse('member_group', args=[other.pk, 'desactiver'])).status_code, 403)
+        self.assertTrue(get_user_model().objects.get(pk=other.pk).is_active)
 
     def test_moderator_can_open_them(self):
         from users.testing import make_user
@@ -278,11 +278,10 @@ class MemberListTests(TestCase):
         self.assertContains(r, 'Test</a>')  # « TEST » est stocké en majuscules, affiché en casse normale
         self.assertNotContains(r, 'TEST</a>')
 
-    def test_access_filter(self):
-        yes = self.client.get(reverse('user_list'), {'access': 'yes'}).context['page_obj']
-        self.assertTrue(all(m.can_access_backoffice for m in yes))
-        no = self.client.get(reverse('user_list'), {'access': 'no'}).context['page_obj']
-        self.assertTrue(no and not any(m.can_access_backoffice for m in no))
+    def test_list_shows_neither_role_nor_login(self):
+        r = self.client.get(reverse('user_list'))
+        for text in ('Rôle', 'Connexion', 'Sans accès', 'Autorisée'):
+            self.assertNotContains(r, text)
 
     def test_search_by_name_and_invalid_role_ignored(self):
         r = self.client.get(reverse('user_list'), {'q': 'Prenom07', 'role': 'nope'})

@@ -221,11 +221,10 @@
                     <hr class="sidebar-divider">
                     <li class="sidebar-group">Réseau</li>
                     {% if user.can_moderate %}
-                    <li class="{% if request.resolver_match.url_name == 'user_list' %}active{% endif %}"><a href="{% url 'user_list' %}"><i class="fas fa-users"></i> Membres</a></li>
-                    <li class="{% if 'adhesions' in request.path %}active{% endif %}">
-                        <a href="{% url 'membership_application_list' %}">
-                            <i class="fas fa-user-check"></i> Adhésions
-                            {% if pending_applications_count %}<span class="badge bg-danger ms-1">{{ pending_applications_count }}</span>{% endif %}
+                    <li class="{% if request.resolver_match.url_name in 'user_list user_detail update_user create_member' or 'adhesions' in request.path %}active{% endif %}">
+                        <a href="{% if pending_applications_count %}{% url 'membership_application_list' %}{% else %}{% url 'user_list' %}{% endif %}">
+                            <i class="fas fa-users"></i> Membres
+                            {% if pending_applications_count %}<span class="badge bg-danger ms-1" title="Demandes à examiner">{{ pending_applications_count }}</span>{% endif %}
                         </a>
                     </li>
                     {% endif %}

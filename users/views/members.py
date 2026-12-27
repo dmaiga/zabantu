@@ -9,6 +9,7 @@ from ..filters import MemberFilterForm
 from ..listing import paginate
 from ..forms import CustomMemberCreationForm, CustomUserCreationForm, CustomUserUpdateForm
 from ..permissions import moderator_required
+from ..membership import current_members, membership_tabs
 from ..models import CustomUser
 
 
@@ -28,23 +29,41 @@ def create_user_view(request):
 
 @moderator_required
 def user_list_view(request):
+    """Onglet « Membres » : les membres actuels. Les demandes et les départs ont leur onglet (membership_application_list)."""
     form = MemberFilterForm(request.GET)
     # Participants des formations exclus : ils ont leur propre liste (Formations > Participants)
-    members = form.apply(CustomUser.objects.filter(role__in=('moderateur', 'membre')).order_by('nom', 'prenom'))
+    members = form.apply(current_members().select_related('membership_application').order_by('nom', 'prenom'))
     page_obj, querystring = paginate(request, members)
     return render(request, 'users/user_list.html', {
         'form': form,
         'page_obj': page_obj,
         'querystring': querystring,
-        'page_number': str(page_obj.number),
-        'role_choices': MemberFilterForm.base_fields['role'].choices,
+        'back': f'?page={page_obj.number}' + (f'&{querystring}' if querystring else ''),   # retour après une action
+        'origins': form.fields['origin'].choices,
+        'tabs': membership_tabs('members'),
     })
 
 
 @moderator_required
 def user_detail_view(request, id):
-    user = get_object_or_404(CustomUser, id=id)
-    return render(request, 'users/user_detail.html', {'user_detail': user})
+    user = get_object_or_404(CustomUser.objects.select_related('membership_application'), id=id)
+    return render(request, 'users/user_detail.html', {
+        'user_detail': user,
+        'application': getattr(user, 'membership_application', None),
+        'links': [(label, url) for label, url in (
+            ('Google Scholar', user.scholar_link), ('LinkedIn', user.social_linkedin), ('Site web', user.personal_website),
+            ('Facebook', user.social_facebook), ('Twitter / X', user.social_twitter), ('Instagram', user.social_instagram),
+        ) if url],
+    })
+
+
+def _back(request, member):
+    """Retour à la fiche (?fiche=1) ou à la liste, avec ses filtres et sa page."""
+    params = request.GET.copy()
+    if params.pop('fiche', None):
+        return redirect('user_detail', id=member.pk)
+    query = params.urlencode()
+    return redirect(reverse('user_list') + (f'?{query}' if query else ''))
 
 
 @require_POST
@@ -62,11 +81,36 @@ def member_visibility(request, pk, action):
         state = "est affiché sur le site" if member.is_public else "n'est plus affiché sur le site"
         messages.success(request, f"Le profil de {member.get_full_name()} {state}.")
 
-    params = request.GET.copy()
-    if params.pop('fiche', None):
-        return redirect('user_detail', id=member.pk)
-    query = params.urlencode()   # filtres et page de la liste
-    return redirect(reverse('user_list') + (f'?{query}' if query else ''))
+    return _back(request, member)
+
+
+@require_POST
+@moderator_required
+def member_group(request, pk, action):
+    """Désactive un membre (rien n'est supprimé), ou réactive un ancien membre qui n'a pas de demande d'adhésion.
+
+    Avec une demande, la désactivation est une révocation (motif obligatoire, historique) et le retour passe par la demande."""
+    member = get_object_or_404(CustomUser, pk=pk, role='membre')
+    application = getattr(member, 'membership_application', None)
+    name = member.get_full_name()
+    if action == 'desactiver':
+        if application and application.status == application.Status.APPROVED:
+            comment = request.POST.get('comment', '').strip()
+            if not comment:
+                messages.error(request, "Indiquez le motif de la désactivation afin de le conserver dans l'historique.")
+                return _back(request, member)
+            application.revoke(request.user, comment)
+        else:
+            member.leave_group()
+        messages.success(request, f"{name} est désactivé(e) et n'apparaît plus parmi les membres.")
+    elif application and application.status != application.Status.APPROVED:
+        messages.error(request, "Revenez sur la décision depuis la demande d'adhésion.")
+        return redirect('membership_application_detail', pk=application.pk)
+    else:
+        member.is_active = True
+        member.save(update_fields=['is_active', 'updated_at'])
+        messages.success(request, f"{name} est de nouveau membre. Son profil n'est pas affiché sur le site.")
+    return _back(request, member)
 
 
 @moderator_required
@@ -129,35 +173,3 @@ def update_user_view(request, pk):
         'back_url': reverse('profile') if is_self else reverse('user_detail', args=[user_to_update.pk]),
     }
     return render(request, 'users/update_user.html', context)
-
-
-@moderator_required
-def user_delete(request, id):
-    user_to_delete = get_object_or_404(CustomUser, id=id)
-    
-    # Empêcher l'auto-suppression
-    if user_to_delete == request.user:
-        messages.error(request, "Vous ne pouvez pas supprimer votre propre compte.")
-        return redirect('user_list')
-    
-    # Empêcher la suppression d'un administrateur par un modérateur
-    if request.user.role == 'moderateur' and user_to_delete.role == 'admin':
-        messages.error(request, "Vous n'avez pas les permissions pour supprimer un administrateur.")
-        return redirect('user_list')
-    
-    # Validation de la confirmation
-    if request.method == 'POST':
-        confirmation = request.POST.get('confirmation', '').strip().upper()
-        if confirmation != 'SUPPRIMER':
-            messages.error(request, "La confirmation est incorrecte. Veuillez taper 'SUPPRIMER' pour confirmer.")
-            return render(request, 'users/user_confirm_delete.html', {'user_to_delete': user_to_delete})
-        
-        username = user_to_delete.get_full_name()
-        user_to_delete.delete()
-        messages.success(request, f"Le membre {username} a été supprimé avec succès.")
-        return redirect('user_list')
-    
-    context = {
-        'user_to_delete': user_to_delete,
-    }
-    return render(request, 'users/user_confirm_delete.html', context)

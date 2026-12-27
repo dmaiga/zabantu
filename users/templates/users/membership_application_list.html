@@ -1,76 +1,58 @@
-{% extends 'base.html' %}
+{% extends 'list_base.html' %}
 
-{% block title %}Demandes d'adhésion | Zabantu Backoffice{% endblock %}
+{% block title %}{% if closed %}Refusés et désactivés{% else %}Demandes à examiner{% endif %} | Membres{% endblock %}
+{% block list_title %}Membres{% endblock %}
+{% block list_noun %}{% if closed %}personne(s) refusée(s) ou désactivée(s){% else %}demande(s) à examiner{% endif %}{% endblock %}
 
-{% block content %}
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h4 class="mb-0"><i class="fas fa-user-check me-2"></i>Demandes d'adhésion</h4>
-        <div>
-            <span class="badge bg-primary me-1">{{ total_count }} demandes</span>
-            {% if counts.pending %}<span class="badge bg-danger">{{ counts.pending }} en attente</span>{% endif %}
-        </div>
-    </div>
-    <div class="card-body">
-        <div class="row mb-4 g-2">
-            <div class="col-lg-8">
-                <div class="btn-group flex-wrap" role="group">
-                    <a href="?{% if query %}q={{ query }}{% endif %}" class="btn btn-outline-primary {% if not status_filter %}active{% endif %}">Toutes</a>
-                    <a href="?status=pending{% if query %}&q={{ query }}{% endif %}" class="btn btn-outline-danger {% if status_filter == 'pending' %}active{% endif %}">En attente ({{ counts.pending }})</a>
-                    <a href="?status=approved{% if query %}&q={{ query }}{% endif %}" class="btn btn-outline-success {% if status_filter == 'approved' %}active{% endif %}">Validées ({{ counts.approved }})</a>
-                    <a href="?status=rejected{% if query %}&q={{ query }}{% endif %}" class="btn btn-outline-warning {% if status_filter == 'rejected' %}active{% endif %}">Refusées ({{ counts.rejected }})</a>
-                    <a href="?status=revoked{% if query %}&q={{ query }}{% endif %}" class="btn btn-outline-secondary {% if status_filter == 'revoked' %}active{% endif %}">Révoquées ({{ counts.revoked }})</a>
-                </div>
-            </div>
-            <div class="col-lg-4">
-                <form method="get" class="d-flex gap-2">
-                    {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
-                    <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Nom, e-mail, institution">
-                    <button class="btn btn-outline-primary" type="submit"><i class="fas fa-search"></i></button>
-                </form>
-            </div>
-        </div>
+{% block list_actions %}
+<a href="{% url 'create_member' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Nouveau membre</a>
+{% endblock %}
 
-        {% if applications %}
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead>
-                    <tr><th>Nom</th><th>E-mail</th><th>Statut académique</th><th>Institution</th><th>Reçue le</th><th>Statut</th><th></th></tr>
-                </thead>
-                <tbody>
-                    {% for a in applications %}
-                    <tr class="{% if a.status == 'pending' %}table-warning{% endif %}">
-                        <td>{{ a.full_name }}</td>
-                        <td>{{ a.email }}</td>
-                        <td>{{ a.get_academic_status_display }}</td>
-                        <td>{{ a.institution }}</td>
-                        <td>{{ a.created_at|date:"d/m/Y H:i" }}</td>
-                        <td>
-                            {% if a.status == 'pending' %}<span class="badge bg-warning text-dark">En attente</span>
-                            {% elif a.status == 'approved' %}<span class="badge bg-success">Validée</span>
-                            {% elif a.status == 'rejected' %}<span class="badge bg-secondary">Refusée</span>
-                            {% else %}<span class="badge bg-danger">Révoquée</span>{% endif %}
-                        </td>
-                        <td><a href="{% url 'membership_application_detail' a.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-eye"></i> Examiner</a></td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+{% block list_kpis %}{% include 'includes/membership_tabs.html' %}{% endblock %}
 
-        {% if applications.has_other_pages %}
-        <nav><ul class="pagination justify-content-center">
-            {% if applications.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ applications.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if query %}&q={{ query }}{% endif %}">Précédent</a></li>{% endif %}
-            <li class="page-item disabled"><span class="page-link">{{ applications.number }} / {{ applications.paginator.num_pages }}</span></li>
-            {% if applications.has_next %}<li class="page-item"><a class="page-link" href="?page={{ applications.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if query %}&q={{ query }}{% endif %}">Suivant</a></li>{% endif %}
-        </ul></nav>
-        {% endif %}
-        {% else %}
-        <div class="text-center py-5">
-            <i class="fas fa-user-check fa-3x text-muted mb-3"></i>
-            <p class="text-muted">Aucune demande d'adhésion pour le moment.</p>
-        </div>
-        {% endif %}
-    </div>
-</div>
+{% block list_filters %}
+{% if page_obj or query %}
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+    {% if closed %}<input type="hidden" name="status" value="closed">{% endif %}
+    <input type="search" name="q" value="{{ query }}" class="form-control w-auto flex-grow-1" aria-label="Rechercher" placeholder="Nom, e-mail, institution{% if not closed %}, thème de recherche{% endif %}">
+    <button class="btn btn-primary">Rechercher</button>
+    {% if query %}<a href="{% url 'membership_application_list' %}{% if closed %}?status=closed{% endif %}" class="btn btn-outline-secondary">Réinitialiser</a>{% endif %}
+</form>
+{% endif %}
+{% endblock %}
+
+{% block list_table %}
+<table class="table align-middle mb-0">
+    {% if closed %}
+    <thead><tr><th>Personne</th><th>Fonction et institution</th><th>Décision</th><th>Motif</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for entry in page_obj %}
+        <tr>
+            <td><a href="{{ entry.url }}" class="fw-semibold text-decoration-none text-dark">{{ entry.name }}</a><div class="small text-muted text-break">{% if entry.email %}{{ entry.email }}{% endif %}{% if entry.phone %}<br>{{ entry.phone }}{% endif %}</div></td>
+            <td>{{ entry.position|default:"" }}{% if entry.institution %}<div class="small text-muted">{{ entry.institution }}</div>{% endif %}</td>
+            <td><span class="badge bg-secondary">{{ entry.label }}</span><div class="small text-muted">{{ entry.when|date:"d/m/Y" }}</div></td>
+            <td>{{ entry.reason|truncatewords:15 }}</td>
+            <td class="text-end"><a href="{{ entry.url }}" class="btn btn-sm btn-outline-primary">Détail</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5" class="text-center py-5 text-muted">{% if query %}Personne ne correspond à cette recherche.{% else %}Personne n'a été refusé ni désactivé.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+    {% else %}
+    <thead><tr><th>Candidat</th><th>Statut et institution</th><th>Centres de recherche</th><th>Reçue le</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for a in page_obj %}
+        <tr>
+            <td><a href="{% url 'membership_application_detail' a.pk %}" class="fw-semibold text-decoration-none text-dark">{{ a.full_name }}</a><div class="small text-muted text-break">{% if a.email %}{{ a.email }}{% endif %}{% if a.phone %}<br>{{ a.phone }}{% endif %}</div></td>
+            <td>{{ a.get_academic_status_display }}<div class="small text-muted">{{ a.institution }}</div></td>
+            <td>{{ a.research_interests|truncatewords:15 }}</td>
+            <td class="text-nowrap">{{ a.created_at|date:"d/m/Y" }}</td>
+            <td class="text-end"><a href="{% url 'membership_application_detail' a.pk %}" class="btn btn-sm btn-primary">Examiner</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5" class="text-center py-5 text-muted">{% if query %}Aucune demande ne correspond à cette recherche.{% else %}Aucune demande à examiner. <a href="{% url 'user_list' %}">Voir les membres</a>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+    {% endif %}
+</table>
 {% endblock %}

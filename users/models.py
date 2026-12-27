@@ -130,6 +130,19 @@ class CustomUser(TranslatableMixin, AbstractUser):
         """Membres visibles sur le site public : seule source de cette règle, avec is_shown_on_site."""
         return cls.objects.filter(is_active=True, is_public=True, role__in=cls.LISTED_ROLES)
 
+    def leave_group(self):
+        """Désactive le membre, sans rien supprimer ; un administrateur ou un modérateur n'est jamais désactivé ainsi.
+
+        Un membre venu des formations redevient participant : il garde son compte, son espace et ses cours."""
+        if self.role != 'membre':
+            return
+        if hasattr(self, 'participant_profile'):
+            self.role = 'participant'
+        else:
+            self.is_active = False
+        self.is_public = False   # un retour dans le groupe redemande la décision d'affichage
+        self.save()
+
     @property
     def is_shown_on_site(self):
         return self.is_active and self.is_public and self.role in self.LISTED_ROLES

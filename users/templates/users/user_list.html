@@ -1,4 +1,5 @@
 {% extends 'list_base.html' %}
+{% load photo_tags %}
 
 {% block title %}Membres{% endblock %}
 {% block list_title %}Membres{% endblock %}
@@ -8,66 +9,56 @@
 <a href="{% url 'create_member' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Nouveau membre</a>
 {% endblock %}
 
+{% block list_kpis %}{% include 'includes/membership_tabs.html' %}{% endblock %}
+
 {% block list_filters %}
-<form method="get" class="card card-body mb-3 row g-2 flex-row">
-    <div class="col-md-3"><input type="search" name="q" class="form-control" placeholder="Nom, prénom, e-mail, département…" value="{{ form.q.value|default:'' }}"></div>
-    <div class="col-md-2">
-        <select name="role" class="form-select" aria-label="Rôle">
-            <option value="">Tous les rôles</option>
-            {% for value, label in role_choices %}<option value="{{ value }}" {% if form.role.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-        </select>
-    </div>
-    <div class="col-md-3">
-        <select name="access" class="form-select" aria-label="Connexion">
-            <option value="">Connexion : tous</option>
-            <option value="yes" {% if form.access.value == 'yes' %}selected{% endif %}>Connexion autorisée</option>
-            <option value="no" {% if form.access.value == 'no' %}selected{% endif %}>Sans accès</option>
-        </select>
-    </div>
-    <div class="col-md-2">
-        <select name="visibility" class="form-select" aria-label="Affichage sur le site">
-            <option value="">Site : tous</option>
-            <option value="yes" {% if form.visibility.value == 'yes' %}selected{% endif %}>Affichés sur le site</option>
-            <option value="no" {% if form.visibility.value == 'no' %}selected{% endif %}>Masqués</option>
-        </select>
-    </div>
-    <div class="col-md-2 d-flex gap-2">
-        <button class="btn btn-primary flex-fill">Filtrer</button>
-        <a href="{% url 'user_list' %}" class="btn btn-outline-secondary" title="Réinitialiser" aria-label="Réinitialiser"><i class="fas fa-rotate-left"></i></a>
-    </div>
+<form method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+    <div class="flex-grow-1"><label for="f-q" class="form-label small mb-1">Rechercher</label>
+        <input type="search" id="f-q" name="q" class="form-control" placeholder="Nom, e-mail, téléphone, institution" value="{{ form.q.value|default:'' }}"></div>
+    <div><label for="f-origin" class="form-label small mb-1">Origine</label>
+        <select id="f-origin" name="origin" class="form-select">
+            {% for value, label in origins %}<option value="{{ value }}" {% if form.origin.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></div>
+    <button class="btn btn-primary">Filtrer</button>
+    {% if querystring %}<a href="{% url 'user_list' %}" class="btn btn-outline-secondary">Réinitialiser</a>{% endif %}
 </form>
 {% endblock %}
 
 {% block list_table %}
+{% include 'includes/person_sheet_assets.html' %}
 <table class="table align-middle mb-0">
-    <thead><tr><th>Membre</th><th>Contact</th><th>Rôle</th><th>Connexion</th><th>Site public</th><th class="text-end">Actions</th></tr></thead>
+    <thead><tr><th>Membre</th><th class="d-none d-lg-table-cell">Fonction et institution</th><th class="d-none d-md-table-cell">Membre depuis</th><th class="d-none d-md-table-cell">Site public</th><th class="text-end">Actions</th></tr></thead>
     <tbody>
     {% for member in page_obj %}
         <tr>
             <td>
-                <a href="{% url 'user_detail' member.id %}" class="fw-semibold text-decoration-none text-dark">{{ member.prenom }} {{ member.nom|title }}</a>
-                {% if member.job_title %}<div class="small text-muted">{{ member.job_title }}</div>{% endif %}
+                <div class="d-flex align-items-center gap-3">
+                    {% if member.profile_picture %}<img src="{{ member.profile_picture|thumb_url:160 }}" alt="" width="40" height="40" loading="lazy" class="rounded-circle object-fit-cover flex-shrink-0">
+                    {% else %}<span class="rounded-circle bg-light border d-inline-flex align-items-center justify-content-center flex-shrink-0 text-muted" style="width: 40px; height: 40px;" aria-hidden="true"><i class="fas fa-user"></i></span>{% endif %}
+                    <div>
+                        <a href="{% url 'user_detail' member.id %}" class="fw-semibold text-decoration-none text-dark">{{ member.prenom }} {{ member.nom|title }}</a>
+                        <div class="small text-muted text-break">{% if member.email %}{{ member.email }}{% endif %}{% if member.phone_number %}<br>{{ member.phone_number }}{% endif %}</div>
+                    </div>
+                </div>
             </td>
-            <td class="small">{{ member.email }}{% if member.phone_number %}<div class="text-muted">{{ member.phone_number }}</div>{% endif %}</td>
-            <td><span class="badge bg-light text-dark border">{{ member.get_role_display }}</span></td>
-            <td>{% if member.can_access_backoffice %}<span class="badge bg-success">Autorisée</span>{% else %}<span class="badge bg-secondary">Sans accès</span>{% endif %}</td>
-            <td>{% if member.is_shown_on_site %}<span class="badge bg-success">Affiché</span>{% elif not member.is_active %}<span class="badge bg-secondary">Compte inactif</span>{% else %}<span class="badge bg-secondary">Masqué</span>{% endif %}</td>
+            <td class="d-none d-lg-table-cell">{{ member.job_title|default:"" }}{% if member.department %}<div class="small text-muted">{{ member.department }}</div>{% endif %}</td>
+            <td class="d-none d-md-table-cell">{% if member.from_site %}{{ member.membership_application.reviewed_at|date:"d/m/Y" }}<div class="small text-muted">Demande validée</div>{% else %}{% firstof member.date_started|date:"d/m/Y" member.created_at|date:"d/m/Y" %}<div class="small text-muted">Ajouté par l'équipe</div>{% endif %}</td>
+            <td class="d-none d-md-table-cell">{% if member.is_shown_on_site %}<span class="badge bg-success">Affiché</span>{% else %}<span class="badge bg-secondary">Masqué</span>{% endif %}</td>
             <td class="text-end">
                 <div class="d-inline-flex gap-1">
-                    {% if member.is_shown_on_site %}{% url 'member_visibility' member.id 'masquer' as visibility_url %}
-                    {% else %}{% url 'member_visibility' member.id 'afficher' as visibility_url %}{% endif %}
-                    {% with action_url=visibility_url|add:'?page='|add:page_number|add:'&'|add:querystring %}
-                    {% if member.is_shown_on_site %}{% include 'includes/post_action.html' with url=action_url label='Masquer' title='Masquer du site' btn_class='btn-sm btn-outline-secondary' icon='fa-eye-slash' %}
-                    {% elif member.is_active %}{% include 'includes/post_action.html' with url=action_url label='Afficher' title='Afficher sur le site' btn_class='btn-sm btn-outline-success' icon='fa-globe' %}{% endif %}
-                    {% endwith %}
-                    {% url 'user_detail' member.id as detail_url %}{% include 'includes/icon_action.html' with url=detail_url icon='fa-eye' title='Voir' variant='primary' %}
-                    {% url 'update_user' member.id as edit_url %}{% include 'includes/icon_action.html' with url=edit_url icon='fa-pen' title='Modifier' variant='secondary' %}
+                    <a href="{% url 'user_detail' member.id %}" class="btn btn-sm btn-outline-primary">Détail</a>
+                    <div class="dropdown">
+                        {# strategy fixed : le menu sort du tableau défilant au lieu d'y être coupé #}
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Actions pour {{ member.get_full_name }}"><i class="fas fa-bars" aria-hidden="true"></i></button>
+                        {% include 'includes/member_menu.html' with application=member.membership_application %}
+                    </div>
                 </div>
             </td>
         </tr>
     {% empty %}
-        <tr><td colspan="6" class="text-center py-5 text-muted">Aucun membre ne correspond à ces critères.</td></tr>
+        <tr><td colspan="5" class="text-center py-5 text-muted">Aucun membre ne correspond à ces critères.</td></tr>
     {% endfor %}
     </tbody>
 </table>
+{% include 'includes/deactivate_modal.html' %}
 {% endblock %}

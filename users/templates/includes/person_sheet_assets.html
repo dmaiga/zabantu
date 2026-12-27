@@ -1,0 +1,27 @@
+{# Styles et script communs à la fiche d'un membre et à celle d'une demande #}
+<style>
+    .ma-page { max-width: 860px; }
+    .ma-text { font-size: 1.05rem; line-height: 1.65; overflow-wrap: anywhere; }
+    .ma-section + .ma-section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
+    .ma-more { border: 1px solid var(--border-color); border-radius: 12px; background: var(--bs-body-bg); }
+    .ma-more + .ma-more { margin-top: .75rem; }
+    .ma-more > summary { padding: .75rem 1rem; min-height: 44px; cursor: pointer; font-weight: 600; }
+    .ma-more > div { padding: .25rem 1rem 1rem; }
+    .ma-more dd { overflow-wrap: anywhere; }
+    .ma-menu { min-width: 15rem; max-width: calc(100vw - 2rem); }
+    .ma-menu .dropdown-item { white-space: normal; }
+    .ma-photo { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+document.querySelectorAll('.modal').forEach(function (modal) {
+    modal.addEventListener('shown.bs.modal', function () { var field = modal.querySelector('textarea'); if (field) { field.focus(); } });
+});
+document.querySelectorAll('form[data-single-submit]').forEach(function (form) {
+    form.addEventListener('submit', function () {
+        // Après l'envoi : un bouton désactivé plus tôt ne transmettrait pas sa valeur (« publish »)
+        setTimeout(function () { form.querySelectorAll('button').forEach(function (b) { b.disabled = true; }); }, 0);
+    });
+});
+});
+</script>

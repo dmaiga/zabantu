@@ -1,60 +1,58 @@
 {% extends 'base.html' %}
 {% load clean_tags %}
+
+{% block title %}{{ user_detail.get_full_name }} | Membres{% endblock %}
+
 {% block content %}
-<div class="container mt-4">
-  <h2>Profil de {{ user_detail.prenom }} {{ user_detail.nom|title }}</h2>
-  <div class="row">
-    <div class="col-md-4">
-      {% if user_detail.profile_picture %}
-        <img src="{{ user_detail.profile_picture.url }}" class="img-thumbnail" style="max-width: 100%;">
-      {% else %}
-        <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 200px; width: 200px;">
-          <span class="text-muted">Aucune image de profil</span>
+{% include 'includes/person_sheet_assets.html' %}
+{% with member=user_detail %}
+<div class="ma-page mx-auto">
+    <a href="{% if member.is_active %}{% url 'user_list' %}{% else %}{% url 'membership_application_list' %}?status=closed{% endif %}" class="small text-decoration-none"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i> Membres{% if not member.is_active %} : refusés et désactivés{% endif %}</a>
+
+    <header class="d-flex justify-content-between align-items-start flex-wrap gap-3 mt-2 mb-3">
+        <div class="d-flex align-items-center gap-3">
+            {% if member.profile_picture %}<img src="{{ member.profile_picture.url }}" alt="" width="96" height="96" class="ma-photo flex-shrink-0">{% endif %}
+            <div>
+                <h1 class="h3 mb-1">{{ member.prenom }} {{ member.nom|title }}</h1>
+                {% if member.role in member.LISTED_ROLES %}
+                <p class="mb-0">{% if not member.is_active %}<span class="badge bg-secondary">Désactivé</span>{% elif member.is_shown_on_site %}<span class="badge bg-success">Affiché sur le site</span>{% else %}<span class="badge bg-secondary">Masqué du site</span>{% endif %}</p>
+                {% endif %}
+            </div>
         </div>
-      {% endif %}
-    </div>
-    <div class="col-md-8">
-      <ul class="list-group">
+        <div class="dropdown">
+            <button class="btn btn-primary" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-bars me-2" aria-hidden="true"></i>Actions</button>
+            {% include 'includes/member_menu.html' with back='?fiche=1' %}
+        </div>
+    </header>
 
-        <li class="list-group-item"><strong>Email :</strong> {{ user_detail.email|default:" — " }}</li>
-        <li class="list-group-item"><strong>Téléphone :</strong> {{ user_detail.phone_number|default:" — "  }}</li>
-        <li class="list-group-item"><strong>Rôle :</strong> {{ user_detail.get_role_display|default:" — "  }}</li>
-        <li class="list-group-item"><strong>Connexion :</strong> {% if user_detail.can_access_backoffice %}<span class="badge bg-success">Autorisée</span>{% else %}<span class="badge bg-secondary">Sans accès</span>{% endif %}</li>
-        {% if user_detail.role in user_detail.LISTED_ROLES %}<li class="list-group-item"><strong>Site public :</strong> {% if user_detail.is_shown_on_site %}<span class="badge bg-success">Affiché</span>{% elif not user_detail.is_active %}<span class="badge bg-secondary">Compte inactif</span>{% else %}<span class="badge bg-secondary">Masqué</span>{% endif %}</li>{% endif %}
-        <li class="list-group-item"><strong>Fonction :</strong> {{ user_detail.job_title |default:" — " }}</li>
-        <li class="list-group-item"><strong>Département :</strong> {{ user_detail.department |default:" — " }}</li>
-        <li class="list-group-item"><strong>Bio :</strong><br>{{ user_detail.bio|clean_html|default:" — "  }}</li>
-        <li class="list-group-item"><strong>Depuis :</strong> {{ user_detail.date_started|default:" — "  }}</li>
-      </ul>
-    </div>
-  </div>
-  
-{% if user_detail.role in user_detail.LISTED_ROLES and user_detail.is_active %}
-<div class="mt-3">
-    {% if user_detail.is_shown_on_site %}{% url 'member_visibility' user_detail.id 'masquer' as visibility_url %}
-    {% include 'includes/post_action.html' with url=visibility_url|add:'?fiche=1' label='Masquer du site' btn_class='btn-outline-secondary' icon='fa-eye-slash' %}
-    <a href="{% url 'public_member_detail' user_detail.id %}" class="btn btn-link">Voir la page publique</a>
-    {% else %}{% url 'member_visibility' user_detail.id 'afficher' as visibility_url %}
-    {% include 'includes/post_action.html' with url=visibility_url|add:'?fiche=1' label='Afficher sur le site' btn_class='btn-success' icon='fa-globe' %}{% endif %}
-</div>
-{% endif %}
-<div class="btn-group mt-3">
-    <a href="{% url 'user_list' %}" class="btn btn-outline-info">
-        Retour à la liste
-    </a>
+    <section class="card mb-4" aria-label="Profil">
+        <div class="card-body p-4">
+            <div class="ma-section row g-3">
+                <div class="col-sm-6"><h2 class="h6 text-muted mb-1">Fonction</h2><div class="fs-5 fw-semibold text-break">{{ member.job_title|default:"Non renseignée" }}</div></div>
+                <div class="col-sm-6"><h2 class="h6 text-muted mb-1">Institution</h2><div class="fs-5 fw-semibold text-break">{{ member.department|default:"Non renseignée" }}</div></div>
+            </div>
+            <div class="ma-section"><h2 class="h6 text-muted">Biographie</h2><div class="ma-text">{% if member.bio %}{{ member.bio|clean_html }}{% else %}Non renseignée{% endif %}</div></div>
+        </div>
+    </section>
 
-    <a href="{% url 'update_user' user_detail.id %}" class="btn btn-outline-primary">
-        <i class="fas fa-edit me-1"></i> Modifier
-    </a>
-
-    {% if user_detail.role != 'admin' or request.user.role == 'admin' %}
-    <a href="{% url 'user_delete' user_detail.id %}" class="btn btn-outline-danger">
-        <i class="fas fa-trash me-1"></i> Supprimer
-    </a>
-    {% endif %}
-</div>
+    <details class="ma-more">
+        <summary>Coordonnées et réseaux</summary>
+        <div><dl class="row mb-0">
+            <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8"><a href="mailto:{{ member.email }}">{{ member.email }}</a></dd>
+            <dt class="col-sm-4">Téléphone</dt><dd class="col-sm-8">{{ member.phone_number|default:"—" }}</dd>
+            {% for label, url in links %}<dt class="col-sm-4">{{ label }}</dt><dd class="col-sm-8"><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a></dd>{% endfor %}
+        </dl></div>
+    </details>
+    <details class="ma-more">
+        <summary>Compte</summary>
+        <div><dl class="row mb-0">
+            <dt class="col-sm-4">Rôle</dt><dd class="col-sm-8">{{ member.get_role_display }}</dd>
+            <dt class="col-sm-4">Espace de gestion</dt><dd class="col-sm-8">{% if member.can_access_backoffice %}Accès autorisé{% else %}Sans accès{% endif %}</dd>
+            <dt class="col-sm-4">Membre depuis</dt><dd class="col-sm-8 mb-0">{{ member.date_started|date:"d/m/Y"|default:"—" }}</dd>
+        </dl></div>
+    </details>
 </div>
 
+{% include 'includes/deactivate_modal.html' %}
+{% endwith %}
 {% endblock %}
-
-

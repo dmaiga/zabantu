@@ -7,10 +7,8 @@ from .models import CustomUser
 class MemberFilterForm(forms.Form):
     """Filtres de la liste des membres ; une valeur invalide est ignorée."""
     q = forms.CharField(required=False)
-    role = forms.ChoiceField(required=False, choices=[c for c in CustomUser.ROLE_CHOICES if c[0] in ('moderateur', 'membre')])
-    access = forms.ChoiceField(required=False, choices=[('yes', 'Autorisée'), ('no', 'Sans accès')])
-
-    visibility = forms.ChoiceField(required=False, choices=[('yes', 'Affiché'), ('no', 'Masqué')])
+    origin = forms.ChoiceField(required=False, choices=[
+        ('', 'Tous les membres'), ('team', "Ajoutés par l'équipe"), ('site', 'Arrivés par le site')])
 
     def apply(self, queryset):
         self.is_valid()  # cleaned_data ne garde que les champs valides
@@ -18,17 +16,8 @@ class MemberFilterForm(forms.Form):
         if data.get('q'):
             q = data['q']
             queryset = queryset.filter(
-                Q(nom__icontains=q) | Q(prenom__icontains=q) | Q(email__icontains=q) | Q(department__icontains=q))
-        if data.get('role'):
-            queryset = queryset.filter(role=data['role'])
-        can_log_in = Q(backoffice_access=True) | Q(role__in=['admin', 'moderateur']) | Q(is_superuser=True)
-        if data.get('access') == 'yes':
-            queryset = queryset.filter(can_log_in)
-        elif data.get('access') == 'no':
-            queryset = queryset.exclude(can_log_in)
-        shown = Q(is_public=True, is_active=True)
-        if data.get('visibility') == 'yes':
-            queryset = queryset.filter(shown)
-        elif data.get('visibility') == 'no':
-            queryset = queryset.exclude(shown)
+                Q(nom__icontains=q) | Q(prenom__icontains=q) | Q(email__icontains=q) | Q(department__icontains=q)
+                | Q(phone_number__icontains=q))
+        if data.get('origin'):
+            queryset = queryset.filter(from_site=data['origin'] == 'site')   # voir membership.current_members
         return queryset

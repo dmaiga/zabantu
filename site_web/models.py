@@ -350,15 +350,8 @@ class MembershipApplication(models.Model):
         self.member = member
 
     def _deactivate_member(self):
-        """Retire le membre de la liste publique ; un admin/modérateur n'est jamais désactivé.
-        Un membre venu des formations redevient participant : il garde son compte, son espace et ses cours."""
-        if self.member and self.member.role == 'membre':
-            if hasattr(self.member, 'participant_profile'):
-                self.member.role = 'participant'
-            else:
-                self.member.is_active = False
-            self.member.is_public = False   # une nouvelle validation redemande la décision d'affichage
-            self.member.save()
+        if self.member:
+            self.member.leave_group()
 
     def _record_decision(self, previous_status, user, comment=''):
         MembershipDecision.objects.create(
