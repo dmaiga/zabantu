@@ -42,9 +42,9 @@ class PhotoForm(forms.ModelForm):
 
     class Meta:
         model = Photo
-        fields = [ 'gallery', 'is_standalone']
+        fields = ['title', 'gallery', 'is_standalone']
         widgets = {
-          
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
             'gallery': forms.Select(attrs={'class': 'form-control'}),
             'is_standalone': forms.CheckboxInput(attrs={'class': 'form-check-input'})
         }
@@ -59,8 +59,19 @@ class PhotoForm(forms.ModelForm):
         self.fields['gallery'].queryset = Gallery.objects.all()
         self.fields['gallery'].required = False
         
-        # Réorganiser l'ordre des champs
-        self.order_fields(['images', 'gallery', 'is_standalone'])
+        self.fields['title'].required = False
+        if self.instance.pk:
+            self.fields['images'].required = False
+            self.fields['images'].label = "Remplacer l'image"
+            self.fields['images'].help_text = "Laissez vide pour garder l'image actuelle."
+            self.fields['images'].widget.allow_multiple_selected = False
+            self.fields['images'].widget.attrs.pop('multiple', None)
+
+        self.order_fields(['title', 'images', 'gallery', 'is_standalone'])
+
+    def clean_title(self):
+        # Vide : le nom du fichier à l'ajout (voir la vue), le titre actuel à la modification
+        return (self.cleaned_data.get('title') or '').strip() or self.instance.title
 
     def clean(self):
         cleaned_data = super().clean()

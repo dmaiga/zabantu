@@ -11,7 +11,6 @@ Seuls les points encore ouverts figurent ici. Django est en 5.2 (LTS).
 
 | # | Problème | Action | Priorité | Effort | Durée estimée |
 |---|----------|--------|----------|--------|---------------|
-| T2 | L'app `intervenants` n'a aucun test ; `gallery` n'en a que 3 | Tester leurs listes, formulaires et droits d'accès | P2 | S | une demi-journée |
 | V1 | La production tourne sur PostgreSQL 13, sans correctifs de sécurité et sous le minimum de Django 5.2 (contourné par `DB_AUTORISER_POSTGRES_13`) | Changer d'hébergeur ou obtenir PostgreSQL 14 ou plus, puis retirer la variable (voir [DEPLOIEMENT_PROD.md](DEPLOIEMENT_PROD.md), section 2 quater) | P2 | M | selon l'hébergeur |
 
 ## Confort
@@ -24,6 +23,7 @@ Seuls les points encore ouverts figurent ici. Django est en 5.2 (LTS).
 
 ## Fermés depuis le dernier audit
 
+- **T2 (tests de `gallery` et `intervenants`)** : droits, listes, formulaires, envoi et remplacement de photos. Ces tests ont fait corriger quatre défauts de la galerie du backoffice : pages visibles sans connexion, modérateurs bloqués sur les photos des autres, image de remplacement et titre ignorés, adresse vide pour un titre sans lettre latine.
 - **C3 (journaux)** : erreurs écrites dans `var/log/` et alerte par e-mail, sans donnée saisie (voir [DEPLOIEMENT_PROD.md](DEPLOIEMENT_PROD.md), section 3.3). `contact_reply.html` est rangé avec les autres e-mails.
 - **S6 (paquets vulnérables)** : Pillow 13, bleach 6.4 et les autres paquets signalés sont à jour ; seuls les formats JPG, PNG, WebP et GIF sont décodés. Rendu comparé avant et après sur 94 textes et 228 photos : aucun écart. Une alerte Pillow reste sans correctif (ImageMath sur un TIFF piégé) et ne concerne pas le site. À revérifier avec `scripts/ci_locale.py --paquets`.
 - **T1 (contrôle automatique)** : `scripts/ci_locale.py` (secrets, `ruff`, configuration, migrations, tests) et crochets Git dans `.githooks/`, faute de CI hébergée. Voir le README.

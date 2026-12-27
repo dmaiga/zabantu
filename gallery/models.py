@@ -56,7 +56,7 @@ class Gallery(TranslatableMixin, models.Model):
     def save(self, *args, **kwargs):
         # Génération automatique du slug si vide
         if not self.slug:
-            base_slug = slugify(self.title)
+            base_slug = slugify(self.title) or 'galerie'   # titre sans lettre latine
             unique_slug = base_slug
             num = 1
             while Gallery.objects.filter(slug=unique_slug).exists():

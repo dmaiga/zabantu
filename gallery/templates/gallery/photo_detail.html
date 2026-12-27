@@ -270,16 +270,18 @@
                     </div>
                     {% endif %}
                     
-                    {% if request.user == photo.uploaded_by or request.user.is_superuser %}
+                    {% if request.user == photo.uploaded_by or request.user.can_moderate %}
                     <div class="action-buttons">
                         <a href="{% url 'photo_update' photo.pk %}" 
                            class="btn btn-outline-primary btn-action">
                             <i class="fas fa-edit"></i> Modifier
                         </a>
+                        {% if request.user.can_moderate %}
                         <a href="{% url 'photo_delete' photo.pk %}" 
                            class="btn btn-outline-danger btn-action">
                             <i class="fas fa-trash"></i> Supprimer
                         </a>
+                        {% endif %}
                     </div>
                     {% endif %}
                 </div>

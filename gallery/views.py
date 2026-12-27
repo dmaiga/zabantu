@@ -7,7 +7,8 @@ from users.permissions import moderator_required
 from .models import Gallery, Photo
 from .forms import GalleryForm, PhotoForm
 
-# Vues publiques
+# Consultation (le site public a ses propres pages : site_web/views.py)
+@login_required
 def gallery_list(request):
     galleries = Gallery.objects.all().prefetch_related('photos')
     paginator = Paginator(galleries, 12)
@@ -15,6 +16,7 @@ def gallery_list(request):
     galleries = paginator.get_page(page_number)
     return render(request, 'gallery/gallery_list.html', {'galleries': galleries})
 
+@login_required
 def gallery_detail(request, slug):
     gallery = get_object_or_404(Gallery, slug=slug)
     photos = gallery.photos.all().order_by('-uploaded_at')
@@ -23,6 +25,7 @@ def gallery_detail(request, slug):
         'photos': photos
     })
 
+@login_required
 def photo_list(request):
     photos = Photo.objects.filter(is_standalone=True).order_by('-uploaded_at')
     paginator = Paginator(photos, 24)
@@ -30,6 +33,7 @@ def photo_list(request):
     photos = paginator.get_page(page_number)
     return render(request, 'gallery/photo_list.html', {'photos': photos})
 
+@login_required
 def photo_detail(request, pk):
     photo = get_object_or_404(Photo, pk=pk)
     return render(request, 'gallery/photo_detail.html', {'photo': photo})
@@ -50,7 +54,6 @@ def gallery_create(request):
     
     return render(request, 'gallery/gallery_form.html', {'form': form, 'back_url': reverse('gallery_list')})
 
-@login_required
 @login_required
 def gallery_update(request, slug):
     gallery = get_object_or_404(Gallery, slug=slug)
@@ -154,14 +157,20 @@ def photo_create(request):
 def photo_update(request, pk):
     photo = get_object_or_404(Photo, pk=pk)
     
-    # Autoriser l'admin/staff ou l'auteur à modifier
-    if not (request.user == photo.uploaded_by or request.user.is_staff):
+    # L'auteur et les modérateurs, comme pour une galerie
+    if not (request.user == photo.uploaded_by or request.user.can_moderate):
         messages.error(request, "Permission refusée")
         return redirect('photo_detail', pk=pk)
     
     if request.method == 'POST':
         form = PhotoForm(request.POST, request.FILES, instance=photo)
-        if form.is_valid():
+        files = request.FILES.getlist('images')[:1]   # une seule image remplace celle de la photo
+        file_errors = _image_errors(files)
+        for error in file_errors:
+            messages.error(request, error)
+        if form.is_valid() and not file_errors:
+            if files:
+                form.instance.image = files[0]
             form.save()
             messages.success(request, 'Photo mise à jour!')
             
