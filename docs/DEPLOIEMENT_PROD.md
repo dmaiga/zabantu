@@ -14,6 +14,7 @@ Principe : **rien ne doit modifier ou supprimer de données existantes**. Toute 
 - [ ] Sur le poste : `python scripts/ci_locale.py --paquets` est entièrement vert (voir [CONVENTIONS.md](../CONVENTIONS.md)).
 - [ ] Sur le serveur : le `.env` contient `DB_AUTORISER_POSTGRES_13=True` tant que la base est en PostgreSQL 13 (section 2 quater).
 - [ ] Sur le serveur : `ldd --version | head -1` affiche 2.27 ou plus, si `requirements.txt` a changé (Pillow 13 ne fournit pas de paquet prêt à installer en dessous).
+- [ ] Sur le serveur : le `.env` contient `ALERT_EMAILS=` suivi de l'adresse à prévenir en cas d'erreur (section 3.3).
 - [ ] Les nouveautés à connaître sont lues dans les sections 2 et suivantes.
 
 Après avoir poussé les commits sur GitHub, sur le serveur :
@@ -123,6 +124,13 @@ Un contenu « Programmé » est publié, puis annoncé aux abonnés, par cette c
 ```
 Copier régulièrement les fichiers **hors du serveur** : une sauvegarde sur le même serveur ne protège pas d'une panne du serveur. Restauration : voir l'en-tête de chaque script.
 
+### 3.3 Journaux d'erreurs et alertes
+- **Journal** : `var/log/zabantu-AAAA-Ssemaine.log` dans le dépôt (`LOG_DIR` pour un autre dossier), un fichier par semaine, 5 Mo au plus, effacé après 90 jours. Il contient les pages qui plantent, les e-mails non partis, les miniatures impossibles et les échecs de `publish_scheduled`. Lire les dernières erreurs : `tail -n 80 var/log/$(ls -t var/log | head -1)`.
+- **Alerte par e-mail** : chaque erreur est envoyée à `ALERT_EMAILS` (`.env`, plusieurs adresses séparées par des virgules), la même erreur une fois par heure et 10 alertes par heure au plus.
+- **Vérifier** après un déploiement : `python manage.py tester_alerte` écrit une ligne et envoie un e-mail de test.
+- Ni l'un ni l'autre ne contient les formulaires, les cookies ou les mots de passe. Une adresse e-mail peut y figurer quand un envoi échoue.
+- Si le serveur d'e-mail est en panne, l'alerte ne part pas non plus : regarder le journal.
+
 ## 4. Fichier `.env` de production (référence)
 
 Sur le serveur uniquement, jamais dans le dépôt (liste complète dans `.env.example`). Variables essentielles avec `DEBUG=False` :
@@ -158,6 +166,7 @@ Automatique : `python manage.py check --deploy` (aucun avertissement bloquant).
 
 Sur le site réel :
 - [ ] Accueil, Publications, Événements, Galerie, À propos, Membres, Contact : pas d'erreur 500.
+- [ ] `python manage.py tester_alerte` : l'e-mail de test arrive.
 - [ ] Un contenu programmé : publié à l'heure par le cron, annonce envoyée aux abonnés.
 - [ ] Formulaires d'adhésion et de contact : envoi de test, réception côté tableau de bord. **Supprimer ensuite les données de test.**
 - [ ] Ajout d'une photo : une image valide passe, un faux fichier (`.png` qui n'en est pas un) est refusé.

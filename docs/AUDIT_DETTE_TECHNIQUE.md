@@ -18,13 +18,13 @@ Seuls les points encore ouverts figurent ici. Django est en 5.2 (LTS).
 
 | # | Problème | Action | Priorité | Effort | Durée estimée |
 |---|----------|--------|----------|--------|---------------|
-| C3 | Aucune journalisation (`LOGGING`). Le gabarit `contact_reply.html` n'est pas dans le dossier des autres e-mails | Configurer les journaux, déplacer le gabarit | P3 | S | 2 à 3 h |
 | A3 | Deux éditeurs de texte riche (Summernote dans les formulaires, TinyMCE pour quatre champs d'`articles`) | En garder un seul (demande une migration des champs) | P3 | M | 2 à 3 jours |
 | C1 | Fichiers trop gros : `site_web/views.py` (656 lignes), `site_web/models.py` (522), `courses/views.py` (426), `courses/admin_views.py` (404), plusieurs gabarits de 350 à 613 lignes | Découper progressivement | P3 | L | plus de 5 jours, par étapes |
 | C2 | CSS copié dans les gabarits : 47 fichiers avec un bloc `<style>` et environ 580 couleurs écrites en dur | Créer une feuille de style commune quand le design system sera appliqué | P3 | L | plus de 5 jours, par étapes |
 
 ## Fermés depuis le dernier audit
 
+- **C3 (journaux)** : erreurs écrites dans `var/log/` et alerte par e-mail, sans donnée saisie (voir [DEPLOIEMENT_PROD.md](DEPLOIEMENT_PROD.md), section 3.3). `contact_reply.html` est rangé avec les autres e-mails.
 - **S6 (paquets vulnérables)** : Pillow 13, bleach 6.4 et les autres paquets signalés sont à jour ; seuls les formats JPG, PNG, WebP et GIF sont décodés. Rendu comparé avant et après sur 94 textes et 228 photos : aucun écart. Une alerte Pillow reste sans correctif (ImageMath sur un TIFF piégé) et ne concerne pas le site. À revérifier avec `scripts/ci_locale.py --paquets`.
 - **T1 (contrôle automatique)** : `scripts/ci_locale.py` (secrets, `ruff`, configuration, migrations, tests) et crochets Git dans `.githooks/`, faute de CI hébergée. Voir le README.
 - **A2 (imports)** : imports en double et code mort supprimés dans tout le projet, contrôlés par `ruff`. Ce nettoyage a révélé que la ville et le pays n'étaient plus vérifiés dans le formulaire d'adhésion : corrigé.

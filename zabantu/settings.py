@@ -247,6 +247,8 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER_MAIN", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD_MAIN", default="")
 DEFAULT_FROM_EMAIL = _mail("DEFAULT_FROM_EMAIL", "Zabantu <noreply@localhost>")
 
+EMAIL_TIMEOUT = 30  # secondes ; sans limite, un serveur d'e-mail muet bloquerait la page
+
 # Compte de l'info-lettre : annonces de publications et campagnes
 EMAIL_HOST_NEWS = _mail("EMAIL_HOST_NEWS", "localhost")
 EMAIL_PORT_NEWS = _mail_int("EMAIL_PORT_NEWS", 25)
@@ -282,6 +284,30 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
     SECURE_HSTS_PRELOAD = SECURE_HSTS_SECONDS > 0
     SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Journaux (zabantu/logs.py) : avertissements et erreurs dans un fichier par semaine ; en production, chaque erreur
+# envoie aussi une alerte à ALERT_EMAILS (adresses séparées par des virgules ; vide : pas d'alerte).
+LOG_DIR = str(BASE_DIR / env('LOG_DIR', default='var/log'))
+ALERT_EMAILS = env.list('ALERT_EMAILS', default=[])
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'filters': {'production': {'()': 'django.utils.log.RequireDebugFalse'}},
+    'formatters': {'journal': {'()': 'zabantu.logs.Formatter'}},
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+        'fichier': {'class': 'zabantu.logs.WeeklyFileHandler', 'directory': LOG_DIR, 'level': 'WARNING', 'formatter': 'journal'},
+        'alerte': {'class': 'zabantu.logs.AlertHandler', 'filters': ['production'], 'formatter': 'journal'},
+        'aucun': {'class': 'logging.NullHandler'},
+    },
+    'root': {'handlers': ['console', 'fichier', 'alerte'], 'level': 'WARNING'},
+    'loggers': {
+        'django': {'handlers': [], 'level': 'INFO'},
+        'django.request': {'level': 'ERROR'},   # pas les pages introuvables (404), très nombreuses à cause des robots
+        # Robots qui appellent le serveur avec un autre nom de domaine : sans intérêt et très fréquent
+        'django.security.DisallowedHost': {'handlers': ['aucun'], 'propagate': False},
+    },
+}
 
 # Caches en fichiers : l'hébergeur fait tourner plusieurs processus, qui ne partagent pas la mémoire.
 # « default » : morceaux de pages publiques et tailles des photos (site_web/content_cache.py, site_web/thumbnails.py),

@@ -18,6 +18,10 @@ DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memor
 PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']  # tests plus rapides
 CACHES = {name: {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': name} for name in ('default', 'antispam')}
 
+# Ni fichier de journal ni alerte pendant les tests (ceux de zabantu/tests_logs.py utilisent les classes directement)
+LOGGING = {'version': 1, 'disable_existing_loggers': False}
+ALERT_EMAILS = []
+
 # Pas de cache des morceaux de pages : une base remise à zéro entre deux tests ne doit pas croiser une page en cache.
 # Les tests du cache (site_web/tests_content_cache.py) le réactivent.
 PAGE_CACHE_TIMEOUT = 0
