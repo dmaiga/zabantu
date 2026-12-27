@@ -33,7 +33,7 @@ Les tests utilisent une base SQLite en mémoire (réglages dans `zabantu/setting
 
 ## Contrôle local (à la place d'une CI)
 
-Aucune CI hébergée : le contrôle tourne sur le poste. Tout doit être vert avant une fusion dans `main` ou un push.
+Aucune CI hébergée : le contrôle tourne sur le poste. Quand le lancer, et ce qui est bloquant : [CONVENTIONS.md](CONVENTIONS.md).
 
 ```bash
 pip install -r requirements-dev.txt          # une fois : ruff et pip-audit
@@ -41,10 +41,8 @@ git config core.hooksPath .githooks          # une fois : active les crochets Gi
 
 python scripts/ci_locale.py                  # secrets, lint, configuration, migrations, tests (une dizaine de secondes)
 python scripts/ci_locale.py --rapide         # sans les tests : lancé seul avant chaque commit
-python scripts/ci_locale.py --paquets        # en plus, failles connues des paquets (réseau) : une fois par mois et avant un déploiement
+python scripts/ci_locale.py --paquets        # en plus, failles connues des paquets (réseau)
 ```
-
-Le crochet `pre-push` lance le contrôle complet et bloque le push en cas d'échec. Corriger la cause, ne pas utiliser `--no-verify`.
 
 ## Organisation
 

@@ -10,6 +10,12 @@ Principe : **rien ne doit modifier ou supprimer de données existantes**. Toute 
 
 ## 1. Mise à jour de routine
 
+**À vérifier avant chaque déploiement :**
+- [ ] Sur le poste : `python scripts/ci_locale.py --paquets` est entièrement vert (voir [CONVENTIONS.md](../CONVENTIONS.md)).
+- [ ] Sur le serveur : le `.env` contient `DB_AUTORISER_POSTGRES_13=True` tant que la base est en PostgreSQL 13 (section 2 quater).
+- [ ] Sur le serveur : `ldd --version | head -1` affiche 2.27 ou plus, si `requirements.txt` a changé (Pillow 13 ne fournit pas de paquet prêt à installer en dessous).
+- [ ] Les nouveautés à connaître sont lues dans les sections 2 et suivantes.
+
 Après avoir poussé les commits sur GitHub, sur le serveur :
 ```bash
 cd /home/cp2594820p30/repositories/zabantu

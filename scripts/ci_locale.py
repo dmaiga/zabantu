@@ -127,6 +127,9 @@ def main():
         print(f"  {'OK   ' if ok else 'ÉCHEC'}  {nom} ({duree:.1f} s){' : ' + detail if detail else ''}")
     if choix.rapide:
         print('  (tests non lancés : --rapide)')
+    _, crochets = lancer('git', 'config', 'core.hooksPath')
+    if crochets.strip() != '.githooks':
+        print('  ATTENTION : crochets Git inactifs sur ce poste. Lancer : git config core.hooksPath .githooks')
     echecs = [nom for nom, ok, *_ in bilan if not ok]
     print('Tout est vert.' if not echecs else 'À corriger : ' + ', '.join(echecs))
     return 1 if echecs else 0
