@@ -4,12 +4,14 @@
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
     overflow: hidden; /* Empêche tout débordement */
 }
-.profile-img {
-    width: 100%;
-    max-height: 400px;
-    object-fit: cover;
-    object-position: top;
+.member-profile .team-photo {
+    margin: 0;
+    border: 0;
     border-radius: 10px 10px 0 0;
+}
+/* Sans photo : bloc plus court, pour garder le nom et les liens à l'écran */
+.member-profile .team-photo.is-empty {
+    aspect-ratio: 16 / 9;
 }
 .social-link {
     display: inline-block;
@@ -59,9 +61,6 @@
     .member-profile {
         margin-bottom: 20px;
         border-radius: 8px;
-    }
-    .profile-img {
-        border-radius: 8px 8px 0 0;
     }
     .member-bio {
         word-wrap: break-word;

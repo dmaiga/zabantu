@@ -1,0 +1,2 @@
+{% load photo_tags %}{# Photo ronde d'une personne, ou ses initiales sans photo. Paramètres : person, size (en pixels) #}
+{% if person.profile_picture %}<img src="{{ person.profile_picture|thumb_url:640 }}" alt="" width="{{ size }}" height="{{ size }}" loading="lazy" class="avatar" style="--avatar: {{ size }}px;">{% else %}<span class="avatar" style="--avatar: {{ size }}px;" aria-hidden="true">{{ person.initials }}</span>{% endif %}

@@ -9,46 +9,40 @@
 <div class="ma-page mx-auto">
     <a href="{% if member.is_active %}{% url 'user_list' %}{% else %}{% url 'membership_application_list' %}?status=closed{% endif %}" class="small text-decoration-none"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i> Membres{% if not member.is_active %} : refusés et désactivés{% endif %}</a>
 
-    <header class="d-flex justify-content-between align-items-start flex-wrap gap-3 mt-2 mb-3">
-        <div class="d-flex align-items-center gap-3">
-            {% if member.profile_picture %}<img src="{{ member.profile_picture.url }}" alt="" width="96" height="96" class="ma-photo flex-shrink-0">{% endif %}
-            <div>
-                <h1 class="h3 mb-1">{{ member.prenom }} {{ member.nom|title }}</h1>
-                {% if member.role in member.LISTED_ROLES %}
-                <p class="mb-0">{% if not member.is_active %}<span class="badge bg-secondary">Désactivé</span>{% elif member.is_shown_on_site %}<span class="badge bg-success">Affiché sur le site</span>{% else %}<span class="badge bg-secondary">Masqué du site</span>{% endif %}</p>
-                {% endif %}
+    <header class="card mt-2 mb-4">
+        <div class="card-body p-4 ma-head">
+            {% include 'includes/avatar.html' with person=member size=112 %}
+            <div class="ma-head-body">
+                <h1 class="h3 mb-1">{{ member.prenom }} {{ member.nom|title }}
+                    {% if member.role in member.LISTED_ROLES %}{% if not member.is_active %}<span class="badge bg-secondary fs-6 align-middle">Désactivé</span>{% elif member.is_shown_on_site %}<span class="badge bg-success fs-6 align-middle">Affiché sur le site</span>{% else %}<span class="badge bg-secondary fs-6 align-middle">Masqué du site</span>{% endif %}{% endif %}
+                </h1>
+                {% if member.job_title or member.department %}<p class="mb-0 fw-semibold">{{ member.job_title|default:"" }}{% if member.job_title and member.department %} · {% endif %}{{ member.department|default:"" }}</p>{% endif %}
+                <ul class="ma-contact">
+                    <li><i class="fas fa-envelope" aria-hidden="true"></i><span class="visually-hidden">E-mail :</span> <a href="mailto:{{ member.email }}">{{ member.email }}</a></li>
+                    <li><i class="fas fa-phone" aria-hidden="true"></i><span class="visually-hidden">Téléphone :</span> {% if member.phone_number %}<a href="tel:{{ member.phone_number|cut:" " }}">{{ member.phone_number }}</a>{% else %}<span class="text-muted">Pas de téléphone</span>{% endif %}</li>
+                    <li><i class="fas fa-calendar-check" aria-hidden="true"></i> Membre depuis le {{ member.since|date:"d/m/Y" }} <span class="text-muted">({{ member.since_label|lower }})</span></li>
+                </ul>
+                {% if links %}<div class="d-flex flex-wrap gap-2 mt-3">{% for label, url in links %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">{{ label }}</a>{% endfor %}</div>{% endif %}
             </div>
-        </div>
-        <div class="dropdown">
-            <button class="btn btn-primary" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-bars me-2" aria-hidden="true"></i>Actions</button>
-            {% include 'includes/member_menu.html' with back='?fiche=1' %}
+            <div class="dropdown ma-head-actions">
+                <button class="btn btn-primary" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-bars me-2" aria-hidden="true"></i>Actions</button>
+                {% include 'includes/member_menu.html' with back='?fiche=1' %}
+            </div>
         </div>
     </header>
 
-    <section class="card mb-4" aria-label="Profil">
+    <section class="card mb-4" aria-labelledby="bio-title">
         <div class="card-body p-4">
-            <div class="ma-section row g-3">
-                <div class="col-sm-6"><h2 class="h6 text-muted mb-1">Fonction</h2><div class="fs-5 fw-semibold text-break">{{ member.job_title|default:"Non renseignée" }}</div></div>
-                <div class="col-sm-6"><h2 class="h6 text-muted mb-1">Institution</h2><div class="fs-5 fw-semibold text-break">{{ member.department|default:"Non renseignée" }}</div></div>
-            </div>
-            <div class="ma-section"><h2 class="h6 text-muted">Biographie</h2><div class="ma-text">{% if member.bio %}{{ member.bio|clean_html }}{% else %}Non renseignée{% endif %}</div></div>
+            <h2 class="h6 text-muted" id="bio-title">Biographie</h2>
+            <div class="ma-text">{% if member.bio %}{{ member.bio|clean_html }}{% else %}<span class="text-muted">Non renseignée</span>{% endif %}</div>
         </div>
     </section>
 
-    <details class="ma-more">
-        <summary>Coordonnées et réseaux</summary>
-        <div><dl class="row mb-0">
-            <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8"><a href="mailto:{{ member.email }}">{{ member.email }}</a></dd>
-            <dt class="col-sm-4">Téléphone</dt><dd class="col-sm-8">{{ member.phone_number|default:"—" }}</dd>
-            {% for label, url in links %}<dt class="col-sm-4">{{ label }}</dt><dd class="col-sm-8"><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a></dd>{% endfor %}
-        </dl></div>
-    </details>
     <details class="ma-more">
         <summary>Compte</summary>
         <div><dl class="row mb-0">
             <dt class="col-sm-4">Rôle</dt><dd class="col-sm-8">{{ member.get_role_display }}</dd>
             <dt class="col-sm-4">Espace de gestion</dt><dd class="col-sm-8">{% if member.can_access_backoffice %}Accès autorisé{% else %}Sans accès{% endif %}</dd>
-            <dt class="col-sm-4">Membre depuis</dt><dd class="col-sm-8 mb-0">{{ member.date_started|date:"d/m/Y"|default:"—" }}</dd>
         </dl></div>
     </details>
 </div>

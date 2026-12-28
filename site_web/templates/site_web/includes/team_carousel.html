@@ -17,7 +17,7 @@
                     {% if member.profile_picture %}
                     <img class="team-photo-bg" src="{{ member.profile_picture|thumb_url:640 }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
                     <img class="team-photo-img" src="{{ member.profile_picture|thumb_url:640 }}" alt="{{ member.get_full_name }}" loading="lazy" decoding="async">
-                    {% else %}<span class="team-initials" aria-hidden="true">{{ member.prenom|slice:":1" }}{{ member.nom|slice:":1" }}</span>{% endif %}
+                    {% else %}<span class="team-initials" aria-hidden="true">{{ member.initials }}</span>{% endif %}
                 </div>
                 <h3>{{ member.get_full_name }}</h3>
                 {% if member.job_title %}<p>{{ member.t.job_title }}</p>{% endif %}

@@ -2,6 +2,7 @@
 {% load static %}
 {% load clean_tags %}
 {% load i18n %}
+{% load photo_tags %}
 
 {% block title %}{{ member.get_full_name }} - Zabantu{% endblock %}
 
@@ -9,6 +10,7 @@
 {% block banner_subtitle %}{{ member.t.job_title|default_if_none:"" }}{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{% static 'site_web/css/includes/team_photo.css' %}">
 <link rel="stylesheet" href="{% static 'site_web/css/public_member_detail.css' %}">
 
 <div class="container">
@@ -16,9 +18,12 @@
         <!-- Photo et informations principales -->
         <div class="col-lg-4 mb-4">
             <div class="member-profile">
-                <img src="{{ member.get_profile_picture }}" 
-                     class="profile-img" 
-                     alt="{{ member.get_full_name }}">
+                <div class="team-photo{% if not member.profile_picture %} is-empty{% endif %}">
+                    {% if member.profile_picture %}
+                    <img class="team-photo-bg" src="{{ member.profile_picture|thumb_url:640 }}" alt="" aria-hidden="true">
+                    <img class="team-photo-img" src="{{ member.profile_picture|thumb_url:640 }}" alt="{{ member.get_full_name }}">
+                    {% else %}<span class="team-initials" aria-hidden="true">{{ member.initials }}</span>{% endif %}
+                </div>
                 
                 <div class="p-4">
                     <h4 class="mb-3">{{ member.get_full_name }}</h4>
@@ -29,31 +34,12 @@
                     
                     <!-- Liens sociaux -->
                     <div class="social-links-container mb-4">
-                        {% if member.social_linkedin %}
-                        <a href="{{ member.social_linkedin }}" target="_blank" class="social-link">
-                            <i class="fab fa-linkedin-in"></i>
-                        </a>
-                        {% endif %}
-                        {% if member.social_twitter %}
-                        <a href="{{ member.social_twitter }}" target="_blank" class="social-link">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        {% endif %}
-                        {% if member.social_facebook %}
-                        <a href="{{ member.social_facebook }}" target="_blank" class="social-link">
-                            <i class="fab fa-facebook-f"></i>
-                        </a>
-                        {% endif %}
-                        {% if member.scholar_link %}
-                        <a href="{{ member.scholar_link }}" target="_blank" class="social-link">
-                            <i class="fas fa-graduation-cap"></i>
-                        </a>
-                        {% endif %}
-                        {% if member.personal_website %}
-                        <a href="{{ member.personal_website }}" target="_blank" class="social-link">
-                            <i class="fas fa-globe"></i>
-                        </a>
-                        {% endif %}
+                        {% if member.social_linkedin %}<a href="{{ member.social_linkedin }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>{% endif %}
+                        {% if member.social_twitter %}<a href="{{ member.social_twitter }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Twitter / X"><i class="fab fa-twitter" aria-hidden="true"></i></a>{% endif %}
+                        {% if member.social_facebook %}<a href="{{ member.social_facebook }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>{% endif %}
+                        {% if member.social_instagram %}<a href="{{ member.social_instagram }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>{% endif %}
+                        {% if member.scholar_link %}<a href="{{ member.scholar_link }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Google Scholar"><i class="fas fa-graduation-cap" aria-hidden="true"></i></a>{% endif %}
+                        {% if member.personal_website %}<a href="{{ member.personal_website }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="{% translate "Site web" %}"><i class="fas fa-globe" aria-hidden="true"></i></a>{% endif %}
                     </div>
                     
                     <!-- Métadonnées -->

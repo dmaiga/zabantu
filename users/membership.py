@@ -22,6 +22,18 @@ def current_members():
         from_site=Case(When(arrived, then=Value(True)), default=Value(False), output_field=BooleanField()))
 
 
+def member_since(member):
+    """(date, explication) : validation de la demande pour qui est arrivé par le site, sinon début ou ajout par l'équipe."""
+    application = getattr(member, 'membership_application', None)
+    from_site = getattr(member, 'from_site', None)
+    if from_site is None:
+        from_site = application is not None and (
+            member.created_at >= application.created_at or hasattr(member, 'participant_profile'))
+    if from_site and application.reviewed_at:
+        return application.reviewed_at, 'Demande validée'
+    return member.date_started or member.created_at, "Ajouté par l'équipe"
+
+
 def pending_applications(query=''):
     return _search(MembershipApplication.objects.filter(status=Status.PENDING), query)
 

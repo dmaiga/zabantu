@@ -9,7 +9,7 @@ from ..filters import MemberFilterForm
 from ..listing import paginate
 from ..forms import CustomMemberCreationForm, CustomUserCreationForm, CustomUserUpdateForm
 from ..permissions import moderator_required
-from ..membership import APPLICATION_TEXTS, current_members, membership_tabs
+from ..membership import APPLICATION_TEXTS, current_members, member_since, membership_tabs
 from ..models import CustomUser
 
 
@@ -35,6 +35,8 @@ def user_list_view(request):
     members = form.apply(current_members().select_related('membership_application').defer(
         'bio', 'bio_en', *(f'membership_application__{name}' for name in APPLICATION_TEXTS)).order_by('nom', 'prenom'))
     page_obj, querystring = paginate(request, members)
+    for member in page_obj:
+        member.since, member.since_label = member_since(member)
     return render(request, 'users/user_list.html', {
         'form': form,
         'page_obj': page_obj,
@@ -48,6 +50,7 @@ def user_list_view(request):
 @moderator_required
 def user_detail_view(request, id):
     user = get_object_or_404(CustomUser.objects.select_related('membership_application'), id=id)
+    user.since, user.since_label = member_since(user)
     return render(request, 'users/user_detail.html', {
         'user_detail': user,
         'application': getattr(user, 'membership_application', None),

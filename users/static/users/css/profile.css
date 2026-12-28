@@ -5,17 +5,13 @@
     height: 140px;
 }
 
-.profile-picture {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
+.profile-picture-wrapper .avatar {
     border: 4px solid white;
     box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     transition: 0.3s;
 }
 
-.profile-picture-wrapper:hover .profile-picture {
+.profile-picture-wrapper:hover .avatar {
     transform: scale(1.05);
 }
 

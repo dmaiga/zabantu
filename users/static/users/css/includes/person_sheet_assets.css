@@ -9,3 +9,13 @@
 .ma-menu { min-width: 15rem; max-width: calc(100vw - 2rem); }
 .ma-menu .dropdown-item { white-space: normal; }
 .ma-photo { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; }
+.ma-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.25rem; align-items: start; }
+.ma-head-body { overflow-wrap: anywhere; }
+.ma-contact { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.ma-contact i { width: 1.25rem; margin-right: .35rem; color: var(--zabantu-texte-secondaire); text-align: center; }
+@media (max-width: 575.98px) {
+    .ma-head { grid-template-columns: minmax(0, 1fr) auto; }
+    .ma-head-body { grid-column: 1 / -1; }
+    .ma-head > .avatar { grid-row: 1; }
+    .ma-head-actions { grid-row: 1; grid-column: 2; }
+}

@@ -281,6 +281,44 @@ class MembersPageTests(TestCase):
         self.assertEqual([queries(u) for u in urls], before)
 
 
+class MemberSheetTests(TestCase):
+    """Fiches sans photo : des initiales, jamais une image introuvable."""
+
+    def setUp(self):
+        self.member = make_user('membre', prenom='Awa', is_public=True, phone_number='+223 70 00 00 01', job_title='Doctorante')
+        self.moderator = make_user('moderateur', prenom='Oumar')
+
+    def test_public_page_without_a_photo_shows_the_initials(self):
+        r = self.client.get(reverse('public_member_detail', args=[self.member.pk]))
+        self.assertContains(r, '<span class="team-initials" aria-hidden="true">AT</span>', html=True)
+        self.assertNotContains(r, 'default-profile')
+        self.assertNotContains(r, 'class="team-photo-img"')
+
+    def test_own_profiles_without_a_photo_show_the_initials(self):
+        self.client.force_login(self.moderator)
+        r = self.client.get(reverse('profile'))
+        self.assertContains(r, '>OT</span>')
+        self.assertNotContains(r, 'default-profile')
+
+    def test_backoffice_sheet_gives_the_contact_details_at_the_top(self):
+        self.client.force_login(self.moderator)
+        html = self.client.get(reverse('user_detail', args=[self.member.pk])).content.decode()
+        head = html[html.index('ma-head'):html.index('Biographie')]
+        for text in ('AT', 'Doctorante', self.member.email, '+223 70 00 00 01', 'Membre depuis le', 'ajouté par l'):
+            self.assertIn(text, head)
+
+    def test_membership_date_is_the_same_in_the_list_and_on_the_sheet(self):
+        application = apply()
+        application.approve(self.moderator)
+        MembershipApplication.objects.filter(pk=application.pk).update(reviewed_at='2026-03-05T10:00:00Z')
+        self.client.force_login(self.moderator)
+        for url in (reverse('user_list'), reverse('user_detail', args=[application.member.pk])):
+            self.assertContains(self.client.get(url), '05/03/2026')
+
+    def test_a_name_without_letters_does_not_break_the_initials(self):
+        self.assertEqual(get_user_model()(prenom='', nom='').initials, '?')
+
+
 class MigrationTests(TestCase):
     def test_current_active_members_stay_visible(self):
         active, moderator = make_user('membre'), make_user('moderateur')

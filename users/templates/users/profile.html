@@ -8,7 +8,7 @@
     <div class="card text-center p-4 mb-4">
 
         <div class="profile-picture-wrapper mx-auto">
-            <img src="{{ user.get_profile_picture }}" class="profile-picture" alt="Photo">
+            {% include 'includes/avatar.html' with person=user size=140 %}
 
             <a href="{% url 'profile_edit' %}" class="picture-edit-overlay">
                 <i class="fas fa-camera"></i>

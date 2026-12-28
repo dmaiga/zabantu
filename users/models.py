@@ -103,11 +103,10 @@ class CustomUser(TranslatableMixin, AbstractUser):
         """Retourne le prénom."""
         return self.prenom
     
-    def get_profile_picture(self):
-        """Retourne l'URL de la photo de profil ou une image par défaut."""
-        if self.profile_picture:
-            return self.profile_picture.url
-        return '/static/images/default-profile.png'
+    @property
+    def initials(self):
+        """Affichées sur fond vert à la place d'une photo absente (includes/avatar.html)."""
+        return f'{self.prenom[:1]}{self.nom[:1]}'.upper() or '?'
     
     def get_social_links(self):
         """Retourne les liens sociaux sous forme de dictionnaire."""

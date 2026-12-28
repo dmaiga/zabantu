@@ -173,5 +173,24 @@
 #sidebar .badge.bg-danger,
 .nav-tabs .badge.bg-danger { background-color: var(--zabantu-erreur) !important; color: var(--zabantu-blanc) !important; }
 
+/* ---------- Photo ronde d'une personne, ou ses initiales ---------- */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: var(--avatar, 96px);
+    height: var(--avatar, 96px);
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--zabantu-action);
+    color: var(--zabantu-blanc);
+    font-size: calc(var(--avatar, 96px) * .36);
+    font-weight: 600;
+    line-height: 1;
+}
+
+.avatar[hidden] { display: none; }
+
 /* ---------- Texte ---------- */
 .text-muted { color: var(--zabantu-texte-secondaire) !important; }
