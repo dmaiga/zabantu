@@ -14,7 +14,6 @@ class NewsletterForm(forms.ModelForm):
             })
         }
 
-# users/forms.py ou site_web/forms.py
 
 from django import forms
 from .models import ContactMessage, MembershipApplication

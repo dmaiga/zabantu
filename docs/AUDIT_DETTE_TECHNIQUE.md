@@ -13,14 +13,9 @@ Seuls les points encore ouverts figurent ici. Django est en 5.2 (LTS).
 |---|----------|--------|----------|--------|---------------|
 | V1 | La production tourne sur PostgreSQL 13, sans correctifs de sécurité et sous le minimum de Django 5.2 (contourné par `DB_AUTORISER_POSTGRES_13`) | Changer d'hébergeur ou obtenir PostgreSQL 14 ou plus, puis retirer la variable (voir [DEPLOIEMENT_PROD.md](DEPLOIEMENT_PROD.md), section 2 quater) | P2 | M | selon l'hébergeur |
 
-## Confort
-
-| # | Problème | Action | Priorité | Effort | Durée estimée |
-|---|----------|--------|----------|--------|---------------|
-| C1 | Fichiers trop gros : `site_web/views.py` (656 lignes), `site_web/models.py` (522), `courses/views.py` (426), `courses/admin_views.py` (404), plusieurs gabarits de 350 à 613 lignes | Découper progressivement | P3 | L | plus de 5 jours, par étapes |
-
 ## Fermés depuis le dernier audit
 
+- **C1 (gros fichiers)** : `site_web` (vues et modèles) et `courses` (vues, backoffice et formulaires) sont découpés par sujet, 255 lignes au plus par fichier. Chaque définition a été déplacée à l'identique ; les imports existants fonctionnent toujours.
 - **C2 (CSS)** : le style est sorti des gabarits, toutes les couleurs sont dans `couleurs.css` et un thème commun applique la même hiérarchie au site public, au backoffice et à l'espace participant (voir [INTERFACE.md](../INTERFACE.md)). Plus de bleu Bootstrap ; contrastes vérifiés sur 75 pages.
 - **S7 (envoi d'images sans connexion)** : l'adresse d'envoi d'images de Summernote acceptait n'importe quel visiteur. Elle est réservée aux comptes qui ont accès au backoffice.
 - **A3 (éditeurs)** : Summernote est le seul éditeur, dans le backoffice comme dans `/admin/`. TinyMCE et CKEditor sont retirés ; les champs restent les mêmes en base, aucun contenu n'a changé.

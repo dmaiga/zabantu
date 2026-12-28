@@ -7,7 +7,7 @@ from users.permissions import moderator_required
 from .models import Gallery, Photo
 from .forms import GalleryForm, PhotoForm
 
-# Consultation (le site public a ses propres pages : site_web/views.py)
+# Consultation (le site public a ses propres pages : site_web/views/)
 @login_required
 def gallery_list(request):
     galleries = Gallery.objects.all().prefetch_related('photos')

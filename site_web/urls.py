@@ -39,9 +39,7 @@ urlpatterns = [
     # Guelekan
     path('guelekans/', public_guelekan_list, name='public_guelekan_list'),
     path('guelekans/<slug:slug>/', public_guelekan_detail, name='public_guelekan_detail'),
-    #05_08
     path('about/', about_view, name='about'),
-    #06_08
     
     path('contact/', contact, name='contact'),
     path('soutenir/', donate, name='donate'),
@@ -55,7 +53,6 @@ urlpatterns = [
     path('galerie/<slug:slug>/', detail_galerie, name='detail_galerie'),
     path('photos/', toutes_photos, name='toutes_photos'),
     path('photo/<int:pk>/', detail_photo, name='detail_photo'),
-   #16_08
     path('newsletter/subscribe/', newsletter_subscribe, name='newsletter_subscribe'),
     path('newsletter/unsubscribe/<uuid:token>/', newsletter_unsubscribe, name='newsletter_unsubscribe'),
     
