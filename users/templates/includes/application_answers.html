@@ -1,0 +1,4 @@
+{# Réponses qui permettent d'évaluer une candidature. Paramètre : application #}
+<div class="ma-section"><h2 class="h6 text-muted">Centres de recherche</h2><div class="ma-text">{{ application.research_interests|linebreaksbr }}</div></div>
+<div class="ma-section"><h2 class="h6 text-muted">Ce que la personne propose d'apporter à Zabantu</h2><div class="ma-text">{{ application.contribution|linebreaksbr }}</div></div>
+<div class="ma-section"><h2 class="h6 text-muted">Ce qu'elle attend de l'adhésion pour sa carrière</h2><div class="ma-text">{{ application.career_benefit|linebreaksbr|default:"—" }}</div></div>

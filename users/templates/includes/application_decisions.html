@@ -1,0 +1,10 @@
+{# Historique des décisions sur une demande. Paramètre : application #}
+{% for decision in application.decisions.all %}
+<div class="{% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+    <strong>{{ decision.get_previous_status_display }} → {{ decision.get_new_status_display }}</strong>
+    <div class="small text-muted">{{ decision.created_at|date:"d/m/Y H:i" }} · {% if decision.decided_by %}{{ decision.decided_by.get_full_name|default:decision.decided_by.username }}{% else %}utilisateur supprimé{% endif %}</div>
+    {% if decision.comment %}<p class="mb-0 mt-1">{{ decision.comment|linebreaksbr }}</p>{% endif %}
+</div>
+{% empty %}
+<p class="mb-0">Aucune décision enregistrée.</p>
+{% endfor %}

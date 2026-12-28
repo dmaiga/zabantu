@@ -30,6 +30,9 @@ def membership_application_detail(request, pk):
         MembershipApplication.objects.select_related('member', 'reviewed_by', 'revoked_by')
         .prefetch_related('decisions__decided_by'), pk=pk,
     )
+    # Une personne, une fiche : demande validée, tout est sur celle du membre
+    if application.status == MembershipApplication.Status.APPROVED and application.member:
+        return redirect('user_detail', id=application.member_id)
     fields = ('scholar_link', 'social_linkedin', 'personal_website', 'social_facebook', 'social_twitter', 'social_instagram')
     links = [(application._meta.get_field(name).verbose_name, getattr(application, name))
              for name in fields if getattr(application, name)]

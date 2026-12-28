@@ -16,7 +16,8 @@
     {% endif %}
     <li><a class="dropdown-item py-2" href="{% url 'update_user' member.pk %}"><i class="fas fa-pen fa-fw me-2" aria-hidden="true"></i>Modifier</a></li>
     <li><a class="dropdown-item py-2" href="mailto:{{ member.email }}"><i class="fas fa-envelope fa-fw me-2" aria-hidden="true"></i>Écrire</a></li>
-    {% if application %}<li><a class="dropdown-item py-2" href="{% url 'membership_application_detail' application.pk %}"><i class="fas fa-file-lines fa-fw me-2" aria-hidden="true"></i>Demande d'adhésion</a></li>{% endif %}
+    {% if application and not sheet %}<li><a class="dropdown-item py-2" href="{% url 'user_detail' member.pk %}#demande"><i class="fas fa-file-lines fa-fw me-2" aria-hidden="true"></i>Demande d'adhésion</a></li>{% endif %}
+    {% if sheet and application.status == 'approved' and member.role == 'membre' %}<li><button type="button" class="dropdown-item py-2" data-bs-toggle="modal" data-bs-target="#reset"><i class="fas fa-clock-rotate-left fa-fw me-2" aria-hidden="true"></i>Remettre en attente</button></li>{% endif %}
     {% if member.role == 'membre' and member.is_active %}
     <li><hr class="dropdown-divider"></li>
     <li><button type="button" class="dropdown-item py-2 text-danger" data-bs-toggle="modal" data-bs-target="#deactivate" data-url="{% url 'member_group' member.pk 'desactiver' %}{{ back }}" data-name="{{ member.get_full_name }}" data-reason="{% if application.status == 'approved' %}1{% endif %}"><i class="fas fa-user-slash fa-fw me-2" aria-hidden="true"></i>Désactiver</button></li>

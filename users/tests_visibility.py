@@ -68,11 +68,31 @@ class ApprovalTests(TestCase):
             return targets
         self.assertEqual(offered(), {'approve', 'reject'})
         self.application.approve(self.moderator)
-        self.assertEqual(offered(), {'revoke', 'reset'})
         self.application.revoke(self.moderator, 'x')
         self.assertEqual(offered(), {'approve', 'reset'})
         self.application.reject(self.moderator, 'x')
         self.assertEqual(offered(), {'approve', 'reset'})
+
+    def test_one_person_has_a_single_sheet(self):
+        page = reverse('membership_application_detail', args=[self.application.pk])
+        self.assertEqual(self.client.get(page).status_code, 200)
+        self.application.approve(self.moderator, 'Bon dossier')
+        sheet = reverse('user_detail', args=[self.application.member.pk])
+        self.assertRedirects(self.client.get(page), sheet)
+        r = self.client.get(sheet)
+        for text in ('id="demande"', 'Sahel', 'Bamako, Mali', 'Bon dossier', 'data-bs-target="#reset"', 'data-bs-target="#deactivate"'):
+            self.assertContains(r, text)
+        # Rien n'est répété : contact, fonction et institution ne figurent qu'en tête
+        folded = r.content.decode().split('id="demande"')[1]
+        for text in (self.application.email, 'USJPB', 'Doctorant(e)'):
+            self.assertNotIn(text, folded.split('Compte</summary>')[0])
+        self.application.revoke(self.moderator, 'x')
+        self.assertRedirects(self.client.get(sheet), page)
+
+    def test_contact_details_of_a_candidate_are_at_the_top(self):
+        html = self.client.get(reverse('membership_application_detail', args=[self.application.pk])).content.decode()
+        self.assertIn(self.application.email, html.split('<details')[0].split('ma-head-body')[1].split('ma-head-actions')[0])
+        self.assertContains(self.client.get(reverse('membership_application_detail', args=[self.application.pk])), '>DA</span>')
 
     def test_approving_someone_already_shown_does_not_hide_them(self):
         existing = make_user('membre', is_public=True)

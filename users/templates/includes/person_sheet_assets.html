@@ -3,6 +3,9 @@
 <link rel="stylesheet" href="{% static 'users/css/includes/person_sheet_assets.css' %}">
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+// Un lien vers une partie repliée (« …#demande ») l'ouvre
+var cible = location.hash && document.getElementById(location.hash.slice(1));
+if (cible && cible.tagName === 'DETAILS') { cible.open = true; cible.scrollIntoView(); }
 document.querySelectorAll('.modal').forEach(function (modal) {
     modal.addEventListener('shown.bs.modal', function () { var field = modal.querySelector('textarea'); if (field) { field.focus(); } });
 });

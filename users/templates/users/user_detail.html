@@ -18,15 +18,14 @@
                 </h1>
                 {% if member.job_title or member.department %}<p class="mb-0 fw-semibold">{{ member.job_title|default:"" }}{% if member.job_title and member.department %} · {% endif %}{{ member.department|default:"" }}</p>{% endif %}
                 <ul class="ma-contact">
-                    <li><i class="fas fa-envelope" aria-hidden="true"></i><span class="visually-hidden">E-mail :</span> <a href="mailto:{{ member.email }}">{{ member.email }}</a></li>
-                    <li><i class="fas fa-phone" aria-hidden="true"></i><span class="visually-hidden">Téléphone :</span> {% if member.phone_number %}<a href="tel:{{ member.phone_number|cut:" " }}">{{ member.phone_number }}</a>{% else %}<span class="text-muted">Pas de téléphone</span>{% endif %}</li>
+                    {% include 'includes/contact_lines.html' with email=member.email phone=member.phone_number %}
                     <li><i class="fas fa-calendar-check" aria-hidden="true"></i> Membre depuis le {{ member.since|date:"d/m/Y" }} <span class="text-muted">({{ member.since_label|lower }})</span></li>
                 </ul>
                 {% if links %}<div class="d-flex flex-wrap gap-2 mt-3">{% for label, url in links %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">{{ label }}</a>{% endfor %}</div>{% endif %}
             </div>
             <div class="dropdown ma-head-actions">
                 <button class="btn btn-primary" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-bars me-2" aria-hidden="true"></i>Actions</button>
-                {% include 'includes/member_menu.html' with back='?fiche=1' %}
+                {% include 'includes/member_menu.html' with back='?fiche=1' sheet=True %}
             </div>
         </div>
     </header>
@@ -38,6 +37,18 @@
         </div>
     </section>
 
+    {% if application %}
+    {# Seulement ce que la fiche ne dit pas déjà : nom, contact, fonction, photo et biographie sont au-dessus #}
+    <details class="ma-more" id="demande">
+        <summary>Demande d'adhésion du {{ application.created_at|date:"d/m/Y" }}</summary>
+        <div>
+            {% if application.status != 'approved' %}<p><a href="{% url 'membership_application_detail' application.pk %}" class="btn btn-sm btn-primary">Examiner la demande</a></p>{% endif %}
+            {% include 'includes/application_answers.html' %}
+            <div class="ma-section">{% include 'includes/application_context.html' %}</div>
+            <div class="ma-section"><h2 class="h6 text-muted">Décisions</h2>{% include 'includes/application_decisions.html' %}</div>
+        </div>
+    </details>
+    {% endif %}
     <details class="ma-more">
         <summary>Compte</summary>
         <div><dl class="row mb-0">
@@ -48,5 +59,9 @@
 </div>
 
 {% include 'includes/deactivate_modal.html' %}
+{% if application.status == 'approved' %}
+{% url 'membership_application_action' application.pk 'reset' as reset_url %}
+{% include 'includes/comment_modal.html' with id='reset' url=reset_url title='Remettre en attente la demande de '|add:application.full_name help="La demande revient dans la liste à examiner. La personne n'est plus membre et disparaît du site en attendant." label='Raison du réexamen' button='Remettre en attente' btn_class='btn-primary' %}
+{% endif %}
 {% endwith %}
 {% endblock %}

@@ -106,6 +106,11 @@ class MembershipApplication(models.Model):
         return f"{self.full_name} ({self.get_status_display()})"
 
     @property
+    def initials(self):
+        """Affichées à la place d'une photo absente, comme pour un membre (includes/avatar.html)."""
+        return ''.join(part[:1] for part in self.full_name.split()[:2]).upper() or '?'
+
+    @property
     def residence(self):
         """Ville et pays ; `city_country` est vide sur les demandes reçues pendant que le formulaire ne le remplissait pas."""
         return self.city_country or ', '.join(filter(None, (self.city, self.country)))

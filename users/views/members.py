@@ -49,11 +49,17 @@ def user_list_view(request):
 
 @moderator_required
 def user_detail_view(request, id):
-    user = get_object_or_404(CustomUser.objects.select_related('membership_application'), id=id)
+    user = get_object_or_404(
+        CustomUser.objects.select_related('membership_application')
+        .prefetch_related('membership_application__decisions__decided_by'), id=id)
+    application = getattr(user, 'membership_application', None)
+    # Une personne, une fiche : refusée ou désactivée, c'est celle de sa demande, où l'on revient sur la décision
+    if application and not user.is_active and application.status != application.Status.APPROVED:
+        return redirect('membership_application_detail', pk=application.pk)
     user.since, user.since_label = member_since(user)
     return render(request, 'users/user_detail.html', {
         'user_detail': user,
-        'application': getattr(user, 'membership_application', None),
+        'application': application,
         'links': [(label, url) for label, url in (
             ('Google Scholar', user.scholar_link), ('LinkedIn', user.social_linkedin), ('Site web', user.personal_website),
             ('Facebook', user.social_facebook), ('Twitter / X', user.social_twitter), ('Instagram', user.social_instagram),
