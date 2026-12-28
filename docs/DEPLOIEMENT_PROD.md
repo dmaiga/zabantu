@@ -107,7 +107,6 @@ Les trois tâches sont en place :
 | Fréquence | Tâche |
 |-----------|-------|
 | Toutes les 5 minutes | `publish_scheduled` (3.1) |
-| Toutes les 5 minutes | visite de `/health` (3.1 bis), **à ajouter** |
 | Tous les jours à 2 h | `backup_db.sh` (3.2) |
 | Tous les jours à 2 h 30 | `backup_media.sh` (3.2) |
 
@@ -117,12 +116,8 @@ Un contenu « Programmé » est publié, puis annoncé aux abonnés, par cette c
 */5 * * * * cd /home/cp2594820p30/repositories/zabantu && /home/cp2594820p30/virtualenv/repositories/zabantu/3.13/bin/python manage.py publish_scheduled >> /home/cp2594820p30/repositories/zabantu/logs/publish_scheduled.log 2>&1
 ```
 
-### 3.1 bis Garder l'application éveillée
-L'hébergeur arrête l'application quand personne ne la visite ; la visite suivante attend son redémarrage (3 à 7 secondes mesurées). Une visite toutes les 5 minutes l'évite :
-```cron
-*/5 * * * * curl -fsS -m 30 -o /dev/null https://zabantu.net/health
-```
-`/health` répond `ok` si l'application et la base fonctionnent (503 sinon), sans donnée et sans cache. Un service comme UptimeRobot peut la visiter à la place du cron : il préviendra aussi quand le site est arrêté.
+### 3.1 bis Surveillance
+`/health` répond `ok` si l'application et la base fonctionnent (503 sinon), sans donnée et sans cache : utile à un service de surveillance. Pas de tâche cron pour garder l'application éveillée (décision du 28 décembre 2026) : la première visite après une période sans trafic attend donc son redémarrage par l'hébergeur (environ 3 secondes).
 
 ### 3.2 Sauvegardes
 `backup_db.sh` (base PostgreSQL, `pg_dump -Fc`) et `backup_media.sh` (archive de `MEDIA_ROOT`, sans les miniatures). Ils lisent `DB_*` et `MEDIA_ROOT` dans le `.env` sans l'exécuter, écrivent dans `/home/cp2594820p30/backups/zabantu` (hors de `public_html`, lisibles par le seul propriétaire), contrôlent chaque sauvegarde et suppriment celles de plus de 14 jours (`KEEP_DAYS`). `deploy.sh` les lance aussi avant chaque mise à jour.
