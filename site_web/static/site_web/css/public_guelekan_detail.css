@@ -58,7 +58,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: #666;
+    color: var(--zabantu-texte-secondaire);
     font-size: 0.9rem;
 }
 
@@ -164,13 +164,13 @@
     font-size: 1rem;
     font-weight: 600;
     margin: 0 0 0.5rem 0;
-    color: var(--zabantu-texte-page);
+    color: var(--zabantu-texte);
     line-height: 1.3;
 }
 
 .gallery-description {
     font-size: 0.85rem;
-    color: #666;
+    color: var(--zabantu-texte-secondaire);
     line-height: 1.4;
     margin: 0 0 0.75rem 0;
     flex-grow: 1;
@@ -180,7 +180,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: #007bff;
+    color: var(--zabantu-action);
     text-decoration: none;
     font-size: 0.9rem;
     font-weight: 500;
@@ -189,7 +189,7 @@
 }
 
 .gallery-link:hover {
-    color: #0056b3;
+    color: var(--zabantu-action-survol);
 }
 
 .gallery-link svg {
@@ -208,7 +208,7 @@
     justify-content: center;
     height: 100%;
     background: var(--zabantu-fond-page);
-    color: var(--zabantu-texte-discret);
+    color: var(--zabantu-texte-secondaire);
 }
 
 .gallery-placeholder svg {
@@ -229,14 +229,14 @@
 .section-header h2 {
     font-size: 1.4rem;
     font-weight: 600;
-    color: var(--zabantu-texte-page);
+    color: var(--zabantu-texte);
     margin: 0;
 }
 
 .section-icon {
     width: 24px;
     height: 24px;
-    color: #007bff;
+    color: var(--zabantu-action);
 }
 
 /* Responsive adjustments */
@@ -292,14 +292,14 @@
 .section-header h2 {
     font-size: 1.4rem;
     font-weight: 600;
-    color: var(--zabantu-texte-page);
+    color: var(--zabantu-texte);
     margin: 0;
 }
 
 .section-icon {
     width: 24px;
     height: 24px;
-    color: #007bff;
+    color: var(--zabantu-action);
 }
 
 /* Responsive adjustments */
@@ -346,7 +346,7 @@
     flex-direction: column;
     gap: 2rem;
     padding-top: 2rem;
-    border-top: 1px solid #eee;
+    border-top: 1px solid var(--zabantu-bordure);
     margin-top: 3rem;
 }
 
@@ -363,13 +363,13 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    color: #007bff;
+    color: var(--zabantu-action);
     text-decoration: none;
     font-weight: 500;
 }
 
 .back-button:hover {
-    color: #0056b3;
+    color: var(--zabantu-action-survol);
 }
 
 .social-sharing {
@@ -389,9 +389,9 @@
     transition: background-color 0.2s ease;
 }
 
-.social-button.facebook { color: #1877f2; }
-.social-button.twitter { color: #1da1f2; }
-.social-button.email { color: #666; }
+.social-button.facebook { color: var(--zabantu-facebook); }
+.social-button.twitter { color: var(--zabantu-x); }
+.social-button.email { color: var(--zabantu-texte-secondaire); }
 
 .social-button:hover {
     background-color: var(--zabantu-fond-page);

@@ -9,7 +9,7 @@
 }
 
 .card-title a:hover {
-    color: var(--zabantu-secondary) !important;
+    color: var(--zabantu-secondary-fonce) !important;
 }
 
 .search-form .form-control:focus {
@@ -23,7 +23,7 @@
 }
 
 .page-link {
-    color: var(--zabantu-secondary);
+    color: var(--zabantu-secondary-fonce);
 }
 
 .page-link:hover {

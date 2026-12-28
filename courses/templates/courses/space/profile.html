@@ -38,7 +38,7 @@
     <input type="hidden" name="public_profile" value="1">
     <div class="mb-3">
       <label class="form-label" for="{{ member_form.profile_picture.id_for_label }}">{{ member_form.profile_picture.label }} <small class="text-muted fw-normal">{% translate "(5 Mo max)" %}</small></label>
-      <img src="{{ user.get_profile_picture }}" alt="" id="memberPhotoPreview" style="display:block; width:96px; height:96px; object-fit:cover; border-radius:50%; margin-bottom:.75rem; border:2px solid #e3e7dc;">
+      <img src="{{ user.get_profile_picture }}" alt="" id="memberPhotoPreview" style="display:block; width:96px; height:96px; object-fit:cover; border-radius:50%; margin-bottom:.75rem; border:2px solid var(--zabantu-bordure);">
       {{ member_form.profile_picture }}
       {% for error in member_form.profile_picture.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
     </div>
@@ -62,7 +62,7 @@
   </form>
   {% else %}
   <div class="d-flex gap-3 align-items-start flex-wrap">
-    <img src="{{ user.get_profile_picture }}" alt="" style="width:88px; height:88px; object-fit:cover; border-radius:50%; border:2px solid #e3e7dc; flex-shrink:0;">
+    <img src="{{ user.get_profile_picture }}" alt="" style="width:88px; height:88px; object-fit:cover; border-radius:50%; border:2px solid var(--zabantu-bordure); flex-shrink:0;">
     <div style="min-width:0; flex:1;">
       {% if user.bio %}<div class="mb-2">{{ user.bio|clean_html|linebreaks }}</div>{% else %}<p class="sp-empty mb-2">{% translate "Vous n'avez pas encore rédigé de biographie." %}</p>{% endif %}
       <div class="d-flex flex-wrap gap-2">

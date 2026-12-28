@@ -18,10 +18,10 @@ Seuls les points encore ouverts figurent ici. Django est en 5.2 (LTS).
 | # | Problème | Action | Priorité | Effort | Durée estimée |
 |---|----------|--------|----------|--------|---------------|
 | C1 | Fichiers trop gros : `site_web/views.py` (656 lignes), `site_web/models.py` (522), `courses/views.py` (426), `courses/admin_views.py` (404), plusieurs gabarits de 350 à 613 lignes | Découper progressivement | P3 | L | plus de 5 jours, par étapes |
-| C2 | CSS : le style est sorti des gabarits (44 fichiers) et les 30 couleurs communes sont dans `couleurs.css`. Restent 130 couleurs isolées, souvent très proches, et des cartes, boutons et champs redéfinis page par page | Regrouper ces variantes, avec le design system (l'apparence changera légèrement) | P3 | M | 2 à 3 jours, par étapes |
 
 ## Fermés depuis le dernier audit
 
+- **C2 (CSS)** : le style est sorti des gabarits, toutes les couleurs sont dans `couleurs.css` et un thème commun applique la même hiérarchie au site public, au backoffice et à l'espace participant (voir [INTERFACE.md](../INTERFACE.md)). Plus de bleu Bootstrap ; contrastes vérifiés sur 75 pages.
 - **S7 (envoi d'images sans connexion)** : l'adresse d'envoi d'images de Summernote acceptait n'importe quel visiteur. Elle est réservée aux comptes qui ont accès au backoffice.
 - **A3 (éditeurs)** : Summernote est le seul éditeur, dans le backoffice comme dans `/admin/`. TinyMCE et CKEditor sont retirés ; les champs restent les mêmes en base, aucun contenu n'a changé.
 - **T2 (tests de `gallery` et `intervenants`)** : droits, listes, formulaires, envoi et remplacement de photos. Ces tests ont fait corriger quatre défauts de la galerie du backoffice : pages visibles sans connexion, modérateurs bloqués sur les photos des autres, image de remplacement et titre ignorés, adresse vide pour un titre sans lettre latine.

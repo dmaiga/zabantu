@@ -2,8 +2,8 @@
     --zabantu-primary-light: var(--zabantu-primary-voile);
     --zabantu-primary-dark: var(--zabantu-dark);
     --zabantu-secondary-light: var(--zabantu-secondary-voile);
-    --zabantu-secondary-dark: #8a5a2e;
-    --zabantu-gray: var(--zabantu-texte-discret);
+    --zabantu-secondary-dark: var(--zabantu-secondary-fonce);
+    --zabantu-gray: var(--zabantu-texte-secondaire);
     --zabantu-light-gray: var(--zabantu-fond-page);
 }
 
@@ -50,7 +50,7 @@
 }
 
 .group-name {
-    color: var(--zabantu-primary);
+    color: var(--zabantu-dark);
     font-size: 2.5rem;
     font-weight: 700;
     margin-bottom: 0.5rem;
@@ -127,7 +127,7 @@
 }
 
 .activity-title {
-    color: var(--zabantu-primary);
+    color: var(--zabantu-dark);
     font-size: 1.8rem;
     margin-bottom: 1.5rem;
     font-weight: 600;
@@ -159,7 +159,7 @@
 }
 
 .social-link:hover {
-    background: var(--zabantu-primary);
+    background: var(--zabantu-action);
     color: white;
     transform: translateY(-3px);
 }

@@ -119,6 +119,9 @@ class PhotoTests(GalleryBase):
         self.assertIn('nouvelle', self.photo.image.name)
         self.assertEqual(self.photo.title, 'Ouverture')
 
+    def test_photo_page_loads_the_script_that_shows_its_size(self):
+        self.assertContains(self.client.get(reverse('photo_detail', args=[self.photo.pk])), 'naturalWidth')
+
     def test_back_link_and_wording(self):
         r = self.client.get(reverse('photo_create'), {'gallery': self.gallery.pk})
         self.assertContains(r, f'href="{reverse("gallery_detail", args=[self.gallery.slug])}"')

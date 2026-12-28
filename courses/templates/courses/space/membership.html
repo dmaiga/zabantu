@@ -33,7 +33,7 @@
     <div class="mb-3">
       <label class="form-label" for="{{ form.profile_picture.id_for_label }}">{{ form.profile_picture.label }} <small class="text-muted fw-normal">{% translate "(5 Mo max)" %}</small></label>
       {{ form.profile_picture }}
-      <img id="photoPreview" alt="{% translate 'Aperçu de la photo' %}" style="display:none; width:96px; height:96px; object-fit:cover; border-radius:50%; margin-top:.75rem; border:2px solid #e3e7dc;">
+      <img id="photoPreview" alt="{% translate 'Aperçu de la photo' %}" style="display:none; width:96px; height:96px; object-fit:cover; border-radius:50%; margin-top:.75rem; border:2px solid var(--zabantu-bordure);">
       {% for error in form.profile_picture.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
     </div>
     {% include 'courses/public/_field.html' with field=form.bio %}

@@ -1,4 +1,4 @@
-.team-photo { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 10px; background: var(--zabantu-fond-doux); border: 1px solid var(--zabantu-bordure-douce); margin-bottom: .75rem; }
+.team-photo { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 10px; background: var(--zabantu-fond-doux); border: 1px solid var(--zabantu-bordure); margin-bottom: .75rem; }
 .team-photo-bg { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(18px) saturate(1.1); opacity: .55; }
 .team-photo-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.team-initials { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: var(--zabantu-primary); color: var(--zabantu-blanc); font-size: 3rem; font-weight: 600; }
+.team-initials { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: var(--zabantu-action); color: var(--zabantu-blanc); font-size: 3rem; font-weight: 600; }

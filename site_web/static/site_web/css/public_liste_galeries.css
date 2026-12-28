@@ -1,10 +1,10 @@
-.gal-card { height: 100%; display: flex; flex-direction: column; background: var(--zabantu-blanc); border: 1px solid var(--zabantu-bordure-douce); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06); text-decoration: none; color: inherit; transition: box-shadow .2s, transform .2s; }
+.gal-card { height: 100%; display: flex; flex-direction: column; background: var(--zabantu-blanc); border: 1px solid var(--zabantu-bordure); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06); text-decoration: none; color: inherit; transition: box-shadow .2s, transform .2s; }
 .gal-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,.10); transform: translateY(-3px); color: inherit; }
-.gal-cover { position: relative; aspect-ratio: 4 / 3; background: var(--zabantu-fond-doux); display: flex; align-items: center; justify-content: center; color: var(--zabantu-primary); font-size: 2.5rem; overflow: hidden; }
+.gal-cover { position: relative; aspect-ratio: 4 / 3; background: var(--zabantu-fond-doux); display: flex; align-items: center; justify-content: center; color: var(--zabantu-action); font-size: 2.5rem; overflow: hidden; }
 .gal-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .gal-count { position: absolute; right: .6rem; bottom: .6rem; background: rgba(0,0,0,.65); color: var(--zabantu-blanc); border-radius: 999px; padding: .15rem .7rem; font-size: .8rem; }
 .gal-body { padding: 1rem 1.25rem 1.25rem; flex: 1; }
 .gal-body h2 { font-size: 1.15rem; font-weight: 700; line-height: 1.3; margin: 0 0 .35rem; color: var(--zabantu-dark); }
 .gal-date { font-size: .82rem; color: var(--zabantu-texte-secondaire); margin-bottom: .5rem; }
-.gal-desc { font-size: .92rem; color: var(--zabantu-texte-long); line-height: 1.5; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.gal-desc { font-size: .92rem; color: var(--zabantu-texte); line-height: 1.5; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .gal-featured { display: inline-block; background: rgba(86,106,82,.14); color: var(--zabantu-dark); border-radius: 999px; padding: .1rem .65rem; font-size: .75rem; font-weight: 600; margin-bottom: .4rem; }

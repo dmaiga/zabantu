@@ -6,6 +6,7 @@ Ce fichier oriente vers les règles, il ne les recopie pas.
 
 | Sujet | Document |
 |-------|----------|
+| Couleurs et hiérarchie des boutons | [INTERFACE.md](INTERFACE.md) |
 | Contrôles, Git | [CONVENTIONS.md](CONVENTIONS.md) |
 | Installation, organisation du code, site bilingue | [README.md](README.md) |
 | Production : préparation, déploiement, sauvegardes, cron | [docs/DEPLOIEMENT_PROD.md](docs/DEPLOIEMENT_PROD.md) |

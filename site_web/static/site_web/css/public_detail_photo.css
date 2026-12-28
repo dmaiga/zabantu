@@ -1,4 +1,4 @@
-.photo-stage { background: var(--zabantu-fond-doux); border: 1px solid var(--zabantu-bordure-carte); border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: .5rem; }
+.photo-stage { background: var(--zabantu-fond-doux); border: 1px solid var(--zabantu-bordure); border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: .5rem; }
 .photo-stage img { max-width: 100%; max-height: 75vh; width: auto; height: auto; object-fit: contain; border-radius: 8px; }
 .photo-nav { display: flex; justify-content: space-between; gap: .75rem; margin-top: 1rem; }
 .photo-nav .btn { min-height: 44px; display: inline-flex; align-items: center; gap: .5rem; }

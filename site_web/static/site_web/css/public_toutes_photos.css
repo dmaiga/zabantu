@@ -5,4 +5,4 @@
 .photo-masonry .photo-tile { aspect-ratio: auto; display: block; break-inside: avoid; margin: 0 0 8px; }
 @media (min-width: 768px) { .photo-masonry .photo-tile { margin-bottom: 14px; } }
 .photo-masonry .photo-tile img { height: auto; }
-.photo-selection { background: var(--zabantu-fond-survol); border: 1px solid var(--zabantu-bordure); border-radius: 8px; padding: .6rem 1rem; margin-bottom: 1rem; }
+.photo-selection { background: var(--zabantu-fond-bloc); border: 1px solid var(--zabantu-bordure); border-radius: 8px; padding: .6rem 1rem; margin-bottom: 1rem; }

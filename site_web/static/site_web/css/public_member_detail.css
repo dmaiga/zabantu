@@ -17,7 +17,7 @@
     height: 40px;
     line-height: 40px;
     text-align: center;
-    background-color: var(--zabantu-primary);
+    background-color: var(--zabantu-action);
     color: white;
     border-radius: 50%;
     margin-right: 10px;
@@ -29,29 +29,29 @@
 }
 .meta-label {
     font-weight: 600;
-    color: var(--zabantu-primary);
+    color: var(--zabantu-action);
 }
 .article-list {
     margin-top: 40px;
 }
 .article-item {
     padding: 15px 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--zabantu-bordure);
 }
 .article-item:last-child {
     border-bottom: none;
 }
 .article-item a {
-    color: var(--zabantu-primary);
+    color: var(--zabantu-action);
     text-decoration: none;
     font-weight: 500;
 }
 .article-item a:hover {
-    color: var(--zabantu-secondary);
+    color: var(--zabantu-secondary-fonce);
 }
 .article-meta {
     font-size: 0.9rem;
-    color: #666;
+    color: var(--zabantu-texte-secondaire);
 }
 
 /* Styles spécifiques pour mobile */

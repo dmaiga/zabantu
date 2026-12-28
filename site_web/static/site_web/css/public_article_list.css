@@ -24,7 +24,7 @@
 .publication-search .btn { min-width: 48px; min-height: 46px; }
 .filter-title {
     font-weight: 600;
-    color: var(--zabantu-primary);
+    color: var(--zabantu-dark);
     margin-bottom: 1.5rem;
     font-size: 1.25rem;
     padding-bottom: 0.5rem;
@@ -51,7 +51,7 @@
 }
 .filter-link:hover {
     background-color: var(--zabantu-light);
-    color: var(--zabantu-primary);
+    color: var(--zabantu-action);
 }
 .filter-link.active {
     background-color: var(--zabantu-primary-voile);
@@ -73,18 +73,9 @@
     border-radius: 4px;
     font-weight: 500;
 }
-.badge-type-zabantu {
-    background-color: var(--zabantu-primary-voile);
-    color: var(--zabantu-dark);
-}
-.badge-type-academic {
-    background-color: var(--zabantu-texte-discret);
-    color: white;
-}
-.badge-type-independent {
-    background-color: #ffc107;
-    color: #212529;
-}
+/* Le type informe, il ne se clique pas : étiquette neutre ; Gɛlɛkan, programme phare, est mis en avant */
+.badge-type { background-color: var(--zabantu-fond-doux); color: var(--zabantu-texte); }
+.badge-type-zabantu { background-color: var(--zabantu-secondary-voile); color: var(--zabantu-secondary-fonce); }
 /* Carte de publication : couverture entière à gauche, informations hiérarchisées à droite */
 .pub-card {
     display: grid;
@@ -93,7 +84,7 @@
     margin-bottom: 1.25rem;
     padding: 1.25rem;
     background: var(--zabantu-blanc);
-    border: 1px solid var(--zabantu-bordure-douce);
+    border: 1px solid var(--zabantu-bordure);
     border-radius: 10px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.06);
     transition: box-shadow 0.2s ease, transform 0.2s ease;
@@ -102,8 +93,8 @@
 .pub-cover {
     display: flex; align-items: center; justify-content: center;
     aspect-ratio: 3 / 4; width: 100%;
-    background: var(--zabantu-fond-doux); border: 1px solid var(--zabantu-bordure-carte); border-radius: 6px; overflow: hidden;
-    color: var(--zabantu-primary); font-size: 2.5rem; text-decoration: none;
+    background: var(--zabantu-fond-doux); border: 1px solid var(--zabantu-bordure); border-radius: 6px; overflow: hidden;
+    color: var(--zabantu-action); font-size: 2.5rem; text-decoration: none;
 }
 .pub-cover img { width: 100%; height: 100%; object-fit: contain; display: block; }  /* jamais rogné */
 .pub-body { display: flex; flex-direction: column; min-width: 0; }
@@ -112,7 +103,7 @@
     background: var(--zabantu-primary-voile); color: var(--zabantu-dark);
     padding: .2rem .65rem; border-radius: 999px; font-weight: 500;
 }
-.pub-date { color: var(--zabantu-texte-discret); margin-left: auto; white-space: nowrap; }
+.pub-date { color: var(--zabantu-texte-secondaire); margin-left: auto; white-space: nowrap; }
 .pub-title {
     font-size: 1.3rem; font-weight: 700; line-height: 1.3; margin: 0 0 .5rem;
     color: var(--zabantu-dark); text-wrap: balance;
@@ -121,8 +112,8 @@
 .pub-title a { color: inherit; text-decoration: none; }
 .pub-title a:hover { color: var(--zabantu-secondary-fonce); }
 .pub-authors { font-size: .95rem; font-weight: 500; color: var(--zabantu-dark); margin: 0 0 .25rem; }
-.pub-authors i, .pub-ref i { color: var(--zabantu-texte-discret); width: 1.1rem; }
-.pub-ref { font-size: .88rem; color: var(--zabantu-texte-discret); margin: 0 0 .5rem; }
+.pub-authors i, .pub-ref i { color: var(--zabantu-texte-secondaire); width: 1.1rem; }
+.pub-ref { font-size: .88rem; color: var(--zabantu-texte-secondaire); margin: 0 0 .5rem; }
 .pub-excerpt {
     color: var(--zabantu-dark); line-height: 1.55; margin: .25rem 0 1rem; font-size: .97rem;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
@@ -142,21 +133,21 @@
     margin-bottom: 1rem;
 }
 .empty-state-title {
-    color: var(--zabantu-primary);
+    color: var(--zabantu-dark);
     margin-bottom: 0.5rem;
 }
 .empty-state-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 0 0 1.75rem; padding: 0; list-style: none; }
 .empty-state-chips a { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .35rem .9rem; border: 1px solid var(--zabantu-bordure-champ); border-radius: 999px; text-decoration: none; color: var(--zabantu-dark); background: var(--zabantu-blanc); }
-.empty-state-chips a:hover, .empty-state-chips a:focus-visible { border-color: var(--zabantu-primary); background: var(--zabantu-fond-survol); }
+.empty-state-chips a:hover, .empty-state-chips a:focus-visible { border-color: var(--zabantu-primary); background: var(--zabantu-fond-bloc); }
 .empty-state-chips .n { font-size: .78rem; background: var(--zabantu-fond-doux); border-radius: 999px; padding: 0 .45rem; }
 .empty-state-suggest { text-align: left; margin-top: 1rem; }
 .empty-state-suggest h4 { font-size: 1rem; text-transform: uppercase; letter-spacing: .06em; color: var(--zabantu-texte-secondaire); margin-bottom: .75rem; }
 .empty-state-suggest ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
-.empty-state-suggest a { display: block; padding: .75rem 1rem; border: 1px solid var(--zabantu-bordure-douce); border-radius: 8px; text-decoration: none; color: var(--zabantu-dark); background: var(--zabantu-fond-clair); }
+.empty-state-suggest a { display: block; padding: .75rem 1rem; border: 1px solid var(--zabantu-bordure); border-radius: 8px; text-decoration: none; color: var(--zabantu-dark); background: var(--zabantu-fond-bloc); }
 .empty-state-suggest a:hover { border-color: var(--zabantu-primary); }
-.empty-state-suggest small { display: block; color: var(--zabantu-texte-discret); margin-top: .15rem; }
+.empty-state-suggest small { display: block; color: var(--zabantu-texte-secondaire); margin-top: .15rem; }
 .empty-state-text {
-    color: var(--zabantu-texte-discret);
+    color: var(--zabantu-texte-secondaire);
     margin-bottom: 1.5rem;
 }
 /* --- Mobile First Design --- */
@@ -167,7 +158,7 @@
 
 .filter-title {
     font-weight: 600;
-    color: var(--zabantu-primary);
+    color: var(--zabantu-dark);
     margin-bottom: 1rem;
     font-size: 1.1rem;
     border-bottom: 2px solid var(--zabantu-light);
@@ -200,7 +191,7 @@
     gap: 0.5rem;
     padding: 0.5rem 1rem;
     background-color: white;
-    border: 1px solid #eee;
+    border: 1px solid var(--zabantu-bordure);
     border-radius: 25px; /* Look "pilule" sur mobile */
     text-decoration: none;
     color: var(--zabantu-dark);
@@ -210,9 +201,9 @@
 }
 
 .filter-link.active {
-    background-color: var(--zabantu-primary);
+    background-color: var(--zabantu-action);
     color: white !important;
-    border-color: var(--zabantu-primary);
+    border-color: var(--zabantu-action);
 }
 
 .badge-count {
@@ -265,3 +256,5 @@
     .pub-date { margin-left: 0; }
     .pub-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+.filter-link.active .badge-count { background-color: rgba(255, 255, 255, .85); color: var(--zabantu-dark); }

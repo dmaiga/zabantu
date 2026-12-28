@@ -24,19 +24,19 @@
 }
 
 .alert-danger i {
-    color: #842029;
+    color: var(--zabantu-erreur);
 }
 
 .alert-warning i {
-    color: #664d03;
+    color: var(--zabantu-attention);
 }
 
 .alert-info i {
-    color: #055160;
+    color: var(--zabantu-texte);
 }
 
 .alert-success i {
-    color: #0f5132;
+    color: var(--zabantu-succes);
 }
 
 @media (max-width: 576px) {

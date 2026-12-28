@@ -1,4 +1,4 @@
-body { font-family: 'Georgia', serif; background-color: var(--zabantu-fond-page); color: var(--zabantu-texte-page); }
+body { font-family: 'Georgia', serif; background-color: var(--zabantu-fond-page); color: var(--zabantu-texte); }
 .zabantu-header { background-color: var(--zabantu-dark); border-bottom: 3px solid var(--zabantu-secondary); }
 .navbar-brand img { height: 56px; transition: 0.3s; }
 .nav-link { color: white !important; font-weight: 700; border-radius: 5px; }
@@ -74,12 +74,12 @@ body { font-family: 'Georgia', serif; background-color: var(--zabantu-fond-page)
 }
 
 /* Bandeau de don avant le pied de page */
-.donate-band { background: var(--zabantu-light); border-top: 1px solid #e3e4b4; padding: 1.25rem 0; margin-top: 3rem; }
+.donate-band { background: var(--zabantu-light); border-top: 1px solid var(--zabantu-bordure); padding: 1.25rem 0; margin-top: 3rem; }
 .donate-band .container { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .75rem 1.5rem; text-align: center; }
 .donate-band p { margin: 0; color: var(--zabantu-dark); font-weight: 600; }
 .donate-band p i { color: var(--zabantu-secondary); margin-right: .35rem; }
 .donate-band-btn { background: var(--zabantu-dark); color: var(--zabantu-blanc); border-radius: 30px; padding: .55rem 1.4rem; font-weight: 700; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-.donate-band-btn:hover, .donate-band-btn:focus-visible { background: var(--zabantu-primary); color: var(--zabantu-blanc); }
+.donate-band-btn:hover, .donate-band-btn:focus-visible { background: var(--zabantu-action); color: var(--zabantu-blanc); }
 .donate-band + .zabantu-footer { margin-top: 0; }
 
 /* Footer & Banner standard... */
@@ -105,7 +105,7 @@ body { font-family: 'Georgia', serif; background-color: var(--zabantu-fond-page)
 
 /* Skeleton des photos du contenu (main) ; .no-skeleton pour exclure une image */
 .js main img:not(.is-loaded):not(.no-skeleton) {
-    background: linear-gradient(90deg, var(--zabantu-bordure-douce) 25%, var(--zabantu-fond-survol) 50%, var(--zabantu-bordure-douce) 75%) 0 0 / 200% 100%;
+    background: linear-gradient(90deg, var(--zabantu-bordure) 25%, var(--zabantu-fond-bloc) 50%, var(--zabantu-bordure) 75%) 0 0 / 200% 100%;
     animation: sk-shimmer 1.4s ease-in-out infinite;
     color: transparent;   /* pas de texte alternatif visible pendant le chargement */
 }

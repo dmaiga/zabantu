@@ -10,17 +10,17 @@
 .pw-wrap .form-control { padding-right: 3rem; }
 .pw-toggle { position: absolute; top: 0; right: 0; width: 46px; height: 46px; border: 0; background: transparent; color: var(--zabantu-texte-secondaire); }
 .forgot-link { display: inline-block; margin-top: .5rem; font-size: .9rem; }
-.form-help, .hint-list { color: var(--zabantu-texte-discret); font-size: .88rem; }
+.form-help, .hint-list { color: var(--zabantu-texte-secondaire); font-size: .88rem; }
 .btn-zabantu { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 48px; margin-top: 1.25rem; border: 0; border-radius: 8px; background: var(--zabantu-action); color: var(--zabantu-blanc); font-weight: 600; text-decoration: none; }
 .btn-zabantu:hover, .btn-zabantu:focus-visible { background: var(--zabantu-dark); color: var(--zabantu-blanc); }
 .error-alert, .notice { border-radius: 8px; padding: .75rem 1rem; margin-bottom: 1rem; font-size: .93rem; }
-.error-alert { background: #fdecea; color: #8a1c13; }
-.notice-success { background: #e3f3e7; color: var(--zabantu-succes); }
-.notice-info { background: #eef3f8; color: #24435f; }
+.error-alert { background: var(--zabantu-erreur-fond); color: var(--zabantu-erreur-survol); }
+.notice-success { background: var(--zabantu-succes-fond); color: var(--zabantu-succes); }
+.notice-info { background: var(--zabantu-fond-doux); color: var(--zabantu-texte); }
 .state-icon { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 1rem; }
-.state-success { background: #e3f3e7; color: var(--zabantu-succes); }
-.state-info { background: #eef3f8; color: #24435f; }
-.state-error { background: #fdecea; color: #8a1c13; }
+.state-success { background: var(--zabantu-succes-fond); color: var(--zabantu-succes); }
+.state-info { background: var(--zabantu-fond-doux); color: var(--zabantu-texte); }
+.state-error { background: var(--zabantu-erreur-fond); color: var(--zabantu-erreur-survol); }
 .join-card { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--zabantu-fond-doux); text-align: center; color: var(--zabantu-texte-secondaire); font-size: .93rem; }
 .join-card p { margin-bottom: .35rem; }
 @media (max-width: 575.98px) { .auth-card { padding: 1.25rem; } }

@@ -1,0 +1,177 @@
+/* Hiérarchie des couleurs appliquée aux composants Bootstrap, pour les trois zones du site.
+   Chargé juste après couleurs.css. Règles d'emploi : INTERFACE.md. */
+
+:root {
+    --bs-body-color: var(--zabantu-texte);
+    --bs-body-color-rgb: 47, 58, 48;
+    --bs-border-color: var(--zabantu-bordure);
+    --bs-secondary-color: var(--zabantu-texte-secondaire);
+    --bs-primary: var(--zabantu-action);
+    --bs-primary-rgb: 86, 106, 82;
+    --bs-primary-text-emphasis: var(--zabantu-dark);
+    --bs-primary-bg-subtle: var(--zabantu-fond-doux);
+    --bs-primary-border-subtle: var(--zabantu-bordure-champ);
+    --bs-secondary: var(--zabantu-texte-secondaire);
+    --bs-secondary-rgb: 91, 101, 89;
+    --bs-success: var(--zabantu-succes);
+    --bs-success-rgb: 31, 90, 51;
+    --bs-success-text-emphasis: var(--zabantu-succes);
+    --bs-success-bg-subtle: var(--zabantu-succes-fond);
+    --bs-success-border-subtle: var(--zabantu-succes-fond);
+    --bs-warning-text-emphasis: var(--zabantu-attention);
+    --bs-warning-bg-subtle: var(--zabantu-attention-fond);
+    --bs-warning-border-subtle: var(--zabantu-attention-fond);
+    --bs-danger: var(--zabantu-erreur);
+    --bs-danger-rgb: 179, 38, 30;
+    --bs-danger-text-emphasis: var(--zabantu-erreur-survol);
+    --bs-danger-bg-subtle: var(--zabantu-erreur-fond);
+    --bs-danger-border-subtle: var(--zabantu-erreur-fond);
+    --bs-info: var(--zabantu-texte-secondaire);
+    --bs-info-rgb: 91, 101, 89;
+    --bs-info-text-emphasis: var(--zabantu-texte);
+    --bs-info-bg-subtle: var(--zabantu-fond-doux);
+    --bs-info-border-subtle: var(--zabantu-bordure);
+    --bs-link-color: var(--zabantu-action);
+    --bs-link-color-rgb: 86, 106, 82;
+    --bs-link-hover-color: var(--zabantu-dark);
+    --bs-link-hover-color-rgb: 44, 62, 44;
+    --bs-code-color: var(--zabantu-dark);
+    --bs-focus-ring-color: var(--zabantu-action-halo);
+}
+
+/* ---------- Boutons ---------- */
+/* 1. Principal : une seule fois par écran ou par carte */
+.btn-primary,
+.btn-success {
+    --bs-btn-color: var(--zabantu-blanc);
+    --bs-btn-bg: var(--zabantu-action);
+    --bs-btn-border-color: var(--zabantu-action);
+    --bs-btn-hover-color: var(--zabantu-blanc);
+    --bs-btn-hover-bg: var(--zabantu-action-survol);
+    --bs-btn-hover-border-color: var(--zabantu-action-survol);
+    --bs-btn-active-color: var(--zabantu-blanc);
+    --bs-btn-active-bg: var(--zabantu-dark);
+    --bs-btn-active-border-color: var(--zabantu-dark);
+    --bs-btn-disabled-color: var(--zabantu-blanc);
+    --bs-btn-disabled-bg: var(--zabantu-action);
+    --bs-btn-disabled-border-color: var(--zabantu-action);
+    --bs-btn-focus-shadow-rgb: 86, 106, 82;
+}
+
+/* 2. Secondaire : l'autre choix utile */
+.btn-outline-primary,
+.btn-outline-success {
+    --bs-btn-color: var(--zabantu-action);
+    --bs-btn-border-color: var(--zabantu-action);
+    --bs-btn-hover-color: var(--zabantu-blanc);
+    --bs-btn-hover-bg: var(--zabantu-action);
+    --bs-btn-hover-border-color: var(--zabantu-action);
+    --bs-btn-active-color: var(--zabantu-blanc);
+    --bs-btn-active-bg: var(--zabantu-action);
+    --bs-btn-active-border-color: var(--zabantu-action);
+    --bs-btn-disabled-color: var(--zabantu-action);
+    --bs-btn-disabled-border-color: var(--zabantu-action);
+    --bs-btn-focus-shadow-rgb: 86, 106, 82;
+}
+
+/* 3. Neutre : retour, annuler, filtres, actions discrètes */
+.btn-secondary,
+.btn-outline-secondary,
+.btn-outline-dark,
+.btn-info,
+.btn-outline-info,
+.btn-light {
+    --bs-btn-color: var(--zabantu-texte);
+    --bs-btn-bg: var(--zabantu-blanc);
+    --bs-btn-border-color: var(--zabantu-bordure-champ);
+    --bs-btn-hover-color: var(--zabantu-dark);
+    --bs-btn-hover-bg: var(--zabantu-fond-doux);
+    --bs-btn-hover-border-color: var(--zabantu-texte-secondaire);
+    --bs-btn-active-color: var(--zabantu-dark);
+    --bs-btn-active-bg: var(--zabantu-fond-doux);
+    --bs-btn-active-border-color: var(--zabantu-action);
+    --bs-btn-disabled-color: var(--zabantu-texte-secondaire);
+    --bs-btn-disabled-bg: var(--zabantu-blanc);
+    --bs-btn-disabled-border-color: var(--zabantu-bordure-champ);
+    --bs-btn-focus-shadow-rgb: 86, 106, 82;
+}
+
+/* 4. États : demander l'attention, détruire */
+.btn-warning,
+.btn-outline-warning {
+    --bs-btn-color: var(--zabantu-attention);
+    --bs-btn-bg: var(--zabantu-blanc);
+    --bs-btn-border-color: var(--zabantu-attention);
+    --bs-btn-hover-color: var(--zabantu-attention);
+    --bs-btn-hover-bg: var(--zabantu-attention-fond);
+    --bs-btn-hover-border-color: var(--zabantu-attention);
+    --bs-btn-active-color: var(--zabantu-attention);
+    --bs-btn-active-bg: var(--zabantu-attention-fond);
+    --bs-btn-active-border-color: var(--zabantu-attention);
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--zabantu-erreur);
+    --bs-btn-border-color: var(--zabantu-erreur);
+    --bs-btn-hover-bg: var(--zabantu-erreur-survol);
+    --bs-btn-hover-border-color: var(--zabantu-erreur-survol);
+    --bs-btn-active-bg: var(--zabantu-erreur-survol);
+    --bs-btn-active-border-color: var(--zabantu-erreur-survol);
+    --bs-btn-disabled-bg: var(--zabantu-erreur);
+    --bs-btn-disabled-border-color: var(--zabantu-erreur);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--zabantu-erreur);
+    --bs-btn-border-color: var(--zabantu-erreur);
+    --bs-btn-hover-bg: var(--zabantu-erreur);
+    --bs-btn-hover-border-color: var(--zabantu-erreur);
+    --bs-btn-active-bg: var(--zabantu-erreur);
+    --bs-btn-active-border-color: var(--zabantu-erreur);
+    --bs-btn-disabled-color: var(--zabantu-erreur);
+    --bs-btn-disabled-border-color: var(--zabantu-erreur);
+}
+
+.btn-link { --bs-btn-color: var(--zabantu-action); --bs-btn-hover-color: var(--zabantu-dark); }
+
+/* ---------- Champs ---------- */
+.form-control,
+.form-select { color: var(--zabantu-texte); border-color: var(--zabantu-bordure-champ); }
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus { border-color: var(--zabantu-action); box-shadow: 0 0 0 .2rem var(--zabantu-action-halo); }
+
+.form-check-input:checked { background-color: var(--zabantu-action); border-color: var(--zabantu-action); }
+
+/* ---------- Navigation dans la page ---------- */
+.dropdown-menu { --bs-dropdown-link-active-bg: var(--zabantu-action); --bs-dropdown-link-hover-bg: var(--zabantu-fond-doux); }
+.pagination {
+    --bs-pagination-active-bg: var(--zabantu-action);
+    --bs-pagination-active-border-color: var(--zabantu-action);
+    --bs-pagination-focus-box-shadow: 0 0 0 .2rem var(--zabantu-action-halo);
+}
+.nav-pills { --bs-nav-pills-link-active-bg: var(--zabantu-action); }
+.list-group { --bs-list-group-active-bg: var(--zabantu-action); --bs-list-group-active-border-color: var(--zabantu-action); }
+.progress { --bs-progress-bar-bg: var(--zabantu-action); --bs-progress-bg: var(--zabantu-fond-doux); }
+.accordion {
+    --bs-accordion-active-bg: var(--zabantu-fond-doux);
+    --bs-accordion-active-color: var(--zabantu-dark);
+    --bs-accordion-btn-focus-box-shadow: 0 0 0 .2rem var(--zabantu-action-halo);
+}
+
+/* ---------- Badges : l'état se lit au mot, la couleur l'appuie ---------- */
+.badge.bg-success { background-color: var(--zabantu-succes-fond) !important; color: var(--zabantu-succes) !important; }
+.badge.bg-warning { background-color: var(--zabantu-attention-fond) !important; color: var(--zabantu-attention) !important; }
+.badge.bg-danger { background-color: var(--zabantu-erreur-fond) !important; color: var(--zabantu-erreur) !important; }
+.badge.bg-secondary,
+.badge.bg-info,
+.badge.bg-primary,
+.badge.bg-dark { background-color: var(--zabantu-fond-doux) !important; color: var(--zabantu-texte) !important; }
+
+/* Compteur de ce qui attend une action : le seul rouge plein hors suppression */
+#sidebar .badge.bg-danger,
+.nav-tabs .badge.bg-danger { background-color: var(--zabantu-erreur) !important; color: var(--zabantu-blanc) !important; }
+
+/* ---------- Texte ---------- */
+.text-muted { color: var(--zabantu-texte-secondaire) !important; }

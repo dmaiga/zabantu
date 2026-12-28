@@ -1,47 +1,51 @@
 /* Couleurs de Zabantu : seul endroit où elles sont définies (site public, backoffice, espace participant).
-   Une feuille de style écrit var(--zabantu-…), jamais une couleur en dur. */
+   Hiérarchie et règles d'emploi : INTERFACE.md. Ailleurs, on écrit var(--zabantu-…), jamais une couleur en dur. */
 :root {
-    /* Marque */
+    /* 1. Marque : bandeaux, filets, décor (pas de texte sur « primary » : contraste trop faible) */
+    --zabantu-dark: #2c3e2c;
     --zabantu-primary: #6f826a;
-    --zabantu-primary-voile: rgba(111, 130, 106, 0.1);
-    --zabantu-secondary: #bf9264;
-    --zabantu-secondary-voile: rgba(191, 146, 100, 0.1);
-    --zabantu-secondary-fonce: #7a5427;
+    --zabantu-primary-voile: rgba(111, 130, 106, .1);
     --zabantu-accent: #bbd8a3;
     --zabantu-light: #f0f1c5;
-    --zabantu-dark: #2c3e2c;
 
-    /* Boutons d'action */
+    /* 2. Action : boutons, liens, champ actif */
     --zabantu-action: #566a52;
-    --zabantu-action-survol: #4d6250;
+    --zabantu-action-survol: #3f5140;
+    --zabantu-action-halo: rgba(86, 106, 82, .25);
 
-    /* Textes */
+    /* 3. Mise en avant, avec parcimonie : don, inscriptions ouvertes, surtitres */
+    --zabantu-secondary: #bf9264;
+    --zabantu-secondary-voile: rgba(191, 146, 100, .1);
+    --zabantu-secondary-fonce: #7a5427;
+
+    /* 4. Textes : titre = dark, puis deux niveaux */
     --zabantu-texte: #2f3a30;
-    --zabantu-texte-page: #333;
-    --zabantu-texte-long: #3f4a40;
     --zabantu-texte-secondaire: #5b6559;
-    --zabantu-texte-discret: #6c757d;
-    --zabantu-texte-menu: #4a554a;
     --zabantu-texte-sur-sombre: #d6dfd0;
     --zabantu-texte-sur-secondary: #2c1c0c;
 
-    /* Fonds */
+    /* 5. Fonds : page, puis carte (blanc), puis bloc dans une carte */
+    --zabantu-fond-page: #f8f9f5;
     --zabantu-blanc: #fff;
-    --zabantu-fond-page: #f8f9fa;
-    --zabantu-fond-bloc: #f6f7f1;
-    --zabantu-fond-clair: #fafbf7;
-    --zabantu-fond-doux: #eef0e8;
-    --zabantu-fond-survol: #f3f5ef;
+    --zabantu-fond-bloc: #f3f5ef;
+    --zabantu-fond-doux: #e9ede3;
 
-    /* Bordures */
+    /* 6. Bordures : séparation, puis champ ou bouton */
     --zabantu-bordure: #e3e7dc;
-    --zabantu-bordure-douce: #e6e9e0;
-    --zabantu-bordure-carte: #e0e4d8;
-    --zabantu-bordure-champ: #d5dacb;
-    --zabantu-bordure-forte: #d9ddd2;
-    --zabantu-bordure-marquee: #cfd5c6;
+    --zabantu-bordure-champ: #cdd4c4;
 
-    /* États */
-    --zabantu-erreur: #b3261e;
+    /* 7. États : un texte et son fond, toujours ensemble */
     --zabantu-succes: #1f5a33;
+    --zabantu-succes-fond: #dcefe1;
+    --zabantu-attention: #7a4a00;
+    --zabantu-attention-fond: #fcefcf;
+    --zabantu-erreur: #b3261e;
+    --zabantu-erreur-survol: #8a1c13;
+    --zabantu-erreur-fond: #fbe6e4;
+
+    /* 8. Marques extérieures : boutons de partage seulement */
+    --zabantu-facebook: #1877f2;
+    --zabantu-linkedin: #0a66c2;
+    --zabantu-whatsapp: #1b7f45;
+    --zabantu-x: #111;
 }

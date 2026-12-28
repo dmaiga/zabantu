@@ -9,18 +9,18 @@
 /* En-tête */
 .pub-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-bottom: .8rem; color: var(--zabantu-texte-secondaire); font-size: .92rem; }
 .pub-type { background: rgba(111,130,106,.14); color: var(--zabantu-dark); border-radius: 999px; padding: .25rem .8rem; font-weight: 600; font-size: .85rem; }
-.pub-kicker i { color: var(--zabantu-primary); margin-right: .35rem; }
+.pub-kicker i { color: var(--zabantu-action); margin-right: .35rem; }
 .pub-title { color: var(--zabantu-dark); font-size: 2.1rem; line-height: 1.22; font-weight: 700; margin-bottom: .6rem; text-wrap: balance; }
-.pub-subtitle { color: var(--zabantu-texte-menu); font-size: 1.15rem; line-height: 1.5; margin-bottom: 1rem; }
+.pub-subtitle { color: var(--zabantu-texte); font-size: 1.15rem; line-height: 1.5; margin-bottom: 1rem; }
 .pub-authors { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
 .pub-authors a, .pub-authors span { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: .25rem .8rem .25rem .3rem; border: 1px solid var(--zabantu-bordure); border-radius: 999px; background: var(--zabantu-blanc); color: var(--zabantu-dark); text-decoration: none; font-size: .92rem; font-weight: 500; }
-.pub-authors a:hover, .pub-authors a:focus-visible { border-color: var(--zabantu-primary); background: var(--zabantu-fond-survol); }
+.pub-authors a:hover, .pub-authors a:focus-visible { border-color: var(--zabantu-primary); background: var(--zabantu-fond-bloc); }
 .pub-authors span { padding-left: .8rem; }
 .pub-authors img, .pub-authors .initials { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-.pub-authors .initials { display: inline-flex; align-items: center; justify-content: center; background: var(--zabantu-primary); color: var(--zabantu-blanc); font-size: .75rem; font-weight: 700; }
+.pub-authors .initials { display: inline-flex; align-items: center; justify-content: center; background: var(--zabantu-action); color: var(--zabantu-blanc); font-size: .75rem; font-weight: 700; }
 
 /* Couverture entière (souvent une couverture de livre ou de revue) */
-.pub-cover figure { margin: 0; background: var(--zabantu-fond-doux); border: 1px solid var(--zabantu-bordure-carte); border-radius: 12px; overflow: hidden; display: flex; justify-content: center; }
+.pub-cover figure { margin: 0; background: var(--zabantu-fond-doux); border: 1px solid var(--zabantu-bordure); border-radius: 12px; overflow: hidden; display: flex; justify-content: center; }
 .pub-cover img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; }
 
 /* Texte */
@@ -29,27 +29,27 @@
 .article-content { line-height: 1.75; font-size: 1.05rem; color: var(--zabantu-texte); overflow-wrap: anywhere; }
 .article-content p { margin-bottom: 1.15rem; }
 .article-content img { max-width: 100%; height: auto; border-radius: 6px; margin: 1.2rem auto; display: block; }
-.article-content h2, .article-content h3 { color: var(--zabantu-primary); margin: 1.6rem 0 .8rem; font-size: 1.3rem; }
+.article-content h2, .article-content h3 { color: var(--zabantu-dark); margin: 1.6rem 0 .8rem; font-size: 1.3rem; }
 
 /* Carte « Détails » */
 .pub-details { background: var(--zabantu-blanc); border: 1px solid var(--zabantu-bordure); border-top: 4px solid var(--zabantu-secondary); border-radius: 12px; padding: 1.4rem; box-shadow: 0 4px 18px rgba(0,0,0,.06); }
 .pub-details h2 { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--zabantu-dark); margin-bottom: .9rem; }
 .pub-details dl { margin: 0; }
-.pub-details dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--zabantu-texte-discret); font-weight: 500; }
+.pub-details dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--zabantu-texte-secondaire); font-weight: 500; }
 .pub-details dd { margin: .1rem 0 .8rem; color: var(--zabantu-dark); font-weight: 500; overflow-wrap: anywhere; }
 .pub-actions { display: grid; gap: .5rem; margin-top: 1rem; }
 .pub-actions .btn { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font-weight: 600; }
 
 /* Auteurs (fin de page) */
-.authors-section { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--zabantu-bordure-douce); }
+.authors-section { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--zabantu-bordure); }
 .authors-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 .author-card { display: flex; align-items: center; gap: .8rem; padding: .8rem; background: var(--zabantu-fond-page); border-radius: 10px; text-decoration: none; color: inherit; transition: transform .2s ease, box-shadow .2s ease; }
 a.author-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1); color: inherit; }
-.author-avatar { width: 50px; height: 50px; border-radius: 50%; background: var(--zabantu-primary); display: flex; align-items: center; justify-content: center; color: var(--zabantu-blanc); font-weight: 700; flex-shrink: 0; overflow: hidden; }
+.author-avatar { width: 50px; height: 50px; border-radius: 50%; background: var(--zabantu-action); display: flex; align-items: center; justify-content: center; color: var(--zabantu-blanc); font-weight: 700; flex-shrink: 0; overflow: hidden; }
 .author-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .author-name { font-weight: 600; color: var(--zabantu-dark); }
-.author-role { color: var(--zabantu-texte-discret); font-size: .85rem; }
-.back-link { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--zabantu-primary); text-decoration: none; font-weight: 500; padding: .5rem 1.2rem; border: 2px solid var(--zabantu-bordure-champ); border-radius: 8px; }
+.author-role { color: var(--zabantu-texte-secondaire); font-size: .85rem; }
+.back-link { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--zabantu-action); text-decoration: none; font-weight: 500; padding: .5rem 1.2rem; border: 2px solid var(--zabantu-bordure-champ); border-radius: 8px; }
 
 @media (min-width: 768px) { .authors-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 991.98px) {

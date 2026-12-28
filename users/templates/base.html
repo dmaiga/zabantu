@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{% static 'site_web/css/couleurs.css' %}">
+    <link rel="stylesheet" href="{% static 'site_web/css/theme.css' %}">
     <link rel="stylesheet" href="{% static 'users/css/backoffice.css' %}">
 </head>
 <body>
@@ -92,8 +93,8 @@
 
                     <hr class="sidebar-divider">
                     <li>
-                        <a href="{% url 'home' %}" target="_blank" style="color: #7a5427;">
-                            <i class="fas fa-globe" style="color: #7a5427;"></i> Voir le site
+                        <a href="{% url 'home' %}" target="_blank" style="color: var(--zabantu-secondary-fonce);">
+                            <i class="fas fa-globe" style="color: var(--zabantu-secondary-fonce);"></i> Voir le site
                         </a>
                     </li>
                 </ul>
@@ -109,7 +110,7 @@
                 <div class="dropdown">
                     <a href="#" class="text-decoration-none text-dark dropdown-toggle" data-bs-toggle="dropdown">
                      
-                        <strong style="color: var(--zabantu-primary);">{{ user.get_short_name }}</strong>
+                        <strong style="color: var(--zabantu-action);">{{ user.get_short_name }}</strong>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3">
                         <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user-circle me-2"></i> Profil</a></li>
@@ -142,5 +143,6 @@
             });
         });
     </script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

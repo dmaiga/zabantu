@@ -1,8 +1,8 @@
-.pd-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow-y: auto; background: #f8f9f6; border: 1px solid var(--zabantu-bordure-douce); border-radius: 8px; padding: .75rem 1rem; font-size: .93rem; }
-.pd-enrollment { border: 1px solid var(--zabantu-bordure-douce); border-radius: 10px; padding: 1rem 1.1rem; }
+.pd-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow-y: auto; background: var(--zabantu-fond-bloc); border: 1px solid var(--zabantu-bordure); border-radius: 8px; padding: .75rem 1rem; font-size: .93rem; }
+.pd-enrollment { border: 1px solid var(--zabantu-bordure); border-radius: 10px; padding: 1rem 1.1rem; }
 .pd-enrollment + .pd-enrollment { margin-top: 1rem; }
 .pd-enrollment.is-highlight { border-color: var(--bs-warning); box-shadow: 0 0 0 3px rgba(255,193,7,.25); }
-.pd-meta dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--zabantu-texte-discret); font-weight: 500; }
+.pd-meta dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--zabantu-texte-secondaire); font-weight: 500; }
 .pd-meta dd { margin-bottom: .75rem; overflow-wrap: anywhere; }
-.pd-bar { height: 6px; border-radius: 3px; background: #e9ecef; overflow: hidden; }
-.pd-bar span { display: block; height: 100%; background: #198754; }
+.pd-bar { height: 6px; border-radius: 3px; background: var(--zabantu-fond-doux); overflow: hidden; }
+.pd-bar span { display: block; height: 100%; background: var(--zabantu-succes); }
