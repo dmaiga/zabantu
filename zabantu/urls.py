@@ -33,7 +33,6 @@ urlpatterns = [
 
     path('users/', include('users.urls')),              
     path('articles/', include('articles.urls')),
-    path('tinymce/', include('tinymce.urls')),
     path('events/', include('events.urls')),
     path('gallery/', include('gallery.urls')),
     path('intervenants/', include('intervenants.urls')),

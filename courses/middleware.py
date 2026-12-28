@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.shortcuts import redirect
 
 # Adresses du backoffice. Beaucoup de vues n'exigent qu'une connexion : un compte participant connecté y entrerait.
-BACKOFFICE_PREFIXES = ('/users/', '/articles/', '/events/', '/gallery/', '/intervenants/', '/courses/', '/tinymce/',
+BACKOFFICE_PREFIXES = ('/users/', '/articles/', '/events/', '/gallery/', '/intervenants/', '/courses/',
                        '/admin/')
 
 

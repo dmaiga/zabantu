@@ -3,7 +3,6 @@
 import articles.models
 from django.conf import settings
 from django.db import migrations, models
-import tinymce.models
 
 
 class Migration(migrations.Migration):
@@ -26,7 +25,7 @@ class Migration(migrations.Migration):
                 ('updated_at', models.DateTimeField(auto_now=True, verbose_name='Date de modification')),
                 ('publish_at', models.DateTimeField(blank=True, null=True, verbose_name='Date de publication')),
                 ('subtitle', models.CharField(blank=True, max_length=500, null=True, verbose_name='Sous-titre')),
-                ('content', tinymce.models.HTMLField(blank=True, null=True, verbose_name='Contenu')),
+                ('content', models.TextField(blank=True, null=True, verbose_name='Contenu')),
                 ('cover_image', models.ImageField(blank=True, null=True, upload_to='articles/covers/', verbose_name='Image de couverture')),
                 ('academic_authors', models.TextField(blank=True, null=True, verbose_name='Auteurs externes')),
                 ('publication_year', models.IntegerField(blank=True, null=True, verbose_name='Année de publication')),

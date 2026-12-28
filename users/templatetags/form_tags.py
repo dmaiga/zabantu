@@ -7,8 +7,8 @@ SELF_STYLED = (forms.RadioSelect, forms.CheckboxSelectMultiple)
 
 
 def _is_rich_text(widget):
-    # Les éditeurs de texte riche (Summernote, TinyMCE) gèrent leur propre rendu
-    return widget.__class__.__name__ in ('SummernoteWidget', 'SummernoteInplaceWidget', 'TinyMCE')
+    # L'éditeur de texte riche (Summernote) gère son propre rendu
+    return widget.__class__.__name__ in ('SummernoteWidget', 'SummernoteInplaceWidget')
 
 
 @register.filter

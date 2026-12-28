@@ -4,7 +4,6 @@ from django.utils.translation import gettext_lazy as _
 from zabantu.validators import validate_image, validate_pdf
 from django.contrib.auth import get_user_model
 from django.utils.text import slugify, Truncator
-from tinymce.models import HTMLField
 from django.utils import timezone
 import uuid
 import re
@@ -73,7 +72,7 @@ class Article(TranslatableMixin, models.Model):
     # Champs spécifiques à Zabantu
     subtitle = models.CharField(max_length=500, blank=True, null=True, verbose_name="Sous-titre")
     authors = models.ManyToManyField(User, related_name='articles', verbose_name="Auteurs Zabantu")
-    content = HTMLField(blank=True, null=True, verbose_name="Contenu")
+    content = models.TextField(blank=True, null=True, verbose_name="Contenu")
     
 
     cover_image = models.ImageField(upload_to='articles/covers/', blank=True, null=True, verbose_name="Image de couverture", validators=[validate_image])
@@ -117,7 +116,7 @@ class Article(TranslatableMixin, models.Model):
     # l'index « NULLS LAST » de Meta.indexes.
     title_en = models.CharField(max_length=255, blank=True, null=True, verbose_name="Titre (anglais)")
     subtitle_en = models.CharField(max_length=500, blank=True, null=True, verbose_name="Sous-titre (anglais)")
-    content_en = HTMLField(blank=True, null=True, verbose_name="Contenu (anglais)")
+    content_en = models.TextField(blank=True, null=True, verbose_name="Contenu (anglais)")
     resume_en = models.TextField(blank=True, null=True, verbose_name="Résumé (anglais)")
     abstract_en = models.TextField(blank=True, null=True, verbose_name="Résumé (anglais)")
 
@@ -241,7 +240,7 @@ class Guelekan(TranslatableMixin, models.Model):
     title = models.CharField(max_length=255)
     slug = models.SlugField(max_length=255, unique=True, editable=False)  # editable=False pour le cacher
     subtitle = models.CharField(max_length=500, blank=True)
-    content = HTMLField()
+    content = models.TextField()
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='draft')
 
     cover_image = models.ImageField(upload_to='guelekan/covers/', blank=True, null=True, validators=[validate_image])
@@ -269,7 +268,7 @@ class Guelekan(TranslatableMixin, models.Model):
     # Version anglaise, facultative (null=True : voir Article)
     title_en = models.CharField(max_length=255, blank=True, null=True, verbose_name="Titre (anglais)")
     subtitle_en = models.CharField(max_length=500, blank=True, null=True, verbose_name="Sous-titre (anglais)")
-    content_en = HTMLField(blank=True, null=True, verbose_name="Contenu (anglais)")
+    content_en = models.TextField(blank=True, null=True, verbose_name="Contenu (anglais)")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -66,7 +66,6 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'tinymce',
     'django.contrib.humanize',
     'crispy_forms',
     'crispy_bootstrap5', 
@@ -83,6 +82,11 @@ INSTALLED_APPS = [
     'courses',
 ]
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
+# Éditeur de texte : par défaut, Summernote accepte les images de n'importe quel visiteur, même non connecté
+SUMMERNOTE_CONFIG = {
+    'attachment_require_authentication': True,
+    'test_func_upload_view': lambda request: request.user.is_authenticated and request.user.can_access_backoffice,
+}
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
 MIDDLEWARE = [

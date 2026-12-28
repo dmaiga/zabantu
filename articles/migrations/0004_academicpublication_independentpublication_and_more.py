@@ -2,7 +2,6 @@
 
 from django.conf import settings
 from django.db import migrations, models
-import tinymce.models
 
 
 class Migration(migrations.Migration):
@@ -52,7 +51,7 @@ class Migration(migrations.Migration):
                 ('external_author', models.CharField(max_length=255)),
                 ('external_link', models.URLField()),
                 ('resume', models.TextField()),
-                ('content', tinymce.models.HTMLField(blank=True, null=True)),
+                ('content', models.TextField(blank=True, null=True)),
             ],
             options={
                 'abstract': False,

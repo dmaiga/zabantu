@@ -1,9 +1,11 @@
 
 from django.contrib import admin
+from django_summernote.admin import SummernoteModelAdmin
 from .models import Article,Guelekan
 
 @admin.register(Article)
-class ArticleAdmin(admin.ModelAdmin):
+class ArticleAdmin(SummernoteModelAdmin):
+    summernote_fields = ('content', 'content_en')
     list_display = ['title', 'list_authors', 'status', 'created_at']
     search_fields = ['title', 'authors__username']
     list_filter = ['status', 'created_at']
@@ -13,7 +15,8 @@ class ArticleAdmin(admin.ModelAdmin):
     list_authors.short_description = "Auteurs"
 
 @admin.register(Guelekan)
-class GuelekanAdmin(admin.ModelAdmin):
+class GuelekanAdmin(SummernoteModelAdmin):
+    summernote_fields = ('content', 'content_en')
     list_display = ['title', 'status', 'created_at', 'publish_at']
     list_filter = ['status', 'created_at']
     search_fields = ['title', 'subtitle', 'content']
