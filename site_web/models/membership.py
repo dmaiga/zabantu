@@ -127,6 +127,18 @@ class MembershipApplication(models.Model):
             items.append(f"Précision : {self.how_heard}")
         return items
 
+    def copy_photo_to(self, member):
+        """Copie la photo de la demande sur le membre (à enregistrer ensuite) ; la demande garde la sienne."""
+        if not self.profile_picture:
+            return False
+        self.profile_picture.open('rb')
+        try:
+            member.profile_picture.save(
+                os.path.basename(self.profile_picture.name), ContentFile(self.profile_picture.read()), save=False)
+        finally:
+            self.profile_picture.close()
+        return True
+
     def _activate_member(self, public):
         """Crée le compte membre (rôle « membre », sans mot de passe) ou réactive l'existant,
         et reporte le profil public renseigné dans la demande (sans écraser l'existant).
@@ -152,14 +164,8 @@ class MembershipApplication(models.Model):
         for field in ('social_linkedin', 'social_facebook', 'social_twitter', 'social_instagram',
                       'scholar_link', 'personal_website'):
             fill(field, getattr(self, field))
-        if self.profile_picture and not member.profile_picture:
-            self.profile_picture.open('rb')
-            try:
-                member.profile_picture.save(
-                    os.path.basename(self.profile_picture.name), ContentFile(self.profile_picture.read()),
-                    save=False)
-            finally:
-                self.profile_picture.close()
+        if not member.profile_picture:
+            self.copy_photo_to(member)
 
         was_active_member = member.pk and member.is_active and member.role != 'participant'
         member.is_public = public or bool(was_active_member and member.is_public)

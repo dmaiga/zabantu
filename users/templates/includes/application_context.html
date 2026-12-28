@@ -1,6 +1,8 @@
 {# Informations d'appui d'une demande. Paramètre : application #}
-<dl class="row mb-0">
-    <dt class="col-sm-4">Résidence</dt><dd class="col-sm-8">{{ application.residence|default:"—" }}</dd>
-    <dt class="col-sm-4">A connu Zabantu par</dt><dd class="col-sm-8">{% for item in application.how_heard_display %}{{ item }}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</dd>
-    <dt class="col-sm-4">Consentement</dt><dd class="col-sm-8 mb-0">{% if application.consent %}Donné{% else %}Non donné{% endif %}</dd>
-</dl>
+<table class="table table-bordered align-middle mb-0 ma-table">
+    <tbody>
+        <tr><th scope="row">Résidence</th><td>{{ application.residence|default:"—" }}</td></tr>
+        <tr><th scope="row">A connu Zabantu par</th><td>{% for item in application.how_heard_display %}{{ item }}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td></tr>
+        <tr><th scope="row">Consentement</th><td>{% if application.consent %}Donné{% else %}Non donné{% endif %}</td></tr>
+    </tbody>
+</table>

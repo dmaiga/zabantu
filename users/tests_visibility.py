@@ -1,19 +1,24 @@
 """Affichage des membres sur le site public : une décision des modérateurs, distincte de l'adhésion."""
+import shutil
+import tempfile
 from importlib import import_module
 
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.db import connection
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from articles.models import Article
+from gallery.tests import png
 from site_web.models import MembershipApplication
 
 from .forms import CustomUserUpdateForm
 from .testing import make_user
+
+MEDIA = tempfile.mkdtemp()
 
 
 def apply(**extra):
@@ -337,6 +342,58 @@ class MemberSheetTests(TestCase):
 
     def test_a_name_without_letters_does_not_break_the_initials(self):
         self.assertEqual(get_user_model()(prenom='', nom='').initials, '?')
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class ApplicationPhotoTests(TestCase):
+    """La photo envoyée dans le formulaire suit la personne, et ne se perd pas."""
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(MEDIA, ignore_errors=True)
+
+    def setUp(self):
+        self.moderator = make_user('moderateur')
+        self.client.force_login(self.moderator)
+        self.application = apply(profile_picture=png('awa.png'))
+        self.application.approve(self.moderator)
+        self.member = self.application.member
+
+    def edit(self, **changes):
+        form = CustomUserUpdateForm(instance=self.member, editor=self.moderator)
+        data = {k: '' if v is None else v for k, v in form.initial.items() if k != 'profile_picture'}
+        self.client.post(reverse('update_user', args=[self.member.pk]), {**data, 'is_active': 'on', **changes})
+        self.member.refresh_from_db()
+
+    def test_candidate_photo_is_shown_and_kept_after_approval_and_edition(self):
+        pending = apply(email='b@test.org', profile_picture=png('b.png'))
+        r = self.client.get(reverse('membership_application_detail', args=[pending.pk]))
+        self.assertContains(r, 'class="avatar"')
+        self.assertContains(r, 'membership/photos/')
+        self.assertIn('awa', self.member.profile_picture.name)
+        self.edit(job_title='Doctorante')
+        self.assertEqual(self.member.job_title, 'Doctorante')
+        self.assertIn('awa', self.member.profile_picture.name)
+
+    def test_removed_photo_can_be_taken_back_from_the_application(self):
+        self.assertContains(self.client.get(reverse('update_user', args=[self.member.pk])), 'Supprimer cette photo')
+        self.edit(**{'profile_picture-clear': 'on'})
+        self.assertFalse(self.member.profile_picture)
+        self.assertContains(self.client.get(reverse('user_detail', args=[self.member.pk])), 'Utiliser cette photo')
+        self.client.post(reverse('member_use_application_photo', args=[self.member.pk]))
+        self.member.refresh_from_db()
+        self.assertTrue(self.member.profile_picture.storage.exists(self.member.profile_picture.name))
+        self.assertNotContains(self.client.get(reverse('user_detail', args=[self.member.pk])), 'Utiliser cette photo')
+
+    def test_only_moderators_and_never_over_an_existing_photo(self):
+        url, before = reverse('member_use_application_photo', args=[self.member.pk]), self.member.profile_picture.name
+        self.client.post(url)
+        self.member.refresh_from_db()
+        self.assertEqual(self.member.profile_picture.name, before)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.client.force_login(make_user('membre'))
+        self.assertEqual(self.client.post(url).status_code, 403)
 
 
 class MigrationTests(TestCase):

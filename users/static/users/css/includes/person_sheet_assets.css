@@ -19,3 +19,5 @@
     .ma-head > .avatar { grid-row: 1; }
     .ma-head-actions { grid-row: 1; grid-column: 2; }
 }
+.ma-table { overflow-wrap: anywhere; }
+.ma-table th { width: 38%; background: var(--zabantu-fond-bloc); font-weight: 600; }

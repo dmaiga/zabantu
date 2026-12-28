@@ -29,6 +29,7 @@ urlpatterns = [
 #17_08
     path('update/<int:pk>/', views.update_user_view, name='update_user'),
     re_path(r'^(?P<pk>[0-9]+)/site/(?P<action>afficher|masquer)/$', views.member_visibility, name='member_visibility'),
+    path('<int:pk>/photo-de-la-demande/', views.member_use_application_photo, name='member_use_application_photo'),
     re_path(r'^(?P<pk>[0-9]+)/groupe/(?P<action>desactiver|reactiver)/$', views.member_group, name='member_group'),
     path('newsletter/', views.newsletter_list, name='newsletter_list'),
     path('contact-messages/', views.contact_message_list, name='contact_message_list'),

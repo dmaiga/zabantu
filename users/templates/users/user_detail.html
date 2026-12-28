@@ -43,6 +43,16 @@
         <summary>Demande d'adhésion du {{ application.created_at|date:"d/m/Y" }}</summary>
         <div>
             {% if application.status != 'approved' %}<p><a href="{% url 'membership_application_detail' application.pk %}" class="btn btn-sm btn-primary">Examiner la demande</a></p>{% endif %}
+            {% if application.profile_picture and not member.profile_picture %}
+            <div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+                {% include 'includes/avatar.html' with person=application size=96 %}
+                <div>
+                    <p class="mb-2">Photo envoyée avec la demande. Le membre n'a pas de photo.</p>
+                    {% url 'member_use_application_photo' member.pk as photo_url %}
+                    {% include 'includes/post_action.html' with url=photo_url label='Utiliser cette photo' btn_class='btn-sm btn-outline-primary' icon='fa-image' %}
+                </div>
+            </div>
+            {% endif %}
             {% include 'includes/application_answers.html' %}
             <div class="ma-section">{% include 'includes/application_context.html' %}</div>
             <div class="ma-section"><h2 class="h6 text-muted">Décisions</h2>{% include 'includes/application_decisions.html' %}</div>

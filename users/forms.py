@@ -22,6 +22,11 @@ class LoginForm(forms.Form):
     password = forms.CharField(widget=forms.PasswordInput)
 
 
+class PhotoInput(forms.ClearableFileInput):
+    """Photo actuelle visible, avec une case « Supprimer cette photo » qu'on ne coche pas par erreur."""
+    template_name = 'users/widgets/photo_input.html'
+
+
 class CustomMemberCreationForm(SectionedFormMixin, forms.ModelForm):
     sections = (
         ('Identité', ('prenom', 'nom', 'email', 'phone_number', 'profile_picture')),
@@ -154,6 +159,7 @@ class ProfileEditForm(SectionedFormMixin, forms.ModelForm):
             
         ]
         widgets = {
+            'profile_picture': PhotoInput(attrs={'accept': 'image/*'}),
             'bio': forms.Textarea(attrs={'rows': 4}),
         }
 
@@ -236,6 +242,7 @@ class CustomUserUpdateForm(SectionedFormMixin, UserChangeForm):
             'is_public': _('Afficher sur le site'),
         }
         widgets = {
+            'profile_picture': PhotoInput(attrs={'accept': 'image/*'}),
             'backoffice_access': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'is_public': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'bio': forms.Textarea(attrs={'rows': 3}),

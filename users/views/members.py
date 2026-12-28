@@ -96,6 +96,22 @@ def member_visibility(request, pk, action):
 
 @require_POST
 @moderator_required
+def member_use_application_photo(request, pk):
+    """Reprend la photo envoyée avec la demande d'adhésion, pour un membre qui n'en a pas."""
+    member = get_object_or_404(CustomUser.objects.select_related('membership_application'), pk=pk,
+                               membership_application__isnull=False)
+    if member.profile_picture:
+        messages.error(request, "Ce membre a déjà une photo : remplacez-la depuis « Modifier ».")
+    elif member.membership_application.copy_photo_to(member):
+        member.save(update_fields=['profile_picture', 'updated_at'])
+        messages.success(request, f"La photo de la demande est maintenant celle de {member.get_full_name()}.")
+    else:
+        messages.error(request, "La demande ne contient pas de photo.")
+    return redirect('user_detail', id=pk)
+
+
+@require_POST
+@moderator_required
 def member_group(request, pk, action):
     """Désactive un membre (rien n'est supprimé), ou réactive un ancien membre qui n'a pas de demande d'adhésion.
 

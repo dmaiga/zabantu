@@ -1,0 +1,9 @@
+{% if widget.is_initial %}<div class="d-flex align-items-center flex-wrap gap-3 mb-2">
+    <img src="{{ widget.value.url }}" alt="Photo actuelle" class="avatar" style="--avatar: 72px;">
+    {% if not widget.required %}<div class="form-check">
+        <input type="checkbox" class="form-check-input" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}">
+        <label class="form-check-label" for="{{ widget.checkbox_id }}">Supprimer cette photo</label>
+    </div>{% endif %}
+</div>
+<div class="form-text mb-1">Pour la remplacer, choisissez un autre fichier. Sinon, elle est conservée.</div>
+{% endif %}<input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
