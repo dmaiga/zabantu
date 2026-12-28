@@ -1,20 +1,10 @@
 {% extends 'courses/space/base.html' %}
+{% load static %}
 {% load i18n photo_tags clean_tags %}
 {% block title %}{{ guelekan.t.title|plain_text }}{% endblock %}
 {% block page_title %}{% translate "Séminaire Gɛlɛkan" %}{% endblock %}
 {% block extra_css %}
-<style>
-  .pd-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; color: #6c757d; font-size: .88rem; margin-bottom: .6rem; }
-  .pd-type { background: rgba(111,130,106,.14); color: var(--zb-dark); border-radius: 999px; padding: .2rem .7rem; font-weight: 600; }
-  .pd-title { font-size: 1.5rem; font-weight: 700; color: var(--zb-dark); margin: 0 0 .4rem; }
-  .pd-subtitle { color: #4a564a; font-size: 1.05rem; margin: 0 0 .9rem; }
-  .pd-cover { margin-bottom: 1.25rem; }
-  .pd-cover img { display: block; width: 100%; max-height: 360px; object-fit: contain; background: #eef0e8; border: 1px solid #e0e4d8; border-radius: 10px; }
-  .pd-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
-  .pd-content { line-height: 1.7; color: #2f3a30; overflow-wrap: anywhere; }
-  .pd-content p { margin-bottom: 1.05rem; }
-  .pd-content img { max-width: 100%; border-radius: 6px; }
-</style>
+<link rel="stylesheet" href="{% static 'courses/css/space/guelekan_detail.css' %}">
 {% endblock %}
 {% block content %}
 <p><a href="{% url 'participant_publications' %}?type=guelekan"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{% translate "Publications" %}</a></p>

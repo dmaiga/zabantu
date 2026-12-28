@@ -1,0 +1,47 @@
+/* Couleurs de Zabantu : seul endroit où elles sont définies (site public, backoffice, espace participant).
+   Une feuille de style écrit var(--zabantu-…), jamais une couleur en dur. */
+:root {
+    /* Marque */
+    --zabantu-primary: #6f826a;
+    --zabantu-primary-voile: rgba(111, 130, 106, 0.1);
+    --zabantu-secondary: #bf9264;
+    --zabantu-secondary-voile: rgba(191, 146, 100, 0.1);
+    --zabantu-secondary-fonce: #7a5427;
+    --zabantu-accent: #bbd8a3;
+    --zabantu-light: #f0f1c5;
+    --zabantu-dark: #2c3e2c;
+
+    /* Boutons d'action */
+    --zabantu-action: #566a52;
+    --zabantu-action-survol: #4d6250;
+
+    /* Textes */
+    --zabantu-texte: #2f3a30;
+    --zabantu-texte-page: #333;
+    --zabantu-texte-long: #3f4a40;
+    --zabantu-texte-secondaire: #5b6559;
+    --zabantu-texte-discret: #6c757d;
+    --zabantu-texte-menu: #4a554a;
+    --zabantu-texte-sur-sombre: #d6dfd0;
+    --zabantu-texte-sur-secondary: #2c1c0c;
+
+    /* Fonds */
+    --zabantu-blanc: #fff;
+    --zabantu-fond-page: #f8f9fa;
+    --zabantu-fond-bloc: #f6f7f1;
+    --zabantu-fond-clair: #fafbf7;
+    --zabantu-fond-doux: #eef0e8;
+    --zabantu-fond-survol: #f3f5ef;
+
+    /* Bordures */
+    --zabantu-bordure: #e3e7dc;
+    --zabantu-bordure-douce: #e6e9e0;
+    --zabantu-bordure-carte: #e0e4d8;
+    --zabantu-bordure-champ: #d5dacb;
+    --zabantu-bordure-forte: #d9ddd2;
+    --zabantu-bordure-marquee: #cfd5c6;
+
+    /* États */
+    --zabantu-erreur: #b3261e;
+    --zabantu-succes: #1f5a33;
+}

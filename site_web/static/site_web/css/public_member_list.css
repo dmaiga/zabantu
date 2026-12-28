@@ -1,0 +1,54 @@
+.member-cta {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    background: var(--zabantu-light); border-left: 4px solid var(--zabantu-primary);
+    border-radius: 8px; padding: 1.25rem 1.5rem; margin-bottom: 2rem;
+}
+.member-card {
+    transition: all 0.3s ease;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+.member-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+/* Cadre de photo : voir includes/team_photo_styles.html (photo entière, jamais de tête coupée) */
+.member-card .team-photo { margin: 0; border: 0; border-radius: 0; }
+.member-card:hover .team-photo-img { transform: scale(1.03); }
+.team-photo-img { transition: transform .3s ease; }
+.card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+}
+.card-text {
+    flex: 1;
+}
+.social-icon {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--zabantu-primary);
+    color: white;
+    margin-right: 8px;
+    transition: all 0.3s ease;
+}
+.social-icon:hover {
+    background-color: var(--zabantu-secondary);
+    transform: scale(1.1);
+}
+.btn-view-profile {
+    transition: all 0.3s ease;
+}
+.btn-view-profile:hover {
+    transform: translateY(-2px);
+}

@@ -1,0 +1,6 @@
+.course-files { list-style: none; padding: 0; margin: 0; }
+.course-files li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-top: 1px solid var(--zabantu-fond-doux); }
+.course-files li:first-child { border-top: 0; padding-top: 0; }
+.course-files .name { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.course-files .name i { font-size: 1.4rem; color: var(--zb-primary); flex-shrink: 0; }
+.course-files .name span { overflow-wrap: anywhere; }

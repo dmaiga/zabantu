@@ -1,0 +1,7 @@
+#id_subscribers { max-height: 18rem; overflow-y: auto; border: 1px solid #dee2e6; border-radius: .5rem; padding: .5rem; }
+#id_subscribers > div { padding: .25rem .5rem; border-radius: .25rem; }
+#id_subscribers > div:hover { background: #f6f7f3; }
+#id_subscribers label { cursor: pointer; width: 100%; }
+#id_subscribers input { margin-right: .5rem; }
+#id_audience > div { margin-bottom: .25rem; }
+#id_audience input { margin-right: .5rem; }

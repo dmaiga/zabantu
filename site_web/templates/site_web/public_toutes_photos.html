@@ -1,4 +1,5 @@
 {% extends 'base_public.html' %}
+{% load static %}
 {% load photo_tags i18n %}
 
 {% block title %}{% translate "Toutes les photos" %} - Zabantu{% endblock %}
@@ -6,16 +7,7 @@
 {% block banner_subtitle %}{% translate "Toutes les photos du groupe Zabantu" %}{% endblock %}
 
 {% block extra_css %}{% include 'site_web/includes/photo_viewer_css.html' %}
-<style>
-    /* Mur de photos en maçonnerie : chaque photo garde ses proportions (pas de recadrage) */
-    .photo-masonry { column-count: 2; column-gap: 8px; }
-    @media (min-width: 768px) { .photo-masonry { column-count: 3; column-gap: 14px; } }
-    @media (min-width: 1200px) { .photo-masonry { column-count: 4; } }
-    .photo-masonry .photo-tile { aspect-ratio: auto; display: block; break-inside: avoid; margin: 0 0 8px; }
-    @media (min-width: 768px) { .photo-masonry .photo-tile { margin-bottom: 14px; } }
-    .photo-masonry .photo-tile img { height: auto; }
-    .photo-selection { background: #f3f5ef; border: 1px solid #e3e7dc; border-radius: 8px; padding: .6rem 1rem; margin-bottom: 1rem; }
-</style>
+<link rel="stylesheet" href="{% static 'site_web/css/public_toutes_photos.css' %}">
 {% endblock %}
 
 {% block content %}

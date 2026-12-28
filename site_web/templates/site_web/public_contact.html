@@ -9,64 +9,7 @@
 {% block donate_band %}{% endblock %}{# le don a son encadré dans la page #}
 
 {% block extra_css %}
-<style>
-    .contact-wrap { max-width: 1140px; margin: 0 auto; padding: 0 1rem; }
-
-    /* Colonne gauche : formulaire */
-    .contact-card { background: #fff; border: 1px solid #e6e9e0; border-radius: 12px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,.05); }
-    .contact-card h2 { font-size: 1.5rem; font-weight: 700; color: var(--zabantu-dark); margin-bottom: .35rem; }
-    .contact-intro { color: #5b6559; margin-bottom: 1.5rem; }
-    .contact-card .form-label { font-weight: 600; font-size: .92rem; color: var(--zabantu-dark); margin-bottom: .35rem; }
-    .contact-card .form-control, .contact-card .form-select { min-height: 46px; border: 1px solid #d5dacb; border-radius: 8px; padding: .65rem .9rem; }
-    .contact-card textarea.form-control { min-height: 150px; }
-    .contact-card .form-control:focus, .contact-card .form-select:focus { border-color: var(--zabantu-primary); box-shadow: 0 0 0 3px rgba(111,130,106,.25); }
-    .field-error { color: #b3261e; font-size: .85rem; margin-top: .25rem; }
-    .btn-submit { background: #566a52; color: #fff; border: 0; border-radius: 8px; min-height: 48px; padding: 0 2rem; font-weight: 600; transition: background .2s, transform .2s; }
-    .btn-submit:hover { background: var(--zabantu-dark); color: #fff; transform: translateY(-1px); }
-
-    /* Colonne droite : coordonnées en liste */
-    .contact-aside { background: #fff; color: #3f4740; border: 1px solid #e0e4dd; border-radius: 12px; padding: 2rem; box-shadow: 0 3px 16px rgba(24,40,26,.045); }
-    .contact-aside h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 1.25rem; color: var(--zabantu-dark); }
-    .contact-list { list-style: none; margin: 0; padding: 0; }
-    .contact-list li { display: flex; gap: .85rem; padding: .9rem 0; border-top: 1px solid #e7e9e5; }
-    .contact-list li:first-child { border-top: 0; padding-top: 0; }
-    .contact-list .ico { flex: 0 0 30px; height: 30px; color: var(--zabantu-secondary); display: flex; align-items: center; justify-content: center; }
-    .contact-list .label { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #747c74; margin-bottom: .15rem; }
-    .contact-list .value { margin: 0; line-height: 1.5; }
-    .contact-list a { color: #4d6250; text-decoration: none; font-weight: 600; }
-    .contact-list a:hover, .contact-list a:focus-visible { color: var(--zabantu-dark); text-decoration: underline; }
-    .contact-social { display: flex; gap: .6rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #e7e9e5; }
-    .contact-social a { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #cdd2ca; color: #4d6250; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: background .2s, border-color .2s; }
-    .contact-social a:hover, .contact-social a:focus-visible { background: #f1f3ef; border-color: #9da99a; color: var(--zabantu-dark); }
-
-    /* Petite carte dans la colonne des coordonnées */
-    .contact-map { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #e7e9e5; }
-    .contact-map .map-frame { border: 1px solid #e0e4dd; border-radius: 8px; overflow: hidden; height: 190px; background: #f1f2f0; }
-    .contact-map iframe { width: 100%; height: 100%; border: 0; }
-    .contact-map a { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; margin-top: .5rem; color: #4d6250; font-weight: 600; text-decoration: none; }
-    .contact-map a:hover, .contact-map a:focus-visible { color: var(--zabantu-dark); text-decoration: underline; }
-
-    /* Encadré don */
-    .contact-donate { margin-top: 1.25rem; background: #f2f3f1; border: 1px solid #e0e3de; border-radius: 10px; padding: 1.5rem; }
-    .contact-donate h2 { font-size: 1.15rem; font-weight: 700; color: var(--zabantu-dark); margin-bottom: .4rem; }
-    .contact-donate h2 i { color: var(--zabantu-secondary); margin-right: .4rem; }
-    .contact-donate p { color: #3f4a40; margin-bottom: 1rem; font-size: .95rem; }
-    .contact-donate .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-    .contact-donate .btn-donate { background: var(--zabantu-dark); color: #fff; border-radius: 30px; min-height: 44px; padding: 0 1.3rem; display: inline-flex; align-items: center; font-weight: 600; text-decoration: none; }
-    .contact-donate .btn-donate:hover, .contact-donate .btn-donate:focus-visible { background: #566a52; color: #fff; }
-    .contact-donate .btn-confirm { border: 1px solid #b7beb4; color: #4d6250; background: transparent; border-radius: 30px; min-height: 44px; padding: 0 1.1rem; display: inline-flex; align-items: center; text-decoration: none; }
-    .contact-donate .btn-confirm:hover, .contact-donate .btn-confirm:focus-visible { background: #fff; border-color: #8f9a8c; color: var(--zabantu-dark); }
-
-    /* FAQ */
-    .contact-block { margin-top: 3rem; }
-    .contact-block h2 { font-size: 1.5rem; font-weight: 700; color: var(--zabantu-dark); margin-bottom: 1.25rem; }
-    .faq .accordion-item { border: 1px solid #e6e9e0; border-radius: 10px !important; overflow: hidden; margin-bottom: .6rem; }
-    .faq .accordion-button { font-weight: 600; color: var(--zabantu-dark); background: #fff; min-height: 56px; }
-    .faq .accordion-button:not(.collapsed) { background: rgba(111,130,106,.1); color: var(--zabantu-dark); box-shadow: none; }
-    .faq .accordion-body { color: #3f4a40; line-height: 1.6; }
-
-    @media (max-width: 575.98px) { .contact-card, .contact-aside { padding: 1.25rem; } .btn-submit { width: 100%; } }
-</style>
+<link rel="stylesheet" href="{% static 'site_web/css/public_contact.css' %}">
 {% endblock %}
 
 {% block content %}

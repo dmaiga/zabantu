@@ -1,0 +1,8 @@
+/* Mur de photos en maçonnerie : chaque photo garde ses proportions (pas de recadrage) */
+.photo-masonry { column-count: 2; column-gap: 8px; }
+@media (min-width: 768px) { .photo-masonry { column-count: 3; column-gap: 14px; } }
+@media (min-width: 1200px) { .photo-masonry { column-count: 4; } }
+.photo-masonry .photo-tile { aspect-ratio: auto; display: block; break-inside: avoid; margin: 0 0 8px; }
+@media (min-width: 768px) { .photo-masonry .photo-tile { margin-bottom: 14px; } }
+.photo-masonry .photo-tile img { height: auto; }
+.photo-selection { background: var(--zabantu-fond-survol); border: 1px solid var(--zabantu-bordure); border-radius: 8px; padding: .6rem 1rem; margin-bottom: 1rem; }

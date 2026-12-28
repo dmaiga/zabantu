@@ -1,0 +1,109 @@
+.member-profile {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    overflow: hidden; /* Empêche tout débordement */
+}
+.profile-img {
+    width: 100%;
+    max-height: 400px;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 10px 10px 0 0;
+}
+.social-link {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+    text-align: center;
+    background-color: var(--zabantu-primary);
+    color: white;
+    border-radius: 50%;
+    margin-right: 10px;
+    transition: all 0.3s;
+}
+.social-link:hover {
+    background-color: var(--zabantu-secondary);
+    transform: translateY(-3px);
+}
+.meta-label {
+    font-weight: 600;
+    color: var(--zabantu-primary);
+}
+.article-list {
+    margin-top: 40px;
+}
+.article-item {
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+}
+.article-item:last-child {
+    border-bottom: none;
+}
+.article-item a {
+    color: var(--zabantu-primary);
+    text-decoration: none;
+    font-weight: 500;
+}
+.article-item a:hover {
+    color: var(--zabantu-secondary);
+}
+.article-meta {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+/* Styles spécifiques pour mobile */
+@media (max-width: 768px) {
+    .member-profile {
+        margin-bottom: 20px;
+        border-radius: 8px;
+    }
+    .profile-img {
+        border-radius: 8px 8px 0 0;
+    }
+    .member-bio {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+    .member-bio a {
+        word-break: break-all;
+        display: inline-block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .social-links-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+    .social-link {
+        margin-right: 0;
+        width: 35px;
+        height: 35px;
+        line-height: 35px;
+    }
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    .article-item {
+        padding: 12px 0;
+    }
+}
+
+/* Styles pour les liens longs dans la bio */
+.link-break {
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+/* Conteneur pour la bio avec gestion des débordements */
+.bio-container {
+    max-width: 100%;
+    overflow: hidden;
+}

@@ -1,0 +1,3 @@
+.participant-row { cursor: pointer; }
+.participant-row:hover { background: var(--zabantu-fond-page); }
+.participant-row:focus-visible { outline: 2px solid var(--zabantu-texte-discret); outline-offset: -2px; }

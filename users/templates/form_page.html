@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% load form_tags %}
 {% comment %} Formulaire en assistant : une section = une étape ; formulaire à gauche, sommaire des étapes à droite.
    Blocs : form_title, form_intro, form_extra. Contexte : form, back_url, back_label, submit_label.
@@ -68,19 +69,7 @@
 </div>
 {% endwith %}
 
-<style>
-    /* Les étapes inactives restent dans la mise en page (largeur réelle) mais invisibles : les éditeurs de texte riche s'initialisent normalement */
-    #wizard-form[data-wizard="on"].is-ready .wizard-steps { position: relative; }
-    #wizard-form[data-wizard="on"].is-ready .wizard-step:not(.is-active) { position: absolute; left: 0; right: 0; top: 0; height: 0; overflow: hidden; visibility: hidden; margin: 0 !important; border: 0; pointer-events: none; }
-    .wizard-stepper-item { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .5rem; border: 0; background: transparent; text-align: left; border-radius: .5rem; color: inherit; }
-    .wizard-stepper-item:hover { background: rgba(0,0,0,.04); }
-    .wizard-stepper-dot { flex: 0 0 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; background: #e9ecef; color: #495057; }
-    .wizard-stepper-item.is-current .wizard-stepper-dot { background: var(--bs-primary, #0d6efd); color: #fff; }
-    .wizard-stepper-item.is-current .wizard-stepper-label { font-weight: 600; }
-    .wizard-stepper-item.is-done .wizard-stepper-dot { background: #198754; color: #fff; }
-    .wizard-stepper-item.has-error .wizard-stepper-dot { background: #dc3545; color: #fff; }
-    .wizard-stepper-item.has-error .wizard-stepper-label { color: #dc3545; }
-</style>
+<link rel="stylesheet" href="{% static 'users/css/form_page.css' %}">
 
 <script>
 (function () {

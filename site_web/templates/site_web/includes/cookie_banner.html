@@ -1,3 +1,4 @@
+{% load static %}
 {% load i18n %}{# Bannière de consentement. Choix gardé dans le cookie « zabantu_consent » (6 mois). #}
 <div id="cookie-banner" class="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-title" hidden>
   <div class="cookie-inner">
@@ -9,20 +10,7 @@
   </div>
 </div>
 
-<style>
-  .cookie-banner { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 2000; display: flex; justify-content: center; pointer-events: none; }
-  .cookie-banner[hidden] { display: none; }
-  .cookie-inner { pointer-events: auto; width: 100%; max-width: 760px; background: #fff; color: #2c3a28; border: 1px solid #d5dacb; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.25); padding: 1.1rem 1.25rem; }
-  .cookie-inner h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; }
-  .cookie-text { font-size: .9rem; line-height: 1.55; margin: 0 0 .8rem; }
-  .cookie-text a { color: var(--zabantu-primary-dark, #3d5239); }
-  .cookie-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-  .cookie-btn { min-height: 42px; padding: .45rem 1.1rem; border-radius: 8px; border: 1px solid transparent; font-size: .92rem; font-weight: 600; cursor: pointer; }
-  .cookie-btn[hidden] { display: none; }
-  .cookie-btn-primary { background: var(--zabantu-dark, #2f4a2c); color: #fff; }
-  .cookie-btn-primary:hover { filter: brightness(1.15); }
-  @media (max-width: 575.98px) { .cookie-btn { flex: 1 1 100%; } }
-</style>
+<link rel="stylesheet" href="{% static 'site_web/css/includes/cookie_banner.css' %}">
 
 <script>
 (function () {

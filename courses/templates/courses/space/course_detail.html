@@ -1,16 +1,10 @@
 {% extends 'courses/space/base.html' %}
+{% load static %}
 {% load i18n %}
 {% block title %}{{ course.t.title }}{% endblock %}
 {% block page_title %}{{ course.t.title }}{% endblock %}
 {% block extra_css %}
-<style>
-  .course-files { list-style: none; padding: 0; margin: 0; }
-  .course-files li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-top: 1px solid #eef0e8; }
-  .course-files li:first-child { border-top: 0; padding-top: 0; }
-  .course-files .name { display: flex; align-items: center; gap: .75rem; min-width: 0; }
-  .course-files .name i { font-size: 1.4rem; color: var(--zb-primary); flex-shrink: 0; }
-  .course-files .name span { overflow-wrap: anywhere; }
-</style>
+<link rel="stylesheet" href="{% static 'courses/css/space/course_detail.css' %}">
 {% endblock %}
 {% block content %}
 {% if preview %}<div class="alert alert-info">{% translate "Aperçu de l'équipe : voici ce que voient les participants acceptés." %}</div>{% endif %}

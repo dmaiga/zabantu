@@ -1,3 +1,4 @@
+{% load static %}
 {% load i18n %}
 {% comment %} Boutons de partage. Paramètres : share_title (texte), share_label (titre du bloc, facultatif), share_class.
    L'adresse partagée est celle de la page (SITE_ORIGIN + chemin) : les réseaux en lisent l'aperçu Open Graph.
@@ -18,21 +19,7 @@
 </div>
 {% endwith %}
 {% if not share_assets_loaded %}
-<style>
-  .share-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
-  .share-label { font-weight: 600; color: var(--zabantu-dark); font-size: .95rem; }
-  .share-list { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; list-style: none; }
-  .share-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 42px; height: 42px; padding: 0 .75rem; border-radius: 999px; border: 1px solid #d5dacb; background: #fff; color: var(--zabantu-dark); font-size: .95rem; text-decoration: none; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
-  .share-btn:hover, .share-btn:focus-visible { color: #fff; border-color: transparent; }
-  .share-whatsapp:hover, .share-whatsapp:focus-visible { background: #1f9e55; }
-  .share-facebook:hover, .share-facebook:focus-visible { background: #1877f2; }
-  .share-linkedin:hover, .share-linkedin:focus-visible { background: #0a66c2; }
-  .share-x:hover, .share-x:focus-visible { background: #111; }
-  .share-mail:hover, .share-mail:focus-visible, .share-native:hover, .share-native:focus-visible,
-  .share-copy:hover, .share-copy:focus-visible { background: var(--zabantu-primary); }
-  .share-copy.is-copied { background: var(--zabantu-primary); color: #fff; border-color: transparent; }
-  .share-btn:not(.share-copy) { padding: 0; width: 42px; }
-</style>
+<link rel="stylesheet" href="{% static 'site_web/css/includes/share_buttons.css' %}">
 <script>
 (function () {
   if (window.zabantuShareReady) { return; }

@@ -1,4 +1,5 @@
 {% extends "base_public.html" %}
+{% load static %}
 {% load photo_tags %}
 
 {% block title %}Séminaires Gɛlɛkan | {{ block.super }}{% endblock %}
@@ -116,37 +117,5 @@
     </div>
 </div>
 
-<style>
-    .seminar-card {
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        border-radius: 0.5rem;
-    }
-    
-    .seminar-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-    }
-    
-    .card-title a:hover {
-        color: var(--zabantu-secondary) !important;
-    }
-    
-    .search-form .form-control:focus {
-        border-color: var(--zabantu-secondary);
-        box-shadow: 0 0 0 0.25rem rgba(191, 146, 100, 0.25);
-    }
-    
-    .page-item.active .page-link {
-        background-color: var(--zabantu-secondary);
-        border-color: var(--zabantu-secondary);
-    }
-    
-    .page-link {
-        color: var(--zabantu-secondary);
-    }
-    
-    .page-link:hover {
-        color: var(--zabantu-dark);
-    }
-</style>
+<link rel="stylesheet" href="{% static 'site_web/css/public_guelekan_list.css' %}">
 {% endblock %}

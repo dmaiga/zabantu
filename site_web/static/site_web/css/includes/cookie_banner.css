@@ -1,0 +1,12 @@
+.cookie-banner { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 2000; display: flex; justify-content: center; pointer-events: none; }
+.cookie-banner[hidden] { display: none; }
+.cookie-inner { pointer-events: auto; width: 100%; max-width: 760px; background: var(--zabantu-blanc); color: #2c3a28; border: 1px solid var(--zabantu-bordure-champ); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.25); padding: 1.1rem 1.25rem; }
+.cookie-inner h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; }
+.cookie-text { font-size: .9rem; line-height: 1.55; margin: 0 0 .8rem; }
+.cookie-text a { color: var(--zabantu-primary-dark, #3d5239); }
+.cookie-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.cookie-btn { min-height: 42px; padding: .45rem 1.1rem; border-radius: 8px; border: 1px solid transparent; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.cookie-btn[hidden] { display: none; }
+.cookie-btn-primary { background: var(--zabantu-dark); color: var(--zabantu-blanc); }
+.cookie-btn-primary:hover { filter: brightness(1.15); }
+@media (max-width: 575.98px) { .cookie-btn { flex: 1 1 100%; } }

@@ -1,0 +1,8 @@
+.photo-stage { background: var(--zabantu-fond-doux); border: 1px solid var(--zabantu-bordure-carte); border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: .5rem; }
+.photo-stage img { max-width: 100%; max-height: 75vh; width: auto; height: auto; object-fit: contain; border-radius: 8px; }
+.photo-nav { display: flex; justify-content: space-between; gap: .75rem; margin-top: 1rem; }
+.photo-nav .btn { min-height: 44px; display: inline-flex; align-items: center; gap: .5rem; }
+.photo-side dt { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--zabantu-texte-secondaire); margin-top: .9rem; }
+.photo-side dd { margin: .15rem 0 0; }
+.photo-tags a { display: inline-block; margin: 0 .3rem .3rem 0; padding: .2rem .7rem; border-radius: 999px; background: rgba(86,106,82,.14); color: var(--zabantu-dark); text-decoration: none; font-size: .85rem; }
+.photo-tags a:hover { background: var(--zabantu-action); color: var(--zabantu-blanc); }

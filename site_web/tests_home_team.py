@@ -8,6 +8,8 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
+from zabantu.tests_css import css
+
 U = get_user_model()
 
 
@@ -57,10 +59,12 @@ class HomeTeamCarouselTests(TestCase):
 
     def test_frame_is_rectangular_and_shows_the_whole_photo(self):
         html = self.home().content.decode()
-        css = html.split('.team-photo {')[1].split('}')[0]
-        self.assertIn('aspect-ratio: 3 / 4', css)
-        self.assertNotIn('50%', css)  # plus de médaillon ovale
-        self.assertIn('object-fit: contain', html.split('.team-photo-img {')[1].split('}')[0])
+        self.assertIn('team_photo', html)
+        sheet = css('site_web/css/includes/team_photo.css')
+        frame = sheet.split('.team-photo {')[1].split('}')[0]
+        self.assertIn('aspect-ratio: 3 / 4', frame)
+        self.assertNotIn('50%', frame)  # plus de médaillon ovale
+        self.assertIn('object-fit: contain', sheet.split('.team-photo-img {')[1].split('}')[0])
         self.assertNotIn('.team-mini img { width: 110px', html)
 
     def test_card_uses_the_photo_or_initials(self):
@@ -111,7 +115,7 @@ class AboutPageCarouselTests(TestCase):
     def test_frame_is_the_shared_rectangular_one_on_both_pages(self):
         for name in ('home', 'about'):
             html = self.client.get(reverse(name)).content.decode()
-            self.assertIn('.team-photo { position: relative; aspect-ratio: 3 / 4', html, name)
+            self.assertIn('site_web/css/includes/team_photo.css', html, name)
 
 
 class FullMemberListFrameTests(TestCase):
@@ -121,9 +125,9 @@ class FullMemberListFrameTests(TestCase):
 
     def test_cards_use_the_whole_photo_frame_and_no_orientation_script(self):
         html = self.client.get(reverse('public_member_list')).content.decode()
-        self.assertIn('.team-photo { position: relative; aspect-ratio: 3 / 4', html)
+        self.assertIn('site_web/css/includes/team_photo.css', html)
         self.assertEqual(html.count('class="card member-card'), 6)
-        self.assertEqual(html.count('team-initials'), 6 + html.count('.team-initials {'))  # pas de photo : initiales
+        self.assertEqual(html.count('team-initials'), 6)  # pas de photo : initiales
         self.assertNotIn('checkImageOrientation', html)
         self.assertNotIn('img-container', html)
 

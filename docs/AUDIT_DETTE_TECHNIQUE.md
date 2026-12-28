@@ -18,7 +18,7 @@ Seuls les points encore ouverts figurent ici. Django est en 5.2 (LTS).
 | # | Problème | Action | Priorité | Effort | Durée estimée |
 |---|----------|--------|----------|--------|---------------|
 | C1 | Fichiers trop gros : `site_web/views.py` (656 lignes), `site_web/models.py` (522), `courses/views.py` (426), `courses/admin_views.py` (404), plusieurs gabarits de 350 à 613 lignes | Découper progressivement | P3 | L | plus de 5 jours, par étapes |
-| C2 | CSS copié dans les gabarits : 47 fichiers avec un bloc `<style>` et environ 580 couleurs écrites en dur | Créer une feuille de style commune quand le design system sera appliqué | P3 | L | plus de 5 jours, par étapes |
+| C2 | CSS : le style est sorti des gabarits (44 fichiers) et les 30 couleurs communes sont dans `couleurs.css`. Restent 130 couleurs isolées, souvent très proches, et des cartes, boutons et champs redéfinis page par page | Regrouper ces variantes, avec le design system (l'apparence changera légèrement) | P3 | M | 2 à 3 jours, par étapes |
 
 ## Fermés depuis le dernier audit
 

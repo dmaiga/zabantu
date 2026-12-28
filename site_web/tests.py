@@ -2,6 +2,8 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
+from zabantu.tests_css import css
+
 from .forms import MembershipApplicationForm
 from .models import MembershipApplication, MembershipDecision
 from .tests_helpers import human
@@ -572,5 +574,6 @@ class PhotoLoadingTests(TestCase):
     def test_skeleton_on_public_pages(self):
         r = self.client.get(reverse('home'))
         self.assertContains(r, "document.documentElement.classList.add('js')")
-        self.assertContains(r, '.js main img:not(.is-loaded):not(.no-skeleton)')
+        self.assertContains(r, 'site_web/css/public.css')
+        self.assertIn('.js main img:not(.is-loaded):not(.no-skeleton)', css('site_web/css/public.css'))
         self.assertContains(r, 'fetchpriority="high"')     # image d'en-tête chargée en priorité

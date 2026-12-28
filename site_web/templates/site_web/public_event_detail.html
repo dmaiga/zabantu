@@ -1,4 +1,5 @@
 {% extends 'base_public.html' %}
+{% load static %}
 {% load photo_tags %}
 {% load clean_tags %}
 {% load i18n %}
@@ -8,95 +9,7 @@
 {% block banner_subtitle %}{% translate "Séminaires, formations et rencontres du groupe Zabantu" %}{% endblock %}
 
 {% block extra_css %}
-<style>
-    /* Mise en page : en-tête, puis colonne de lecture (affiche, présentation, intervenants) et colonne « Infos pratiques ».
-       Sur mobile : affiche, infos pratiques, puis présentation. */
-    .event-container { max-width: 1140px; margin: 2rem auto; padding: 0 1rem; }
-
-    .event-header { margin-bottom: 1.75rem; }
-    .event-badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
-    .event-badges .badge { font-size: .8rem; font-weight: 600; padding: .4rem .75rem; border-radius: 999px; }
-    .badge-event { background-color: #566a52; color: #fff; }
-    .badge-past { background-color: #6c757d; color: #fff; }
-    .badge-upcoming { background-color: #2f7a4b; color: #fff; }
-    .event-title { color: var(--zabantu-dark); font-size: 2.1rem; line-height: 1.2; font-weight: 700; margin-bottom: .6rem; text-wrap: balance; }
-    .event-when { color: #4a554a; font-size: 1.05rem; margin-bottom: 0; }
-    .event-when i { color: var(--zabantu-primary); margin-right: .4rem; }
-
-    .event-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "media aside" "body aside"; gap: 1.75rem 2.5rem; align-items: start; }
-    .event-media { grid-area: media; }
-    .event-aside { grid-area: aside; position: sticky; top: 1rem; }
-    .event-body { grid-area: body; min-width: 0; }
-
-    /* Affiche entière, jamais rognée */
-    .event-poster { margin: 0; background: #eef0e8; border: 1px solid #e0e4d8; border-radius: 12px; overflow: hidden; display: flex; justify-content: center; }
-    .event-poster img { display: block; width: 100%; height: auto; max-height: 620px; object-fit: contain; }
-
-    .event-section-title { font-size: 1.35rem; font-weight: 700; color: var(--zabantu-dark); margin: 0 0 1rem; padding-bottom: .5rem; border-bottom: 2px solid var(--zabantu-secondary); }
-    .event-content { font-size: 1.05rem; line-height: 1.75; color: #333; margin-bottom: 2.5rem; overflow-wrap: anywhere; }
-    .event-content h2, .event-content h3, .event-content h4 { color: var(--zabantu-primary); margin: 1.75rem 0 .75rem; }
-    .event-content p { margin-bottom: 1.1rem; }
-    .event-content img { max-width: 100%; height: auto; }
-
-    /* Infos pratiques */
-    .event-info-card { background: #fff; border: 1px solid #e3e7dc; border-top: 4px solid var(--zabantu-secondary); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 18px rgba(0,0,0,.06); }
-    .event-info-card > h2 { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--zabantu-dark); margin-bottom: 1rem; }
-    .info-item { display: flex; gap: .85rem; padding: .9rem 0; border-top: 1px solid #eef0e8; }
-    .info-item:first-of-type { border-top: 0; padding-top: 0; }
-    .info-icon { flex: 0 0 36px; height: 36px; border-radius: 50%; background: rgba(111,130,106,.12); color: var(--zabantu-primary); display: flex; align-items: center; justify-content: center; }
-    .info-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: #6c757d; margin-bottom: .15rem; }
-    .info-value { margin: 0; color: var(--zabantu-dark); font-weight: 500; line-height: 1.45; }
-    .info-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
-    .btn-event { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .35rem .9rem; font-size: .9rem; }
-    .btn-event i { line-height: 1; }
-    .event-join { width: 100%; min-height: 46px; font-weight: 600; }
-
-    /* « Ajouter à mon agenda » : un bouton, deux choix (menu natif <details>, sans JavaScript) */
-    .add-calendar { position: relative; display: inline-block; }
-    .add-calendar > summary { list-style: none; cursor: pointer; }
-    .add-calendar > summary::-webkit-details-marker { display: none; }
-    .add-calendar > summary .fa-chevron-down { font-size: .7rem; transition: transform .2s; }
-    .add-calendar[open] > summary .fa-chevron-down { transform: rotate(180deg); }
-    .add-calendar-menu { position: absolute; z-index: 5; top: calc(100% + .35rem); left: 0; min-width: 240px; background: #fff; border: 1px solid #e3e7dc; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: .35rem; }
-    .add-calendar-menu a { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .4rem .75rem; border-radius: 8px; color: var(--zabantu-dark); text-decoration: none; font-size: .92rem; }
-    .add-calendar-menu a:hover, .add-calendar-menu a:focus-visible { background: #f3f5ef; }
-    .add-calendar-menu i { width: 1.1rem; text-align: center; color: var(--zabantu-primary); }
-
-    /* Intervenants */
-    .role-title { color: var(--zabantu-primary); font-size: 1.05rem; font-weight: 700; margin: 1.25rem 0 .75rem; }
-    .intervenants-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
-    .intervenant-card { background: #fff; border: 1px solid #e6e9e0; border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; }
-    .intervenant-header { display: flex; align-items: center; gap: .85rem; margin-bottom: .75rem; }
-    .intervenant-photo { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--zabantu-secondary); flex-shrink: 0; }
-    .intervenant-name { font-weight: 700; font-size: 1rem; color: var(--zabantu-dark); margin: 0 0 .15rem; }
-    .intervenant-org { font-size: .85rem; color: var(--zabantu-primary); font-weight: 500; }
-    .intervenant-position { font-size: .82rem; color: #666; }
-    .intervenant-bio { font-size: .9rem; color: #555; line-height: 1.5; margin-bottom: .75rem; flex: 1; }
-    .intervenant-expertise { font-size: .82rem; color: #5b6559; margin-bottom: .6rem; }
-    .intervenant-social { display: flex; gap: .5rem; margin-top: auto; }
-    .intervenant-social a { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f3f5ef; color: #555; text-decoration: none; }
-    .intervenant-social a:hover { background: var(--zabantu-primary); color: #fff; }
-
-    /* Événements similaires */
-    .event-type-badge { background-color: #566a52; color: #fff; font-size: 0.8rem; }
-    .event-card { border-left: 4px solid var(--zabantu-secondary); transition: transform .2s, box-shadow .2s; }
-    .event-card:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
-    .event-card .event-image-container { background: #eef0e8; overflow: hidden; }
-    .event-card .event-image { width: 100%; object-fit: cover; display: block; }
-
-    @media (max-width: 991.98px) {
-        .event-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "media" "aside" "body"; gap: 1.5rem; }
-        .event-aside { position: static; }
-        .event-title { font-size: 1.75rem; }
-        .event-poster img { max-height: 480px; }
-    }
-    @media (max-width: 575.98px) {
-        .event-container { padding: 0 .25rem; }
-        .event-title { font-size: 1.5rem; }
-        .event-info-card { padding: 1.15rem; }
-        .event-content { font-size: 1rem; }
-    }
-</style>
+<link rel="stylesheet" href="{% static 'site_web/css/public_event_detail.css' %}">
 {% endblock %}
 
 {% block content %}

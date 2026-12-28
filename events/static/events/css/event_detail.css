@@ -1,0 +1,16 @@
+.btn-xs {
+    padding: 1px 5px;
+    font-size: 0.75rem;
+    border-radius: 4px;
+}
+.font-weight-medium { font-weight: 500; }
+.font-weight-bold { font-weight: 600; }
+.text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.table > :not(caption) > * > * {
+    padding: 0.5rem 0.5rem; /* Réduit l'espacement interne des cellules */
+}
+.font-weight-bold { font-weight: 600; }

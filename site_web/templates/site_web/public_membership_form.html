@@ -1,4 +1,5 @@
 {% extends 'base_public.html' %}
+{% load static %}
 {% load antispam_tags i18n %}
 
 {% block title %}{% translate "Adhésion" %} - Zabantu{% endblock %}
@@ -6,76 +7,7 @@
 {% block banner_subtitle %}Economy | Conflict | State{% endblock %}
 
 {% block extra_css %}
-<style>
-    .wizard { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 6rem; }
-    .wizard-intro {
-        background: white; border-left: 4px solid var(--zabantu-primary); border-radius: 8px;
-        padding: 1rem 1.25rem; margin-bottom: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); line-height: 1.55;
-    }
-    .stepper { display: flex; list-style: none; margin: 0 0 1.25rem; padding: 0; counter-reset: none; }
-    .stepper li { flex: 1; position: relative; text-align: center; }
-    .stepper li::before {   /* trait de liaison avec l'étape précédente */
-        content: ''; position: absolute; top: 18px; left: -50%; width: 100%; height: 3px; background: #d9ddd2; z-index: 0;
-    }
-    .stepper li:first-child::before { display: none; }
-    .stepper li.visited::before, .stepper li.active::before { background: var(--zabantu-primary); }
-    .stepper button {
-        position: relative; z-index: 1; background: none; border: 0; padding: 0; width: 100%;
-        display: flex; flex-direction: column; align-items: center; gap: .4rem; color: #6c757d; cursor: pointer;
-    }
-    .stepper .dot {
-        width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 2px solid #c8cdc0; color: #6c757d;
-        display: flex; align-items: center; justify-content: center; font-weight: 600; transition: all .2s;
-    }
-    .stepper .label { font-size: .78rem; line-height: 1.2; max-width: 110px; }
-    .stepper li.visited .dot { border-color: var(--zabantu-primary); color: var(--zabantu-primary); }
-    .stepper li.active .dot { background: var(--zabantu-primary); border-color: var(--zabantu-primary); color: #fff; box-shadow: 0 0 0 4px rgba(111,130,106,.2); }
-    .stepper li.active .label { color: var(--zabantu-primary-dark, #2c3e2c); font-weight: 600; }
-    .stepper li.has-error .dot { background: #dc3545; border-color: #dc3545; color: #fff; }
-    .stepper li.has-error .label { color: #dc3545; font-weight: 600; }
-    .stepper-note { font-size: .85rem; color: #6c757d; text-align: center; margin: -.5rem 0 1rem; }
-    @media (max-width: 576px) {
-        .stepper .label { display: none; }
-        .stepper li.active .label { display: block; position: absolute; top: 44px; left: 50%; transform: translateX(-50%); white-space: nowrap; max-width: none; }
-        .stepper { margin-bottom: 2.5rem; }
-        /* première et dernière étape : le libellé reste dans l'écran */
-        .stepper li.active:first-child .label { left: 0; transform: none; }
-        .stepper li.active:last-child .label { left: auto; right: 0; transform: none; }
-    }
-    .wizard-step {
-        display: none; background: white; border: 0; border-radius: 8px; padding: 1.5rem; margin: 0;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-    }
-    .wizard-step.active { display: block; animation: stepIn .25s ease; }
-    @keyframes stepIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
-    .wizard-step legend { font-size: 1.2rem; color: var(--zabantu-primary-dark, #2c3e2c); float: none; width: auto; margin-bottom: .25rem; }
-    .wizard-step .step-hint { color: #6c757d; font-size: .9rem; margin-bottom: 1.25rem; }
-    .form-control, .form-select { min-height: 46px; }
-    .choice-list { display: grid; gap: .5rem; }
-    .choice-list label {
-        display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; margin: 0;
-        border: 1px solid #d9ddd2; border-radius: 8px; cursor: pointer; min-height: 48px;
-    }
-    .choice-list label:has(input:checked) { border-color: var(--zabantu-primary); background: rgba(111,130,106,.08); }
-    .choice-list input { width: 1.2rem; height: 1.2rem; flex-shrink: 0; }
-    .word-counter { font-size: .8rem; color: #6c757d; text-align: right; }
-    .word-counter.over { color: #dc3545; font-weight: 600; }
-    .photo-preview { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: none; margin-top: .75rem; border: 2px solid var(--zabantu-light); }
-    .wizard-nav { display: flex; gap: .75rem; justify-content: space-between; margin-top: 1.25rem; }
-    .wizard-nav .btn { min-height: 48px; padding: 0 1.5rem; flex: 1; max-width: 240px; }
-    .btn-wizard { background: var(--zabantu-primary); color: #fff; border: 0; border-radius: 6px; font-weight: 500; }
-    .btn-wizard:hover { background: var(--zabantu-primary-dark, #2c3e2c); color: #fff; }
-    .field-error { color: #dc3545; font-size: .85rem; margin-top: .25rem; }
-    @media (max-width: 576px) {
-        .wizard { padding-bottom: 7rem; }
-        .wizard-step { padding: 1.1rem; }
-        .wizard-nav {
-            position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: .75rem 1rem;
-            background: #fff; box-shadow: 0 -2px 10px rgba(0,0,0,.1); z-index: 1030;
-        }
-        .wizard-nav .btn { max-width: none; }
-    }
-</style>
+<link rel="stylesheet" href="{% static 'site_web/css/public_membership_form.css' %}">
 {% endblock %}
 
 {% block content %}
