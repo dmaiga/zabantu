@@ -29,3 +29,7 @@ data/
 
 # Fichiers des cours (formations), hors du dépôt
 private_media/
+
+# Sauvegardes de production rapatriées (données personnelles)
+backup/
+*.dump
