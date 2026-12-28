@@ -124,7 +124,7 @@ def event_delete(request, id):
 @login_required
 def event_list(request):
     form = EventFilterForm(request.GET)
-    page_obj, querystring = paginate(request, form.apply(Event.objects.select_related('author')))
+    page_obj, querystring = paginate(request, form.apply(Event.objects.select_related('author').defer('content', 'content_en')))
     return render(request, 'events/event_list.html', {
         'form': form,
         'page_obj': page_obj,

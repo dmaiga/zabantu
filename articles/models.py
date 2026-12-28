@@ -57,6 +57,9 @@ class Article(TranslatableMixin, models.Model):
         verbose_name="Type d'article"
     )
 
+    # Textes longs, à ne pas charger dans une liste : Article.objects.defer(*Article.LONG_TEXTS)
+    LONG_TEXTS = ('content', 'content_en', 'resume', 'resume_en', 'abstract', 'abstract_en')
+
     # Champs communs à tous les types
     title = models.CharField(max_length=255, verbose_name="Titre")
     slug = models.SlugField(max_length=255, unique=True, blank=True)

@@ -10,6 +10,7 @@ for _name in ('DB_NAME', 'DB_USER', 'DB_PASSWORD'):
     os.environ.setdefault(_name, 'test')
 os.environ.setdefault('EMAIL_BACKEND', 'django.core.mail.backends.locmem.EmailBackend')
 os.environ.setdefault('DEBUG', 'True')
+os.environ['DEBUG_TOOLBAR'] = 'False'   # elle ajouterait ses propres requêtes et son HTML aux pages testées
 os.environ.setdefault('SITE_URL', 'http://testserver')
 
 from .settings import *  # noqa: E402,F401,F403

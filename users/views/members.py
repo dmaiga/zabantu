@@ -9,7 +9,7 @@ from ..filters import MemberFilterForm
 from ..listing import paginate
 from ..forms import CustomMemberCreationForm, CustomUserCreationForm, CustomUserUpdateForm
 from ..permissions import moderator_required
-from ..membership import current_members, membership_tabs
+from ..membership import APPLICATION_TEXTS, current_members, membership_tabs
 from ..models import CustomUser
 
 
@@ -32,7 +32,8 @@ def user_list_view(request):
     """Onglet « Membres » : les membres actuels. Les demandes et les départs ont leur onglet (membership_application_list)."""
     form = MemberFilterForm(request.GET)
     # Participants des formations exclus : ils ont leur propre liste (Formations > Participants)
-    members = form.apply(current_members().select_related('membership_application').order_by('nom', 'prenom'))
+    members = form.apply(current_members().select_related('membership_application').defer(
+        'bio', 'bio_en', *(f'membership_application__{name}' for name in APPLICATION_TEXTS)).order_by('nom', 'prenom'))
     page_obj, querystring = paginate(request, members)
     return render(request, 'users/user_list.html', {
         'form': form,
@@ -40,7 +41,7 @@ def user_list_view(request):
         'querystring': querystring,
         'back': f'?page={page_obj.number}' + (f'&{querystring}' if querystring else ''),   # retour après une action
         'origins': form.fields['origin'].choices,
-        'tabs': membership_tabs('members'),
+        'tabs': membership_tabs(request, 'members'),
     })
 
 

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import datetime
+from importlib.util import find_spec
 from pathlib import Path
 import os 
 import environ
@@ -101,6 +102,14 @@ MIDDLEWARE = [
     'courses.middleware.BackofficeGuardMiddleware',  # backoffice fermé aux comptes participants (après les messages)
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# Barre de debug (requêtes SQL, temps, cache de chaque page) : en développement seulement, si le paquet de
+# requirements-dev.txt est installé. DEBUG_TOOLBAR=False dans le .env la masque.
+DEBUG_TOOLBAR = DEBUG and env.bool('DEBUG_TOOLBAR', default=True) and find_spec('debug_toolbar') is not None
+if DEBUG_TOOLBAR:
+    INSTALLED_APPS.append('debug_toolbar')
+    MIDDLEWARE.insert(1, 'debug_toolbar.middleware.DebugToolbarMiddleware')
+    INTERNAL_IPS = ['127.0.0.1', '::1']
 
 ROOT_URLCONF = 'zabantu.urls'
 

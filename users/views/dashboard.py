@@ -8,12 +8,16 @@ from .. import dashboard_data
 @login_required
 def dashboard_view(request):
     user = request.user
+    counts = dashboard_data.counts(user)
+    if user.can_moderate:
+        request.menu_counts = counts   # le menu affiche les mêmes nombres : pas de seconde requête
+    received = dashboard_data.latest_received(user)
     return render(request, 'users/dashboard.html', {
         'now': timezone.now(),
-        'todo': dashboard_data.todo_items(user),
-        'stats': dashboard_data.current_state(user),
+        'todo': dashboard_data.todo_items(user, counts),
+        'stats': dashboard_data.current_state(user, counts),
         'next_events': dashboard_data.upcoming_events(user),
         'scheduled': dashboard_data.scheduled_items(user),
-        'received': dashboard_data.latest_received(user),
-        'activity': dashboard_data.recent_activity(user),
+        'received': received,
+        'activity': dashboard_data.recent_activity(user, received=received),
     })

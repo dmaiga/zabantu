@@ -31,6 +31,14 @@ python manage.py test
 
 Les tests utilisent une base SQLite en mémoire (réglages dans `zabantu/settings_test.py`) et ne touchent pas aux données.
 
+## Trouver ce qui ralentit une page
+
+Avec `DEBUG=True` et `pip install -r requirements-dev.txt`, la barre de debug s'affiche à droite de chaque page : requêtes SQL (et leurs doublons), temps, cache, gabarits. `DEBUG_TOOLBAR=False` dans le `.env` la masque. Elle n'existe pas en production.
+
+- Une liste charge ses objets liés avec `select_related` ou `prefetch_related`, et laisse les textes longs avec `defer`.
+- Plusieurs compteurs sur une page : `users.counters.count_all`, une seule requête.
+- `users/tests_performance.py` fixe le nombre de requêtes de chaque liste du backoffice ; toute nouvelle liste s'y ajoute.
+
 ## Contrôle local (à la place d'une CI)
 
 Aucune CI hébergée : le contrôle tourne sur le poste. Quand le lancer, et ce qui est bloquant : [CONVENTIONS.md](CONVENTIONS.md).

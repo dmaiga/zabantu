@@ -122,7 +122,7 @@ def article_update(request, slug):
 @login_required
 def article_list(request):
     form = ArticleFilterForm(request.GET)
-    articles = form.apply(Article.objects.all().order_by('-created_at'))
+    articles = form.apply(Article.objects.defer(*Article.LONG_TEXTS).order_by('-created_at'))
     page_obj, querystring = paginate(request, articles)
     counts = {row['status']: row['n'] for row in Article.objects.values('status').annotate(n=Count('id'))}
     return render(request, 'articles/article_list.html', {
@@ -215,7 +215,7 @@ def unpublish_article(request, slug):
 @login_required
 def guelekan_list(request):
     form = GuelekanFilterForm(request.GET)
-    seminars = form.apply(Guelekan.objects.annotate(
+    seminars = form.apply(Guelekan.objects.defer('content', 'content_en').annotate(
         n_guests=Count('intervenants', distinct=True), n_galleries=Count('galleries', distinct=True),
     ).order_by('-created_at'))
     page_obj, querystring = paginate(request, seminars)

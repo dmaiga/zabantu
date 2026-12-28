@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db.models import Count
 from django.contrib import messages
 from django.urls import reverse
 from users.permissions import moderator_required
@@ -10,7 +11,7 @@ from .forms import GalleryForm, PhotoForm
 # Consultation (le site public a ses propres pages : site_web/views/)
 @login_required
 def gallery_list(request):
-    galleries = Gallery.objects.all().prefetch_related('photos')
+    galleries = Gallery.objects.annotate(n_photos=Count('photos')).order_by('-created_at')
     paginator = Paginator(galleries, 12)
     page_number = request.GET.get('page')
     galleries = paginator.get_page(page_number)

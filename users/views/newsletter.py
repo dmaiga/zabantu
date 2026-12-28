@@ -7,6 +7,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from site_web.models import BlockedSender, NewsletterCampaign, NewsletterSubscriber, PublicationDelivery
+from ..counters import count_all
+from ..dashboard_data import announced_content
 from ..forms import NewsletterCampaignForm
 from ..permissions import moderator_required
 
@@ -198,8 +200,10 @@ def _delivery_state(qs, state):
 @moderator_required
 def email_delivery_list(request):
     """Annonces de publication envoyées automatiquement : reçues, en attente, en échec, avec relance possible."""
-    deliveries = PublicationDelivery.objects.select_related('subscriber', 'notice__content_type')
-    counts = {state: _delivery_state(deliveries, state).count() for state in DELIVERY_FILTERS}
+    deliveries = (PublicationDelivery.objects.select_related('subscriber', 'notice')
+                  .prefetch_related(announced_content('notice__content_object')))
+    counts = count_all(request.user, **{state: _delivery_state(PublicationDelivery.objects.all(), state)
+                                        for state in DELIVERY_FILTERS})
     state = request.GET.get('state', '')
     if state in DELIVERY_FILTERS:
         deliveries = _delivery_state(deliveries, state)

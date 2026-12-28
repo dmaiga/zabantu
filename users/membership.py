@@ -4,9 +4,12 @@ from django.urls import reverse
 
 from site_web.models import MembershipApplication
 
+from .counters import count_all, menu_counts
 from .models import CustomUser
 
 Status = MembershipApplication.Status
+# Textes longs d'une demande, inutiles dans une liste
+APPLICATION_TEXTS = ('research_interests', 'contribution', 'career_benefit', 'bio', 'how_heard', 'internal_notes')
 
 
 def current_members():
@@ -57,15 +60,15 @@ def closed_entries(query=''):
     return sorted(entries, key=lambda entry: entry['when'], reverse=True)
 
 
-def membership_tabs(current):
+def membership_tabs(request, current):
     applications = reverse('membership_application_list')
+    counts = count_all(request.user, members=current_members(), closed=closed_applications(), former=former_members())
     return [
-        {'label': 'Membres', 'url': reverse('user_list'), 'active': current == 'members',
-         'count': current_members().count()},
+        {'label': 'Membres', 'url': reverse('user_list'), 'active': current == 'members', 'count': counts['members']},
         {'label': 'À examiner', 'url': applications, 'active': current == 'pending',
-         'count': pending_applications().count(), 'alert': True},
+         'count': menu_counts(request)['pending_applications'], 'alert': True},
         {'label': 'Refusés et désactivés', 'url': f'{applications}?status=closed', 'active': current == 'closed',
-         'count': closed_applications().count() + former_members().count()},
+         'count': counts['closed'] + counts['former']},
     ]
 
 

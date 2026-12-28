@@ -13,8 +13,11 @@ def has_space(user):
     """Vrai si le compte a un espace participant (profil participant)."""
     if not getattr(user, 'is_authenticated', False):
         return False
-    from .models import ParticipantProfile
-    return ParticipantProfile.objects.filter(user_id=user.pk).exists()
+    # Demandé plusieurs fois par page (connexion, vue, menu) : un oui est gardé sur l'objet, le temps de la requête
+    if not getattr(user, '_has_space', False):
+        from .models import ParticipantProfile
+        user._has_space = ParticipantProfile.objects.filter(user_id=user.pk).exists()
+    return user._has_space
 
 
 class ParticipantBackend(ModelBackend):

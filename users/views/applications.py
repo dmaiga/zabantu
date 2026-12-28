@@ -20,7 +20,7 @@ def membership_application_list(request):
         'querystring': querystring,
         'query': query,
         'closed': closed,
-        'tabs': membership_tabs('closed' if closed else 'pending'),
+        'tabs': membership_tabs(request, 'closed' if closed else 'pending'),
     })
 
 

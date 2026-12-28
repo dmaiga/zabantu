@@ -4,29 +4,18 @@ from django.templatetags.static import static
 def global_settings(request):
     from site_web.seo import page_seo
     user = getattr(request, 'user', None)
-    pending = 0
-    unread = 0
-    if user is not None and user.is_authenticated and getattr(user, 'role', '') in ('admin', 'moderateur'):
-        from site_web.models import MembershipApplication
-        pending = MembershipApplication.objects.filter(
-            status=MembershipApplication.Status.PENDING).count()
-        from site_web.models import ContactMessage
-        unread = ContactMessage.objects.filter(is_read=False).count()
-        from courses.models import Enrollment
-        pending_enrollments = Enrollment.objects.filter(status=Enrollment.Status.PENDING).count()
-    else:
-        pending_enrollments = 0
     from django.utils.functional import SimpleLazyObject
     from site_web.content_cache import content_version
+    from users.counters import menu_counts
     return {
         **language_links(request),
         'content_version': SimpleLazyObject(content_version),  # lu seulement par les gabarits qui en ont besoin
         'PAGE_CACHE_TIMEOUT': settings.PAGE_CACHE_TIMEOUT,
-        'pending_applications_count': pending,
-        'pending_enrollments_count': pending_enrollments,
+        'pending_applications_count': SimpleLazyObject(lambda: menu_counts(request)['pending_applications']),
+        'pending_enrollments_count': SimpleLazyObject(lambda: menu_counts(request)['pending_enrollments']),
         'open_cohorts': SimpleLazyObject(_open_cohorts),   # menu « Formations » et section de l'accueil
         'user_has_space': SimpleLazyObject(lambda: _has_space(user)),   # « Mon espace » dans le menu du site
-        'unread_messages_count': unread,
+        'unread_messages_count': SimpleLazyObject(lambda: menu_counts(request)['unread_messages']),
         'DEFAULT_FROM_EMAIL': settings.DEFAULT_FROM_EMAIL,
         'DEFAULT_FROM_EMAIL_NEWS': settings.DEFAULT_FROM_EMAIL_NEWS,
         'seo': page_seo(request),
